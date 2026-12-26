@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${course.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <p class="small"><a th:href="@{/map}">Map</a> /
+        <span th:text="${course.optional} ? 'Optional' : ${curriculum.stage(course.stage).get().label()}">Stage</span></p>
+    <div class="spread">
+        <h1 th:text="${course.label()}">Course</h1>
+    </div>
+
+    <div th:fragment="progressBlock(p, oob)" id="course-progress" class="panel stack"
+         th:hx-swap-oob="${oob} ? 'true' : null">
+        <div class="spread">
+            <span th:replace="~{fragments/layout :: status(${p.status()})}"></span>
+            <span class="muted small"><span th:text="${p.done()}">0</span> of <span th:text="${p.total()}">5</span> done</span>
+        </div>
+        <div th:replace="~{fragments/layout :: bar(${p.percent()}, ${p.status().name() == 'DONE'})}"></div>
+    </div>
+
+    <div class="split" style="margin-top:1rem">
+        <section class="panel">
+            <h2 style="margin-top:0">About this course</h2>
+            <dl class="facts">
+                <dt>Materials</dt><dd th:text="${course.materials}">Materials</dd>
+                <dt>Length</dt><dd th:text="${course.weeks} + ' weeks at ' + ${curriculum.hoursPerWeek()} + ' hours a week'">4 weeks</dd>
+                <dt>Needs</dt>
+                <dd>
+                    <span th:if="${course.prerequisites.isEmpty()}" class="muted">Nothing, start any time</span>
+                    <span class="chips">
+                        <a th:each="pre : ${course.prerequisites}" th:href="@{/courses/{id}(id=${pre})}"
+                           class="status" th:classappend="${progressById.get(pre).status().css()}"
+                           th:text="${curriculum.courseLabel(pre)}">Course</a>
+                    </span>
+                </dd>
+                <dt>Practice</dt>
+                <dd><span th:text="${#numbers.formatDecimal(minutes / 60.0, 1, 1)}">0</span> hours logged</dd>
+                <dt>Cards</dt>
+                <dd><a th:href="@{/cards(course=${course.id})}" th:text="${cardCount} + ' flashcards'">0 flashcards</a></dd>
+            </dl>
+            <div class="row" style="margin-top:1rem">
+                <a class="button secondary small" th:href="@{/practice/new(course=${course.id})}">Log practice</a>
+                <a class="button secondary small" th:href="@{/cards(course=${course.id})}">Add a card</a>
+            </div>
+        </section>
+
+        <section class="panel" th:if="${course.hasProject()}">
+            <h2 style="margin-top:0">Project</h2>
+            <div th:fragment="projectItem(course, p)" id="project-item">
+                <form method="post" th:action="@{/courses/{id}/project/toggle(id=${course.id})}"
+                      th:hx-post="@{/courses/{id}/project/toggle(id=${course.id})}"
+                      hx-target="#project-item" hx-swap="outerHTML">
+                    <button type="submit" class="check" th:classappend="${p.projectDone} ? 'done'"
+                            th:aria-pressed="${p.projectDone}">
+                        <span class="box" aria-hidden="true" th:text="${p.projectDone} ? '✓' : ''"></span>
+                        <span class="text" th:text="${course.project}">Project</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel" style="margin-top:1rem">
+        <h2 style="margin-top:0">Lessons</h2>
+        <p class="muted small">One lesson a week. Click a lesson to mark it done, or click again to undo.</p>
+        <ul class="checklist lessons">
+            <th:block th:each="lesson : ${course.lessons}">
+            <li th:fragment="lessonItem(course, p, lesson)" th:id="'lesson-' + ${lesson.index}">
+                <form method="post"
+                      th:action="@{/courses/{id}/lessons/{n}/toggle(id=${course.id}, n=${lesson.index})}"
+                      th:hx-post="@{/courses/{id}/lessons/{n}/toggle(id=${course.id}, n=${lesson.index})}"
+                      hx-target="closest li" hx-swap="outerHTML">
+                    <button type="submit" class="check" th:classappend="${p.isLessonDone(lesson.index)} ? 'done'"
+                            th:aria-pressed="${p.isLessonDone(lesson.index)}">
+                        <span class="box" aria-hidden="true" th:text="${p.isLessonDone(lesson.index)} ? '✓' : ''"></span>
+                        <span class="text" th:text="${lesson.title}">Week 1</span>
+                    </button>
+                </form>
+            </li>
+            </th:block>
+        </ul>
+    </section>
+
+    <section class="panel" style="margin-top:1rem">
+        <div class="spread">
+            <h2 style="margin-top:0">Recent practice</h2>
+            <a class="small" th:href="@{/practice(course=${course.id})}">All entries</a>
+        </div>
+        <p class="muted" th:if="${entries.isEmpty()}">Nothing logged for this course yet.</p>
+        <ul class="entry-list">
+            <li th:each="e : ${entries}">
+                <a th:href="@{/practice/{id}(id=${e.id})}" th:text="${e.title}">Entry</a>
+                <span class="muted small" th:text="' · ' + ${#temporals.format(e.practicedOn, 'MMM d, yyyy')} + ' · ' + ${e.minutes} + ' min'"></span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

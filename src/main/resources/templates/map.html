@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Map')}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main" class="wide">
+    <div class="spread">
+        <h1>Curriculum map</h1>
+        <button class="button secondary small" type="button" id="map-fit">Fit to screen</button>
+    </div>
+    <div class="legend" aria-label="Legend">
+        <span class="status not-started">Not started</span>
+        <span class="status in-progress">In progress</span>
+        <span class="status done">Done</span>
+        <span class="muted small">Arrows point from a course to the ones that build on it. Click a course to open it.</span>
+    </div>
+    <div id="map" th:data-src="@{/map/data}" role="img" aria-label="Graph of all courses with prerequisite arrows. The same courses are listed below."></div>
+
+    <h2>All courses</h2>
+    <th:block th:each="stage : ${curriculum.stages()}">
+        <h3 th:text="${stage.label()} + ' (' + ${curriculum.stageWeeks(stage.number)} + ' weeks)'">Stage</h3>
+        <table class="courses">
+            <thead><tr><th>Course</th><th>Weeks</th><th>Status</th><th>Progress</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${curriculum.coursesInStage(stage.number)}" th:with="p=${progress.get(c.id)}">
+                <td><a th:href="@{/courses/{id}(id=${c.id})}" th:text="${c.label()}">Course</a></td>
+                <td th:text="${c.weeks}">4</td>
+                <td><span th:replace="~{fragments/layout :: status(${p.status()})}"></span></td>
+                <td class="bar"><div th:replace="~{fragments/layout :: bar(${p.percent()}, ${p.status().name() == 'DONE'})}"></div></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+    <h3>Optional</h3>
+    <table class="courses">
+        <thead><tr><th>Course</th><th>Weeks</th><th>Status</th><th>Progress</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${curriculum.optionalCourses()}" th:with="p=${progress.get(c.id)}">
+            <td><a th:href="@{/courses/{id}(id=${c.id})}" th:text="${c.label()}">Course</a></td>
+            <td th:text="${c.weeks}">4</td>
+            <td><span th:replace="~{fragments/layout :: status(${p.status()})}"></span></td>
+            <td class="bar"><div th:replace="~{fragments/layout :: bar(${p.percent()}, ${p.status().name() == 'DONE'})}"></div></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="muted small">Core path: <span th:text="${curriculum.coreWeeks()}">219</span> weeks at
+        <span th:text="${curriculum.hoursPerWeek()}">6</span> hours a week.</p>
+</main>
+<script th:src="@{/vendor/cytoscape/cytoscape.min.js}" defer></script>
+<script th:src="@{/js/map.js}" defer></script>
+</body>
+</html>

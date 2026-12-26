@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+    <meta name="csrf-header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <meta name="csrf-token" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <title th:text="${title} + ' · Learning'">Learning</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/katex/katex.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/vendor/htmx/htmx.min.js}" defer></script>
+    <script th:src="@{/vendor/katex/katex.min.js}" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="nav" class="topbar">
+    <a class="skip" href="#main">Skip to content</a>
+    <a class="brand" th:href="@{/}"><img th:src="@{/favicon.svg}" alt=""> Learning</a>
+    <nav class="nav" aria-label="Main">
+        <a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'">Today</a>
+        <a th:href="@{/map}" th:classappend="${#strings.startsWith(currentPath, '/map') or #strings.startsWith(currentPath, '/courses')} ? 'active'">Map</a>
+        <a th:href="@{/review}" th:classappend="${#strings.startsWith(currentPath, '/review')} ? 'active'">Review<span class="badge" th:if="${navDue != null and navDue > 0}" th:text="${navDue}">3</span></a>
+        <a th:href="@{/cards}" th:classappend="${#strings.startsWith(currentPath, '/cards')} ? 'active'">Cards</a>
+        <a th:href="@{/practice}" th:classappend="${#strings.startsWith(currentPath, '/practice')} ? 'active'">Practice log</a>
+    </nav>
+    <form class="signout" method="post" th:action="@{/logout}"><button type="submit">Sign out</button></form>
+</header>
+
+<div th:fragment="flash" class="flash" role="status" th:if="${message != null}" th:text="${message}">Saved.</div>
+
+<span th:fragment="status(status)" class="status" th:classappend="${status.css()}" th:text="${status.label()}">Done</span>
+
+<div th:fragment="bar(percent, done)" class="progress" th:classappend="${done} ? 'done'" role="progressbar"
+     aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${percent}">
+    <span th:style="'width:' + ${percent} + '%'"></span>
+</div>
+
+<!-- Course picker used by the card and practice forms. -->
+<select th:fragment="courseSelect(fieldName, selected)" th:name="${fieldName}" th:id="${fieldName}">
+    <option value="">No course</option>
+    <optgroup th:each="stage : ${curriculum.stages()}" th:label="${stage.label()}">
+        <option th:each="c : ${curriculum.coursesInStage(stage.number)}" th:value="${c.id}"
+                th:text="${c.label()}" th:selected="${c.id == selected}">Course</option>
+    </optgroup>
+    <optgroup label="Optional">
+        <option th:each="c : ${curriculum.optionalCourses()}" th:value="${c.id}"
+                th:text="${c.label()}" th:selected="${c.id == selected}">Course</option>
+    </optgroup>
+</select>
+
+<!-- Reviews due per day. Day 0 includes anything overdue. -->
+<div th:fragment="strip(calendar, oob)" id="review-strip" class="strip"
+     th:style="'--days:' + ${#lists.size(calendar.days)}" th:hx-swap-oob="${oob} ? 'true' : null"
+     aria-label="Reviews due per day">
+    <div class="cell" th:each="d, it : ${calendar.days}"
+         th:title="${d.count} + ' due ' + ${#temporals.format(d.date, 'EEEE, MMM d')}">
+        <div class="count" th:text="${d.count > 0} ? ${d.count} : ''"></div>
+        <div class="bar" th:classappend="${d.count == 0} ? 'zero'" th:style="'height:' + ${calendar.barHeight(d)} + 'px'"></div>
+        <div class="day" th:text="${it.index == 0} ? 'Today' : ${#temporals.format(d.date, 'EEE')}">Mon</div>
+    </div>
+</div>
+
+</body>
+</html>

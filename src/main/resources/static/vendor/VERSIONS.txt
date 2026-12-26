@@ -1,0 +1,3 @@
+htmx.org  2.0.11   (BSD Zero Clause)
+cytoscape 3.35.1  (MIT)
+katex     0.19.2  (MIT)

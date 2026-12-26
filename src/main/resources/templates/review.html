@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <h1>Review</h1>
+    <div th:replace="~{fragments/review-card :: card}"></div>
+    <section class="panel" style="margin-top:1rem">
+        <div class="spread">
+            <h2 style="margin-top:0">Next two weeks</h2>
+            <span class="muted small" th:text="${totalCards} + ' cards in total'">0 cards</span>
+        </div>
+        <div th:replace="~{fragments/layout :: strip(${calendar}, false)}"></div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Practice log')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="spread">
+        <h1 th:text="${filter != null} ? 'Practice: ' + ${curriculum.courseLabel(filter)} : 'Practice log'">Practice log</h1>
+        <a class="button" th:href="${filter != null} ? @{/practice/new(course=${filter})} : @{/practice/new}">New entry</a>
+    </div>
+    <p class="small" th:if="${filter != null}"><a th:href="@{/practice}">Show every course</a></p>
+    <section class="panel">
+        <p class="muted" th:if="${entries.isEmpty()}">Nothing logged yet. Each entry holds your written answer and the feedback on it.</p>
+        <ul class="entry-list">
+            <li th:each="e : ${entries}">
+                <div class="spread">
+                    <a th:href="@{/practice/{id}(id=${e.id})}" th:text="${e.title}"><strong>Entry</strong></a>
+                    <span class="muted small" th:text="${#temporals.format(e.practicedOn, 'EEE, MMM d, yyyy')} + ' · ' + ${e.minutes} + ' min'">date</span>
+                </div>
+                <div class="muted small" th:text="${e.courseId != null} ? ${curriculum.courseLabel(e.courseId)} : 'No course'">course</div>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

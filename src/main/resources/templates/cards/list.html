@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cards')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Flashcards</h1>
+
+    <section class="panel">
+        <h2 style="margin-top:0">Add a card</h2>
+        <form method="post" th:action="@{/cards}" th:object="${form}">
+            <div class="field">
+                <label for="courseId">Course</label>
+                <select th:replace="~{fragments/layout :: courseSelect('courseId', *{courseId})}"></select>
+            </div>
+            <div class="split">
+                <div class="field">
+                    <label for="front">Question <span class="hint">Markdown, $math$ and $$display math$$ work</span></label>
+                    <textarea id="front" th:field="*{front}" rows="4"></textarea>
+                    <div class="error" th:if="${#fields.hasErrors('front')}" th:errors="*{front}"></div>
+                </div>
+                <div class="field">
+                    <label for="back">Answer</label>
+                    <textarea id="back" th:field="*{back}" rows="4"></textarea>
+                    <div class="error" th:if="${#fields.hasErrors('back')}" th:errors="*{back}"></div>
+                </div>
+            </div>
+            <button class="button" type="submit">Add card</button>
+        </form>
+    </section>
+
+    <div class="spread">
+        <h2 th:text="${filter != null} ? 'Cards for ' + ${curriculum.courseLabel(filter)} : 'All cards'">All cards</h2>
+        <a class="small" th:if="${filter != null}" th:href="@{/cards}">Show all cards</a>
+    </div>
+    <p class="muted" th:if="${cards.isEmpty()}">No cards yet.</p>
+    <div class="stack">
+        <article class="panel" th:each="v : ${cards}" th:with="c=${v.card}">
+            <div class="spread">
+                <span class="kicker" th:text="${c.courseId != null} ? ${curriculum.courseLabel(c.courseId)} : 'No course'">Course</span>
+                <span class="muted small" th:text="'Due ' + ${#temporals.format(c.schedule.due.atZone(zone), 'MMM d, h:mm a')}">Due</span>
+            </div>
+            <div class="split">
+                <div class="rendered" th:utext="${v.frontHtml}">Q</div>
+                <div class="rendered muted" th:utext="${v.backHtml}">A</div>
+            </div>
+            <div class="row">
+                <a class="button secondary small" th:href="@{/cards/{id}/edit(id=${c.id})}">Edit</a>
+                <form class="inline" method="post" th:action="@{/cards/{id}/delete(id=${c.id})}" data-confirm="Delete this card and its review history?">
+                    <button class="button danger small" type="submit">Delete</button>
+                </form>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

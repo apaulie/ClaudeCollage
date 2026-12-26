@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<main id="main">
+    <div class="panel">
+        <h1 th:if="${status == 404}">Not found</h1>
+        <h1 th:if="${status == 400}">That didn't look right</h1>
+        <h1 th:unless="${status == 404 or status == 400}">Something went wrong</h1>
+        <p class="muted" th:if="${status == 404}">That page or item doesn't exist.</p>
+        <p class="muted" th:if="${status == 400}">The form had a value the app doesn't know. Go back and try again.</p>
+        <p class="muted" th:unless="${status == 404 or status == 400}">The app hit an error. The details are in its log.</p>
+        <a class="button" th:href="@{/}">Back to Today</a>
+    </div>
+</main>
+</body>
+</html>

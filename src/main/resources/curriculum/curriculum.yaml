@@ -1,0 +1,192 @@
+# AP's knowledge-path curriculum.
+#
+# Course picks, weeks (planned at 6 hours a week) and projects come from the
+# plan "AP's personal CS degree plan". The prerequisite arrows are a first
+# draft: edit them freely.
+#
+# Each course gets one lesson per week ("Week 1", "Week 2", ...) unless you
+# list your own lesson titles under "lessons".
+
+hoursPerWeek: 6
+
+stages:
+  - number: 1
+    title: Foundations
+  - number: 2
+    title: Systems and the home lab
+  - number: 3
+    title: Security track
+  - number: 4
+    title: Software craft
+  - number: 5
+    title: Capstone
+
+courses:
+  # Stage 1: Foundations (44 weeks)
+  - id: tools
+    number: 1
+    stage: 1
+    title: Tools of the trade
+    materials: MIT "The Missing Semester" (shell, Git, editors, debugging)
+    weeks: 4
+    project: Put MadManager, the cert-to-form demo and MadFlows on GitHub with READMEs
+    prerequisites: []
+
+  - id: discrete-math
+    number: 2
+    stage: 1
+    title: Discrete math
+    materials: MIT Mathematics for Computer Science (OCW lectures + free textbook)
+    weeks: 19
+    project: A written-out proof notebook (Markdown + LaTeX) in a repo
+    prerequisites: []
+
+  - id: dsa
+    number: 3
+    stage: 1
+    title: Data structures and algorithms
+    materials: Stanford Algorithms Parts 1-2 (Roughgarden); Open Data Structures, Java edition
+    weeks: 21
+    project: A Java library of the core structures with tests and Big-O notes
+    prerequisites: [tools, discrete-math]
+
+  # Stage 2: Systems and the home lab (59 weeks)
+  - id: architecture
+    number: 4
+    stage: 2
+    title: Computer architecture
+    materials: Nand2Tetris Parts I and II (build a computer from logic gates up)
+    weeks: 19
+    project: Your Nand2Tetris computer and assembler on GitHub
+    prerequisites: [tools]
+
+  - id: os
+    number: 5
+    stage: 2
+    title: Operating systems
+    materials: "Operating Systems: Three Easy Pieces (free book + homework)"
+    weeks: 16
+    project: "Turn the HP Elite 8300 into a Linux server: users, services, cron, backups"
+    prerequisites: [architecture]
+
+  - id: networking
+    number: 6
+    stage: 2
+    title: Networking
+    materials: "Kurose & Ross, Computer Networking: A Top-Down Approach (lectures + Wireshark labs)"
+    weeks: 13
+    project: Split the home lab into its own network segment; annotated packet captures
+    prerequisites: [tools]
+
+  - id: databases
+    number: 7
+    stage: 2
+    title: Databases
+    materials: "Stanford Databases (edX: modeling, SQL, semistructured data)"
+    weeks: 11
+    project: Design the learning app's PostgreSQL schema
+    prerequisites: [dsa]
+
+  # Stage 3: Security track (56 weeks)
+  - id: security-foundations
+    number: 8
+    stage: 3
+    title: Security foundations
+    materials: RIT Cybersecurity Fundamentals (edX); Security+ SY0-701 objectives; Professor Messer's free Security+ videos
+    weeks: 13
+    project: Harden the home server; central logging; a written threat model
+    prerequisites: [os, networking]
+
+  - id: web-security
+    number: 9
+    stage: 3
+    title: Web security
+    materials: PortSwigger Web Security Academy (free labs)
+    weeks: 13
+    project: Lab writeups; run OWASP Juice Shop on the server and attack it from the ThinkPad
+    prerequisites: [security-foundations, databases]
+
+  - id: pentesting
+    number: 10
+    stage: 3
+    title: Penetration testing
+    materials: HTB Academy free Information Security Foundations path, then the Penetration Tester path
+    weeks: 21
+    project: Full pentest of your own lab, written up as a professional report
+    prerequisites: [web-security]
+
+  - id: cryptography
+    number: 11
+    stage: 3
+    title: Cryptography
+    materials: Dan Boneh, Cryptography I (Coursera, free to audit)
+    weeks: 9
+    project: Implement and then break a toy cipher in a notebook
+    prerequisites: [discrete-math, security-foundations]
+
+  # Stage 4: Software craft (44 weeks)
+  - id: software-engineering
+    number: 12
+    stage: 4
+    title: Software engineering and full stack
+    materials: "UBC Software Engineering: Introduction (edX); Full Stack Open"
+    weeks: 24
+    project: Tests, CI and code review on the learning app repo
+    prerequisites: [dsa, databases]
+
+  - id: programming-languages
+    number: 13
+    stage: 4
+    title: Programming languages
+    materials: University of Washington Programming Languages (Grossman)
+    weeks: 15
+    project: A tiny interpreter
+    prerequisites: [dsa]
+
+  - id: ethics
+    number: 14
+    stage: 4
+    title: Ethics and privacy
+    materials: "OSSU's ethics set: Ethics, Technology and Engineering; Intro to IP; Data Privacy Fundamentals"
+    weeks: 5
+    project: Short written reflections
+    prerequisites: []
+
+  # Stage 5: Capstone (16 weeks)
+  - id: capstone
+    number: 15
+    stage: 5
+    title: Capstone
+    materials: Your own notes and the earlier stages
+    weeks: 16
+    project: Build the learning app and self-host it on the home server
+    prerequisites: [pentesting, software-engineering]
+
+  # Optional courses, left out of the knowledge path.
+  - id: calculus
+    optional: true
+    title: Calculus I-II
+    materials: MIT 18.01 Single Variable Calculus (OCW)
+    weeks: 21
+    prerequisites: []
+
+  - id: linear-algebra
+    optional: true
+    title: Linear algebra
+    materials: 3Blue1Brown "Essence of Linear Algebra", then MIT 18.06 (Strang)
+    weeks: 16
+    prerequisites: [calculus]
+
+  - id: probability
+    optional: true
+    title: Probability and statistics
+    materials: Harvard Stat 110 (Blitzstein)
+    weeks: 19
+    prerequisites: [calculus, discrete-math]
+
+  - id: theory
+    optional: true
+    title: Theory of computation
+    materials: MIT 18.404 (Sipser), OCW
+    weeks: 17
+    prerequisites: [discrete-math]

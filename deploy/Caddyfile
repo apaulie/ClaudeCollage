@@ -1,0 +1,23 @@
+# Caddy serves the app over HTTPS with a certificate from its own local
+# certificate authority ("tls internal"), so no public domain or open port is
+# needed. Install Caddy's root certificate on your phone and laptop once
+# (see the README) and the browser will trust it.
+{
+	admin off
+	auto_https disable_redirects
+}
+
+{$SITE_ADDRESS} {
+	tls internal
+	encode zstd gzip
+	reverse_proxy app:8080
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}

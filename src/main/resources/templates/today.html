@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Today')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Today</h1>
+    <div class="cards3">
+
+        <section class="panel stack" aria-labelledby="next-title">
+            <div class="kicker" id="next-title">Next lesson</div>
+            <th:block th:if="${next != null}">
+                <div>
+                    <h3><a th:href="@{/courses/{id}(id=${next.progress.course.id})}" th:text="${next.progress.course.label()}">Course</a></h3>
+                    <div class="big" th:text="${next.isProject()} ? 'Project' : ${next.lesson.title}">Week 1</div>
+                    <p class="muted small" th:if="${next.isProject()}" th:text="${next.progress.course.project}">Project</p>
+                </div>
+                <div th:replace="~{fragments/layout :: bar(${next.progress.percent()}, false)}"></div>
+                <p class="muted small"><span th:text="${next.progress.done()}">0</span> of <span th:text="${next.progress.total()}">5</span> done in this course</p>
+                <form method="post" th:action="${next.isProject()}
+                        ? @{/courses/{id}/project/toggle(id=${next.progress.course.id}, from='today')}
+                        : @{/courses/{id}/lessons/{n}/toggle(id=${next.progress.course.id}, n=${next.lesson.index}, from='today')}">
+                    <button class="button" type="submit" th:text="${next.isProject()} ? 'Mark project done' : 'Mark lesson done'">Mark done</button>
+                </form>
+            </th:block>
+            <p th:if="${next == null}">Every core course is done. Pick an optional course from the <a th:href="@{/map}">map</a>.</p>
+        </section>
+
+        <section class="panel stack" aria-labelledby="review-title">
+            <div class="kicker" id="review-title">Reviews due</div>
+            <div class="big" th:text="${dueNow}">0</div>
+            <div th:replace="~{fragments/layout :: strip(${calendar}, false)}"></div>
+            <a class="button" th:if="${dueNow > 0}" th:href="@{/review}">Start review</a>
+            <p class="muted small" th:if="${dueNow == 0}">Nothing due right now. <a th:href="@{/cards}">Add cards</a> from what you missed.</p>
+        </section>
+
+        <section class="panel stack" aria-labelledby="week-title">
+            <div class="kicker" id="week-title">This week</div>
+            <div class="big"><span th:text="${#numbers.formatDecimal(weekMinutes / 60.0, 1, 1)}">0.0</span><span class="muted small"> of <span th:text="${#numbers.formatDecimal(goalMinutes / 60.0, 1, 1)}">6</span> hours</span></div>
+            <div th:replace="~{fragments/layout :: bar(${weekPercent}, ${weekPercent >= 100})}"></div>
+            <p class="muted small">Counted from the minutes in your practice log, Monday to Sunday.</p>
+            <a class="button secondary" th:href="@{/practice/new}">Log practice</a>
+        </section>
+
+    </div>
+</main>
+</body>
+</html>

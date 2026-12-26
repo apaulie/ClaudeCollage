@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: learning-app
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/learning}
+    username: ${DATABASE_USER:learning}
+    password: ${DATABASE_PASSWORD:learning}
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: true
+  mvc:
+    format:
+      date: iso
+
+server:
+  port: 8080
+  # Caddy terminates HTTPS and passes X-Forwarded-* headers to the app.
+  forward-headers-strategy: native
+  servlet:
+    session:
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: strict
+        secure: ${APP_SECURE_COOKIE:true}
+  error:
+    include-stacktrace: never
+
+app:
+  username: ${APP_USERNAME:ap}
+  password: ${APP_PASSWORD:}
+  password-hash: ${APP_PASSWORD_HASH:}
+  time-zone: ${APP_TIME_ZONE:America/Chicago}
+  weekly-hours-goal: ${APP_WEEKLY_HOURS:6}
+  curriculum: ${APP_CURRICULUM:classpath:curriculum/curriculum.yaml}
+
+logging:
+  level:
+    root: info
+
+---
+# Local development: plain HTTP on localhost and templates reloaded from disk.
+spring:
+  config:
+    activate:
+      on-profile: dev
+  thymeleaf:
+    cache: false
+    prefix: file:src/main/resources/templates/
+  web:
+    resources:
+      static-locations: file:src/main/resources/static/
+      cache:
+        period: 0
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false

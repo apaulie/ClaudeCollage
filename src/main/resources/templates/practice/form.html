@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${entry != null} ? 'Edit entry' : 'New entry')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main" class="wide">
+    <p class="small"><a th:href="@{/practice}">Practice log</a> / <span th:text="${entry != null} ? 'Edit' : 'New'">New</span></p>
+    <h1 th:text="${entry != null} ? 'Edit entry' : 'New practice entry'">New practice entry</h1>
+    <form method="post" th:action="${entry != null} ? @{/practice/{id}(id=${entry.id})} : @{/practice}" th:object="${form}">
+        <div class="panel">
+            <div class="field">
+                <label for="title">Title</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="Problem set 3: proofs by induction">
+                <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+            </div>
+            <div class="row">
+                <div class="field" style="flex:2;min-width:220px">
+                    <label for="courseId">Course</label>
+                    <select th:replace="~{fragments/layout :: courseSelect('courseId', *{courseId})}"></select>
+                </div>
+                <div class="field" style="flex:1;min-width:140px">
+                    <label for="practicedOn">Date</label>
+                    <input type="date" id="practicedOn" th:field="*{practicedOn}">
+                    <div class="error" th:if="${#fields.hasErrors('practicedOn')}">Pick a date</div>
+                </div>
+                <div class="field" style="flex:1;min-width:120px">
+                    <label for="minutes">Minutes</label>
+                    <input type="number" id="minutes" min="0" max="1440" step="5" th:field="*{minutes}">
+                    <div class="error" th:if="${#fields.hasErrors('minutes')}">0 to 1440 minutes</div>
+                </div>
+            </div>
+        </div>
+
+        <p class="muted small">Write in Markdown. Use $x^2$ for inline math and $$\sum_{i=1}^n i$$ for a display line. Type \$ for a dollar sign.</p>
+
+        <div class="split">
+            <section class="panel">
+                <div class="field">
+                    <label for="answerMd">Your answer</label>
+                    <textarea id="answerMd" th:field="*{answerMd}" rows="14"
+                              th:hx-post="@{/preview}" hx-vals='{"field": "answerMd"}'
+                              hx-trigger="input changed delay:500ms, load" hx-target="#answer-preview"></textarea>
+                    <div class="error" th:if="${#fields.hasErrors('answerMd')}" th:errors="*{answerMd}"></div>
+                </div>
+                <div class="kicker">Preview</div>
+                <div id="answer-preview" class="preview" aria-live="polite"></div>
+            </section>
+            <section class="panel">
+                <div class="field">
+                    <label for="feedbackMd">Feedback <span class="hint">the first step that went wrong, and why</span></label>
+                    <textarea id="feedbackMd" th:field="*{feedbackMd}" rows="14"
+                              th:hx-post="@{/preview}" hx-vals='{"field": "feedbackMd"}'
+                              hx-trigger="input changed delay:500ms, load" hx-target="#feedback-preview"></textarea>
+                </div>
+                <div class="kicker">Preview</div>
+                <div id="feedback-preview" class="preview" aria-live="polite"></div>
+            </section>
+        </div>
+        <div class="row" style="margin-top:1rem">
+            <button class="button" type="submit">Save</button>
+            <a class="button secondary" th:href="${entry != null} ? @{/practice/{id}(id=${entry.id})} : @{/practice}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

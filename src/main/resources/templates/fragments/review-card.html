@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="card" id="review-card" class="panel flashcard">
+    <th:block th:if="${card == null}">
+        <div class="kicker">All caught up</div>
+        <div class="big">Nothing to review</div>
+        <p class="muted">New cards are due right away. Cards you know well come back after longer and longer gaps.</p>
+        <div class="row"><a class="button secondary" th:href="@{/cards}">Add cards</a> <a class="button secondary" th:href="@{/}">Back to Today</a></div>
+    </th:block>
+
+    <th:block th:if="${card != null}">
+        <div class="spread">
+            <span class="kicker" th:text="${card.card.courseId != null} ? ${curriculum.courseLabel(card.card.courseId)} : 'No course'">Course</span>
+            <span class="muted small" th:text="${dueNow} + ' due'">3 due</span>
+        </div>
+        <div class="face rendered" th:utext="${card.frontHtml}">Question</div>
+
+        <div th:if="${!revealed}" class="row">
+            <button class="button" type="button" data-key="show"
+                    th:hx-get="@{/review/{id}/answer(id=${card.card.id})}" hx-target="#review-card" hx-swap="outerHTML">Show answer</button>
+            <span class="keyhint">or press Space</span>
+        </div>
+
+        <th:block th:if="${revealed}">
+            <div class="back face rendered" th:utext="${card.backHtml}">Answer</div>
+            <form class="ratings" method="post" th:action="@{/review/{id}(id=${card.card.id})}"
+                  th:hx-post="@{/review/{id}(id=${card.card.id})}" hx-target="#review-card" hx-swap="outerHTML">
+                <button th:each="r : ${ratings}" type="submit" name="rating" th:value="${r.value()}"
+                        class="button" th:classappend="${r.name() == 'AGAIN'} ? 'again'" th:data-key="${r.value()}">
+                    <span th:text="${r.label()}">Good</span>
+                    <span class="when" th:text="${intervals.get(r)}">10m</span>
+                </button>
+            </form>
+            <p class="keyhint">How well did you remember it? Keys 1 to 4 work too. The time under each button is when the card comes back.</p>
+        </th:block>
+    </th:block>
+</div>
+
+<th:block th:fragment="rated">
+    <div th:replace="~{:: card}"></div>
+    <div th:replace="~{fragments/layout :: strip(${calendar}, true)}"></div>
+</th:block>
+
+</body>
+</html>

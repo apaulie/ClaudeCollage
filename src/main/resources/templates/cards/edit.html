@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit card')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <p class="small"><a th:href="@{/cards}">Cards</a> / Edit</p>
+    <h1>Edit card</h1>
+    <form class="panel" method="post" th:action="@{/cards/{id}(id=${card.id})}" th:object="${form}">
+        <div class="field">
+            <label for="courseId">Course</label>
+            <select th:replace="~{fragments/layout :: courseSelect('courseId', *{courseId})}"></select>
+        </div>
+        <div class="field">
+            <label for="front">Question</label>
+            <textarea id="front" th:field="*{front}" rows="5"></textarea>
+            <div class="error" th:if="${#fields.hasErrors('front')}" th:errors="*{front}"></div>
+        </div>
+        <div class="field">
+            <label for="back">Answer</label>
+            <textarea id="back" th:field="*{back}" rows="5"></textarea>
+            <div class="error" th:if="${#fields.hasErrors('back')}" th:errors="*{back}"></div>
+        </div>
+        <p class="muted small">Editing the text keeps the card's review schedule.</p>
+        <div class="row">
+            <button class="button" type="submit">Save</button>
+            <a class="button secondary" th:href="@{/cards}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

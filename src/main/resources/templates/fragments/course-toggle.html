@@ -1,0 +1,10 @@
+<!-- htmx response to a lesson or project toggle: the changed item, plus the progress panel swapped out of band. -->
+<th:block xmlns:th="http://www.thymeleaf.org">
+    <th:block th:if="${kind == 'lesson'}">
+        <li th:replace="~{course :: lessonItem(${course}, ${p}, ${lesson})}"></li>
+    </th:block>
+    <th:block th:if="${kind == 'project'}">
+        <div th:replace="~{course :: projectItem(${course}, ${p})}"></div>
+    </th:block>
+    <div th:replace="~{course :: progressBlock(${p}, true)}"></div>
+</th:block>

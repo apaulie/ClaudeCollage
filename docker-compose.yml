@@ -1,0 +1,91 @@
+# Everything the app needs on the home server: the app, PostgreSQL, Caddy for
+# HTTPS, and a small job that dumps the database every night.
+#
+#   cp .env.example .env    # then fill it in
+#   docker compose up -d --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: learning
+      POSTGRES_USER: learning
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learning -d learning"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  app:
+    build: .
+    image: learning-app:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/learning
+      DATABASE_USER: learning
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_USERNAME: ${APP_USERNAME:-ap}
+      APP_PASSWORD_HASH: ${APP_PASSWORD_HASH:-}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-America/Chicago}
+      APP_WEEKLY_HOURS: ${APP_WEEKLY_HOURS:-6}
+      APP_CURRICULUM: ${APP_CURRICULUM:-classpath:curriculum/curriculum.yaml}
+      APP_SECURE_COOKIE: ${APP_SECURE_COOKIE:-true}
+      TZ: ${APP_TIME_ZONE:-America/Chicago}
+    # Uncomment to edit the curriculum without rebuilding, and set
+    # APP_CURRICULUM=file:/config/curriculum.yaml in .env.
+    # volumes:
+    #   - ./curriculum.yaml:/config/curriculum.yaml:ro
+    networks: [internal]
+    # No ports here: only Caddy can reach the app.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
+    ports:
+      # Bind to the WireGuard address so the app is only reachable over the VPN.
+      - "${BIND_ADDRESS:?Set BIND_ADDRESS in .env}:443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [internal]
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: learning
+      PGUSER: learning
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_TIME: ${BACKUP_TIME:-02:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      TZ: ${APP_TIME_ZONE:-America/Chicago}
+    volumes:
+      - ./deploy/backup.sh:/usr/local/bin/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    entrypoint: ["/bin/sh", "/usr/local/bin/backup.sh"]
+    networks: [internal]
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  internal:

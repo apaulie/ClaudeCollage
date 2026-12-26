@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${entry.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main" class="wide">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="small"><a th:href="@{/practice}">Practice log</a></p>
+    <div class="spread">
+        <h1 th:text="${entry.title}">Entry</h1>
+        <div class="row">
+            <a class="button secondary small" th:href="@{/practice/{id}/edit(id=${entry.id})}">Edit</a>
+            <form class="inline" method="post" th:action="@{/practice/{id}/delete(id=${entry.id})}" data-confirm="Delete this entry?">
+                <button class="button danger small" type="submit">Delete</button>
+            </form>
+        </div>
+    </div>
+    <p class="muted">
+        <a th:if="${entry.courseId != null}" th:href="@{/courses/{id}(id=${entry.courseId})}" th:text="${curriculum.courseLabel(entry.courseId)}">Course</a>
+        <span th:if="${entry.courseId == null}">No course</span>
+        · <span th:text="${#temporals.format(entry.practicedOn, 'EEEE, MMMM d, yyyy')}">date</span>
+        · <span th:text="${entry.minutes} + ' minutes'">0 minutes</span>
+    </p>
+    <div class="split">
+        <section class="panel">
+            <div class="kicker">Your answer</div>
+            <div class="rendered" th:utext="${answerHtml}">answer</div>
+        </section>
+        <section class="panel">
+            <div class="kicker">Feedback</div>
+            <div class="rendered" th:utext="${feedbackHtml}" th:if="${!#strings.isEmpty(feedbackHtml)}">feedback</div>
+            <p class="muted" th:if="${#strings.isEmpty(feedbackHtml)}">No feedback yet. Edit the entry to add it.</p>
+        </section>
+    </div>
+</main>
+</body>
+</html>
