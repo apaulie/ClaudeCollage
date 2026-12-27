@@ -54,6 +54,33 @@ public class ReviewService {
         cards.updateContent(id, courseIdOrNull(courseId), front.strip(), back.strip());
     }
 
+    /** Deletes a card. Returns false when there was no card with that id. */
+    @Transactional
+    public boolean delete(long id) {
+        return cards.delete(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Flashcard> find(long id) {
+        return cards.findById(id);
+    }
+
+    /** Every card, newest first. A null {@code courseId} means cards from every course. */
+    @Transactional(readOnly = true)
+    public List<Flashcard> cards(String courseId) {
+        return cards.findAll(courseId);
+    }
+
+    @Transactional(readOnly = true)
+    public int cardCount() {
+        return cards.countAll();
+    }
+
+    @Transactional(readOnly = true)
+    public int cardCountForCourse(String courseId) {
+        return cards.countByCourse(courseId);
+    }
+
     @Transactional(readOnly = true)
     public Optional<Flashcard> nextDue() {
         return cards.findNextDue(clock.instant());

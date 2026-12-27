@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.progress;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,9 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import app.learning.curriculum.Course;
 import app.learning.curriculum.Curriculum;
 import app.learning.practice.PracticeService;
-import app.learning.progress.CourseProgress;
-import app.learning.progress.ProgressService;
-import app.learning.review.FlashcardRepository;
+import app.learning.review.ReviewService;
+import app.learning.web.NotFound;
 
 @Controller
 public class CourseController {
@@ -21,14 +20,14 @@ public class CourseController {
     private final Curriculum curriculum;
     private final ProgressService progress;
     private final PracticeService practice;
-    private final FlashcardRepository cards;
+    private final ReviewService reviews;
 
     public CourseController(
-            Curriculum curriculum, ProgressService progress, PracticeService practice, FlashcardRepository cards) {
+            Curriculum curriculum, ProgressService progress, PracticeService practice, ReviewService reviews) {
         this.curriculum = curriculum;
         this.progress = progress;
         this.practice = practice;
-        this.cards = cards;
+        this.reviews = reviews;
     }
 
     @GetMapping("/courses")
@@ -44,7 +43,7 @@ public class CourseController {
         model.addAttribute("progressById", progress.byId());
         model.addAttribute("entries", practice.recent(course.id(), 5));
         model.addAttribute("minutes", practice.minutesForCourse(course.id()));
-        model.addAttribute("cardCount", cards.countByCourse(course.id()));
+        model.addAttribute("cardCount", reviews.cardCountForCourse(course.id()));
         return "course";
     }
 

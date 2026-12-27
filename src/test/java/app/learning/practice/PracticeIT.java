@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.practice;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;

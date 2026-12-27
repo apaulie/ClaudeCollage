@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.review;
 
 import java.util.List;
 
@@ -14,21 +14,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.learning.review.Flashcard;
-import app.learning.review.FlashcardRepository;
-import app.learning.review.ReviewService;
 import app.learning.support.MarkdownRenderer;
+import app.learning.web.NotFound;
 
 /** Adding, editing and deleting flashcards. */
 @Controller
 public class CardController {
 
-    private final FlashcardRepository cards;
     private final ReviewService reviews;
     private final MarkdownRenderer markdown;
 
-    public CardController(FlashcardRepository cards, ReviewService reviews, MarkdownRenderer markdown) {
-        this.cards = cards;
+    public CardController(ReviewService reviews, MarkdownRenderer markdown) {
         this.reviews = reviews;
         this.markdown = markdown;
     }
@@ -100,7 +96,7 @@ public class CardController {
 
     @PostMapping("/cards/{id}/delete")
     String delete(@PathVariable long id, RedirectAttributes flash) {
-        boolean deleted = cards.delete(id);
+        boolean deleted = reviews.delete(id);
         if (!deleted) {
             throw NotFound.of("Card");
         }
@@ -111,13 +107,13 @@ public class CardController {
 
     /** Cards with their text rendered. A null {@code courseId} means cards from every course. */
     private List<CardView> views(String courseId) {
-        return cards.findAll(courseId).stream()
+        return reviews.cards(courseId).stream()
                 .map(card -> CardView.of(card, markdown))
                 .toList();
     }
 
     private Flashcard find(long id) {
-        return cards.findById(id).orElseThrow(() -> NotFound.of("Card"));
+        return reviews.find(id).orElseThrow(() -> NotFound.of("Card"));
     }
 
     /** The course filter is optional: a missing or blank value means "every course" (null). */

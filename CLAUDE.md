@@ -18,6 +18,16 @@ See README.md for how to run it.
 - Use descriptive variable and method names.
 - Run the formatter and linter before calling a task done.
 
+## Architecture
+- Folders by feature (`curriculum`, `progress`, `review`, `practice`, `today`, `security`),
+  with strict layers inside each feature: controller -> service -> repository.
+- A controller calls only services, never a repository.
+- One feature uses another only through its service (or `Curriculum`, which is the
+  curriculum feature's read-only API). A repository is used only inside its own package.
+- `review/fsrs` stays plain Java with no Spring, so it's easy to test.
+- Shared web pieces live in `web/`; shared helpers in `support/`.
+- `ArchitectureTest` checks these rules in `mvn verify`.
+
 ## Formatter, linter and tests
 - Format: `mvn spotless:apply` (Palantir Java Format, 4-space indents, 120 columns).
 - Check everything: `mvn verify`. It fails if code isn't formatted (Spotless), breaks a rule in

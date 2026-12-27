@@ -1,6 +1,5 @@
-package app.learning.web;
+package app.learning.review;
 
-import app.learning.review.Flashcard;
 import app.learning.support.MarkdownRenderer;
 
 /** A flashcard with its question and answer already turned into HTML. */

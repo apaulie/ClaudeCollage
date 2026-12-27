@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.practice;
 
 import java.util.Map;
 
@@ -14,10 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.learning.practice.PracticeEntry;
-import app.learning.practice.PracticeForm;
-import app.learning.practice.PracticeService;
 import app.learning.support.MarkdownRenderer;
+import app.learning.web.NotFound;
 
 /** The practice log: your written answers with the feedback on them. */
 @Controller

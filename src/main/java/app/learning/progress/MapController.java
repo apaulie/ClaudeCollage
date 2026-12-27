@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.progress;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import app.learning.curriculum.Course;
 import app.learning.curriculum.Curriculum;
 import app.learning.curriculum.Stage;
-import app.learning.progress.CourseProgress;
-import app.learning.progress.ProgressService;
 
 /** The curriculum map: a graph of every course, colored by status, with prerequisite arrows. */
 @Controller

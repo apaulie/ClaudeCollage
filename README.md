@@ -61,16 +61,21 @@ flowchart LR
 
 ### Code layout
 
+Folders by feature, with strict layers inside each feature: a controller calls only
+services, a service holds the rules, and a repository only reads and writes the database.
+One feature uses another only through its service. `ArchitectureTest` checks this.
+
 ```
 src/main/java/app/learning/
   curriculum/   YAML loader with validation (ids, stages, prerequisites, loops)
-  progress/     lesson and project completion, course status, "what's next"
-  review/       flashcards, review service
-  review/fsrs/  FSRS-6 scheduler (a port of py-fsrs)
-  practice/     practice log
+  progress/     course page, curriculum map, lesson and project completion, "what's next"
+  review/       flashcards: review session, card editing, ReviewService, FlashcardRepository
+  review/fsrs/  FSRS-6 scheduler (a port of py-fsrs), plain Java with no Spring
+  practice/     practice log: controller, service, repository
+  today/        the home page, built from the other features' services
   security/     single-user sign-in with lockout after 5 wrong passwords
-  support/      Markdown + math rendering, small helpers
-  web/          controllers
+  support/      Markdown + math rendering, small database and clock helpers
+  web/          shared web pieces: values every page uses, 404 and 400 handling
 src/main/resources/
   curriculum/curriculum.yaml
   db/migration/        Flyway migrations

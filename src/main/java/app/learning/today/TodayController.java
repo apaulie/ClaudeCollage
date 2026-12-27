@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.today;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

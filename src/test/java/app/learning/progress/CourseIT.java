@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.progress;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -16,8 +16,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 
 import app.learning.IntegrationTest;
 import app.learning.curriculum.Curriculum;
-import app.learning.progress.CourseStatus;
-import app.learning.progress.ProgressService;
 
 @WithMockUser(username = "ap")
 class CourseIT extends IntegrationTest {

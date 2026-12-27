@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.review;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.review;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -17,8 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.test.context.support.WithMockUser;
 
 import app.learning.IntegrationTest;
-import app.learning.review.Flashcard;
-import app.learning.review.FlashcardRepository;
 import app.learning.review.fsrs.CardState;
 
 @WithMockUser(username = "ap")
