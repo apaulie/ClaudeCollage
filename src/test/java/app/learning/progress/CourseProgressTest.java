@@ -12,7 +12,16 @@ import app.learning.curriculum.Lesson;
 
 class CourseProgressTest {
 
-    private final Course course = new Course("c", 1, 1, "C", "", 3, "Build it", List.of(), false,
+    private final Course course = new Course(
+            "c",
+            1,
+            1,
+            "C",
+            "",
+            3,
+            "Build it",
+            List.of(),
+            false,
             List.of(new Lesson(1, "Week 1"), new Lesson(2, "Week 2"), new Lesson(3, "Week 3")));
 
     @Test
@@ -33,8 +42,8 @@ class CourseProgressTest {
 
     @Test
     void ignoresLessonsThatNoLongerExist() {
-        CourseProgress p = new CourseProgress(course, Set.of(1, 2, 3, 99), true);
-        assertThat(p.done()).isEqualTo(4);
-        assertThat(p.percent()).isEqualTo(100);
+        CourseProgress progress = new CourseProgress(course, Set.of(1, 2, 3, 99), true);
+        assertThat(progress.done()).isEqualTo(4);
+        assertThat(progress.percent()).isEqualTo(100);
     }
 }

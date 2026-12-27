@@ -30,12 +30,18 @@ public class GlobalModel {
         return zone;
     }
 
-    /** Reviews due now, for the badge in the top bar. Skipped for htmx fragments. */
+    /**
+     * Reviews due now, for the badge in the top bar. Null (no badge) for htmx fragments,
+     * which have no top bar, and for the sign-in page, where nobody is signed in yet.
+     */
     @ModelAttribute("navDue")
     Integer navDue(HttpServletRequest request) {
-        if (request.getHeader("HX-Request") != null || request.getUserPrincipal() == null) {
+        boolean isHtmxFragment = request.getHeader("HX-Request") != null;
+        boolean signedOut = request.getUserPrincipal() == null;
+        if (isHtmxFragment || signedOut) {
             return null;
         }
+
         return reviews.dueNow();
     }
 

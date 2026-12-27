@@ -3,6 +3,7 @@ package app.learning.review;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +27,8 @@ public class FlashcardRepository {
     }
 
     public long insert(String courseId, String front, String back, Schedule schedule) {
-        var keys = new GeneratedKeyHolder();
+        GeneratedKeyHolder keys = new GeneratedKeyHolder();
+
         jdbc.sql("""
                 insert into flashcard (course_id, front, back, state, step, stability, difficulty, due, last_review)
                 values (:course, :front, :back, :state, :step, :stability, :difficulty, :due, :lastReview)
@@ -36,6 +38,7 @@ public class FlashcardRepository {
                 .param("back", back)
                 .params(scheduleParams(schedule))
                 .update(keys, "id");
+
         return keys.getKey().longValue();
     }
 
@@ -44,7 +47,10 @@ public class FlashcardRepository {
                 update flashcard set course_id = :course, front = :front, back = :back, updated_at = now()
                 where id = :id
                 """)
-                .param("id", id).param("course", courseId).param("front", front).param("back", back)
+                .param("id", id)
+                .param("course", courseId)
+                .param("front", front)
+                .param("back", back)
                 .update();
     }
 
@@ -53,10 +59,7 @@ public class FlashcardRepository {
                 update flashcard set state = :state, step = :step, stability = :stability,
                     difficulty = :difficulty, due = :due, last_review = :lastReview, updated_at = now()
                 where id = :id
-                """)
-                .param("id", id)
-                .params(scheduleParams(schedule))
-                .update();
+                """).param("id", id).params(scheduleParams(schedule)).update();
     }
 
     public void logReview(long cardId, Rating rating, Instant reviewedAt, Schedule after) {
@@ -75,18 +78,24 @@ public class FlashcardRepository {
     }
 
     public boolean delete(long id) {
-        return jdbc.sql("delete from flashcard where id = :id").param("id", id).update() > 0;
+        int deletedRows =
+                jdbc.sql("delete from flashcard where id = :id").param("id", id).update();
+
+        return deletedRows > 0;
     }
 
     public Optional<Flashcard> findById(long id) {
-        return jdbc.sql("select * from flashcard where id = :id").param("id", id).query(this::map).optional();
+        return jdbc.sql("select * from flashcard where id = :id")
+                .param("id", id)
+                .query(this::toFlashcard)
+                .optional();
     }
 
     /** The card that has waited longest, if any are due. */
     public Optional<Flashcard> findNextDue(Instant now) {
         return jdbc.sql("select * from flashcard where due <= :now order by due, id limit 1")
                 .param("now", Db.ts(now))
-                .query(this::map)
+                .query(this::toFlashcard)
                 .optional();
     }
 
@@ -101,17 +110,20 @@ public class FlashcardRepository {
     public List<Instant> dueTimesBefore(Instant until) {
         return jdbc.sql("select due from flashcard where due < :until order by due")
                 .param("until", Db.ts(until))
-                .query((rs, i) -> Db.instant(rs, "due"))
+                .query((resultSet, rowNumber) -> Db.instant(resultSet, "due"))
                 .list();
     }
 
+    /** Every card, newest first. A null {@code courseId} means cards from every course. */
     public List<Flashcard> findAll(String courseId) {
         if (courseId == null) {
-            return jdbc.sql("select * from flashcard order by created_at desc, id desc").query(this::map).list();
+            return jdbc.sql("select * from flashcard order by created_at desc, id desc")
+                    .query(this::toFlashcard)
+                    .list();
         }
         return jdbc.sql("select * from flashcard where course_id = :course order by created_at desc, id desc")
                 .param("course", courseId)
-                .query(this::map)
+                .query(this::toFlashcard)
                 .list();
     }
 
@@ -126,26 +138,32 @@ public class FlashcardRepository {
         return jdbc.sql("select count(*) from flashcard").query(Integer.class).single();
     }
 
-    private static Map<String, Object> scheduleParams(Schedule s) {
-        var params = new java.util.HashMap<String, Object>();
-        params.put("state", s.state().value());
-        params.put("step", s.step());
-        params.put("stability", s.stability());
-        params.put("difficulty", s.difficulty());
-        params.put("due", Db.ts(s.due()));
-        params.put("lastReview", Db.ts(s.lastReview()));
+    private static Map<String, Object> scheduleParams(Schedule schedule) {
+        // A HashMap, not Map.of, because step, stability, difficulty and lastReview may be null.
+        Map<String, Object> params = new HashMap<>();
+        params.put("state", schedule.state().value());
+        params.put("step", schedule.step());
+        params.put("stability", schedule.stability());
+        params.put("difficulty", schedule.difficulty());
+        params.put("due", Db.ts(schedule.due()));
+        params.put("lastReview", Db.ts(schedule.lastReview()));
         return params;
     }
 
-    private Flashcard map(ResultSet rs, int row) throws SQLException {
+    private Flashcard toFlashcard(ResultSet resultSet, int rowNumber) throws SQLException {
         Schedule schedule = new Schedule(
-                CardState.of(rs.getInt("state")),
-                Db.nullableInt(rs, "step"),
-                Db.nullableDouble(rs, "stability"),
-                Db.nullableDouble(rs, "difficulty"),
-                Db.instant(rs, "due"),
-                Db.instant(rs, "last_review"));
-        return new Flashcard(rs.getLong("id"), rs.getString("course_id"), rs.getString("front"),
-                rs.getString("back"), schedule, Db.instant(rs, "created_at"));
+                CardState.of(resultSet.getInt("state")),
+                Db.nullableInt(resultSet, "step"),
+                Db.nullableDouble(resultSet, "stability"),
+                Db.nullableDouble(resultSet, "difficulty"),
+                Db.instant(resultSet, "due"),
+                Db.instant(resultSet, "last_review"));
+        return new Flashcard(
+                resultSet.getLong("id"),
+                resultSet.getString("course_id"),
+                resultSet.getString("front"),
+                resultSet.getString("back"),
+                schedule,
+                Db.instant(resultSet, "created_at"));
     }
 }

@@ -1,4 +1,4 @@
-package app.learning.web;
+package app.learning.review;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -17,8 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.test.context.support.WithMockUser;
 
 import app.learning.IntegrationTest;
-import app.learning.review.Flashcard;
-import app.learning.review.FlashcardRepository;
 import app.learning.review.fsrs.CardState;
 
 @WithMockUser(username = "ap")
@@ -29,7 +27,8 @@ class ReviewIT extends IntegrationTest {
 
     @Test
     void aNewCardIsDueAndCanBeReviewed() throws Exception {
-        mvc.perform(post("/cards").with(csrf())
+        mvc.perform(post("/cards")
+                        .with(csrf())
                         .param("courseId", "discrete-math")
                         .param("front", "What is $\\binom{4}{2}$?")
                         .param("back", "6"))
@@ -49,15 +48,22 @@ class ReviewIT extends IntegrationTest {
                 .andExpect(content().string(Matchers.containsString("10m")));
 
         Instant before = Instant.now();
-        mvc.perform(post("/review/" + card.id()).with(csrf()).header("HX-Request", "true").param("rating", "3"))
+        mvc.perform(post("/review/" + card.id())
+                        .with(csrf())
+                        .header("HX-Request", "true")
+                        .param("rating", "3"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Nothing to review")))
                 .andExpect(content().string(Matchers.containsString("review-strip")));
 
         Flashcard after = cards.findById(card.id()).orElseThrow();
         assertThat(after.schedule().step()).isEqualTo(1);
-        assertThat(Duration.between(before, after.schedule().due())).isBetween(Duration.ofMinutes(9), Duration.ofMinutes(11));
-        assertThat(jdbc.sql("select count(*) from review_log").query(Integer.class).single()).isEqualTo(1);
+        assertThat(Duration.between(before, after.schedule().due()))
+                .isBetween(Duration.ofMinutes(9), Duration.ofMinutes(11));
+        assertThat(jdbc.sql("select count(*) from review_log")
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(1);
     }
 
     @Test

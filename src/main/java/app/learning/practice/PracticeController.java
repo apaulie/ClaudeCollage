@@ -1,4 +1,6 @@
-package app.learning.web;
+package app.learning.practice;
+
+import java.util.Map;
 
 import jakarta.validation.Valid;
 
@@ -6,16 +8,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.learning.practice.PracticeEntry;
-import app.learning.practice.PracticeForm;
-import app.learning.practice.PracticeService;
 import app.learning.support.MarkdownRenderer;
+import app.learning.web.NotFound;
 
 /** The practice log: your written answers with the feedback on them. */
 @Controller
@@ -31,7 +31,12 @@ public class PracticeController {
 
     @GetMapping("/practice")
     String list(@RequestParam(required = false) String course, Model model) {
-        String filter = course == null || course.isBlank() ? null : course;
+        // A missing or blank course means "every course" (null).
+        String filter = course;
+        if (course == null || course.isBlank()) {
+            filter = null;
+        }
+
         model.addAttribute("entries", practice.recent(filter, 200));
         model.addAttribute("filter", filter);
         return "practice/list";
@@ -74,8 +79,12 @@ public class PracticeController {
     }
 
     @PostMapping("/practice/{id}")
-    String update(@PathVariable long id, @Valid @ModelAttribute("form") PracticeForm form, BindingResult errors,
-            Model model, RedirectAttributes flash) {
+    String update(
+            @PathVariable long id,
+            @Valid @ModelAttribute("form") PracticeForm form,
+            BindingResult errors,
+            Model model,
+            RedirectAttributes flash) {
         PracticeEntry entry = find(id);
         if (errors.hasErrors()) {
             model.addAttribute("entry", entry);
@@ -88,7 +97,8 @@ public class PracticeController {
 
     @PostMapping("/practice/{id}/delete")
     String delete(@PathVariable long id, RedirectAttributes flash) {
-        if (!practice.delete(id)) {
+        boolean deleted = practice.delete(id);
+        if (!deleted) {
             throw NotFound.of("Practice entry");
         }
         flash.addFlashAttribute("message", "Entry deleted.");
@@ -97,8 +107,8 @@ public class PracticeController {
 
     /** htmx: live preview of Markdown and math while you type. */
     @PostMapping("/preview")
-    String preview(@RequestParam(defaultValue = "text") String field,
-            @RequestParam java.util.Map<String, String> params, Model model) {
+    String preview(
+            @RequestParam(defaultValue = "text") String field, @RequestParam Map<String, String> params, Model model) {
         model.addAttribute("html", markdown.render(params.getOrDefault(field, "")));
         return "fragments/preview :: preview";
     }

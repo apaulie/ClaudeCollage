@@ -24,9 +24,9 @@ public enum Rating {
     }
 
     public static Rating of(int value) {
-        for (Rating r : values()) {
-            if (r.value == value) {
-                return r;
+        for (Rating rating : values()) {
+            if (rating.value == value) {
+                return rating;
             }
         }
         throw new IllegalArgumentException("Rating must be 1 to 4, got " + value);

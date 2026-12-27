@@ -24,62 +24,90 @@ import org.springframework.web.util.HtmlUtils;
 public class MarkdownRenderer {
 
     // Code is matched first so math-looking text inside code is left alone.
-    private static final Pattern TOKENS = Pattern.compile(
-            "(?<fence>```[\\s\\S]*?(?:```|\\z))"
-                    + "|(?<code>`[^`\\n]+`)"
-                    + "|(?<display>(?<!\\\\)\\$\\$(?<displayTex>[\\s\\S]+?)\\$\\$)"
-                    + "|(?<inline>(?<![\\\\$])\\$(?<inlineTex>[^$\\n]+?)(?<!\\\\)\\$)");
+    private static final Pattern TOKENS = Pattern.compile("(?<fence>```[\\s\\S]*?(?:```|\\z))"
+            + "|(?<code>`[^`\\n]+`)"
+            + "|(?<display>(?<!\\\\)\\$\\$(?<displayTex>[\\s\\S]+?)\\$\\$)"
+            + "|(?<inline>(?<![\\\\$])\\$(?<inlineTex>[^$\\n]+?)(?<!\\\\)\\$)");
 
     private static final Pattern PLACEHOLDER = Pattern.compile("MATHPLACEHOLDER(\\d+)X");
 
-    private final Parser parser = Parser.builder().extensions(List.of(TablesExtension.create())).build();
+    private final Parser parser =
+            Parser.builder().extensions(List.of(TablesExtension.create())).build();
     private final HtmlRenderer renderer = HtmlRenderer.builder()
             .extensions(List.of(TablesExtension.create()))
             .escapeHtml(true)
             .sanitizeUrls(true)
             .build();
 
-    private record MathPart(String tex, boolean display) {
-    }
-
     public String render(String markdown) {
         if (markdown == null || markdown.isBlank()) {
             return "";
         }
-        List<MathPart> math = new ArrayList<>();
-        Matcher m = TOKENS.matcher(markdown);
-        StringBuilder protectedText = new StringBuilder();
-        while (m.find()) {
-            String replacement;
-            if (m.group("display") != null) {
-                math.add(new MathPart(m.group("displayTex").strip(), true));
-                replacement = "MATHPLACEHOLDER" + (math.size() - 1) + "X";
-            } else if (m.group("inline") != null) {
-                math.add(new MathPart(m.group("inlineTex").strip(), false));
-                replacement = "MATHPLACEHOLDER" + (math.size() - 1) + "X";
-            } else {
-                replacement = m.group(); // code stays as it is
-            }
-            m.appendReplacement(protectedText, Matcher.quoteReplacement(replacement));
-        }
-        m.appendTail(protectedText);
 
-        String html = renderer.render(parser.parse(protectedText.toString()));
-        Matcher p = PLACEHOLDER.matcher(html);
-        StringBuilder out = new StringBuilder();
-        while (p.find()) {
-            int index = Integer.parseInt(p.group(1));
-            String replacement;
-            if (index < math.size()) {
-                MathPart part = math.get(index);
-                String css = part.display() ? "math-display" : "math-inline";
-                replacement = "<span class=\"" + css + "\">" + HtmlUtils.htmlEscape(part.tex()) + "</span>";
-            } else {
-                replacement = p.group();
-            }
-            p.appendReplacement(out, Matcher.quoteReplacement(replacement));
-        }
-        p.appendTail(out);
-        return out.toString();
+        List<MathPart> mathParts = new ArrayList<>();
+        String markdownWithPlaceholders = cutOutMath(markdown, mathParts);
+        String html = renderer.render(parser.parse(markdownWithPlaceholders));
+        return putMathBack(html, mathParts);
     }
+
+    /** Replaces each piece of math with a placeholder and collects the math into {@code mathParts}. */
+    private static String cutOutMath(String markdown, List<MathPart> mathParts) {
+        Matcher tokenMatcher = TOKENS.matcher(markdown);
+        StringBuilder result = new StringBuilder();
+
+        while (tokenMatcher.find()) {
+            String replacement;
+            if (tokenMatcher.group("display") != null) {
+                mathParts.add(new MathPart(tokenMatcher.group("displayTex").strip(), true));
+                replacement = placeholderFor(mathParts.size() - 1);
+            } else if (tokenMatcher.group("inline") != null) {
+                mathParts.add(new MathPart(tokenMatcher.group("inlineTex").strip(), false));
+                replacement = placeholderFor(mathParts.size() - 1);
+            } else {
+                // Code stays as it is.
+                replacement = tokenMatcher.group();
+            }
+
+            tokenMatcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+
+        tokenMatcher.appendTail(result);
+        return result.toString();
+    }
+
+    /** Swaps each placeholder in the HTML for a span holding its math as escaped text. */
+    private static String putMathBack(String html, List<MathPart> mathParts) {
+        Matcher placeholderMatcher = PLACEHOLDER.matcher(html);
+        StringBuilder result = new StringBuilder();
+
+        while (placeholderMatcher.find()) {
+            int index = Integer.parseInt(placeholderMatcher.group(1));
+
+            // Text that only looks like a placeholder (typed by the user) is left alone.
+            String replacement = placeholderMatcher.group();
+            if (index < mathParts.size()) {
+                replacement = mathSpan(mathParts.get(index));
+            }
+
+            placeholderMatcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+
+        placeholderMatcher.appendTail(result);
+        return result.toString();
+    }
+
+    private static String placeholderFor(int index) {
+        return "MATHPLACEHOLDER" + index + "X";
+    }
+
+    private static String mathSpan(MathPart part) {
+        String cssClass = "math-inline";
+        if (part.display()) {
+            cssClass = "math-display";
+        }
+
+        return "<span class=\"" + cssClass + "\">" + HtmlUtils.htmlEscape(part.tex()) + "</span>";
+    }
+
+    private record MathPart(String tex, boolean display) {}
 }

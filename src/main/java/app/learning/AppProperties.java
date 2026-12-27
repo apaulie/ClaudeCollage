@@ -23,5 +23,6 @@ public record AppProperties(
         String passwordHash,
         @DefaultValue("America/Chicago") ZoneId timeZone,
         @DefaultValue("6") double weeklyHoursGoal,
-        @DefaultValue("classpath:curriculum/curriculum.yaml") String curriculum) {
-}
+
+        @DefaultValue("classpath:curriculum/curriculum.yaml")
+        String curriculum) {}

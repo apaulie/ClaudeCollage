@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 public class BadInputAdvice {
 
     @ExceptionHandler(IllegalArgumentException.class)
-    String badInput(IllegalArgumentException e, HttpServletResponse response, Model model) {
+    String badInput(IllegalArgumentException exception, HttpServletResponse response, Model model) {
         response.setStatus(400);
         model.addAttribute("status", 400);
         return "error";

@@ -16,17 +16,37 @@ public record CourseProgress(Course course, Set<Integer> doneLessons, boolean pr
         return doneLessons.contains(index);
     }
 
+    /** Number of things to do in the course: every lesson, plus the project if there is one. */
     public int total() {
-        return course.lessons().size() + (course.hasProject() ? 1 : 0);
+        int lessonCount = course.lessons().size();
+        if (course.hasProject()) {
+            return lessonCount + 1;
+        }
+
+        return lessonCount;
     }
 
+    /** Number of things done: lessons ticked off, plus the project if it is done. */
     public int done() {
-        int lessons = (int) course.lessons().stream().filter(l -> doneLessons.contains(l.index())).count();
-        return lessons + (course.hasProject() && projectDone ? 1 : 0);
+        int doneLessonCount = (int) course.lessons().stream()
+                .filter(lesson -> doneLessons.contains(lesson.index()))
+                .count();
+
+        if (course.hasProject() && projectDone) {
+            return doneLessonCount + 1;
+        }
+
+        return doneLessonCount;
     }
 
+    /** Percent done, rounded down so a course only shows 100 when everything is done. */
     public int percent() {
-        return total() == 0 ? 0 : (int) Math.floor(100.0 * done() / total());
+        int total = total();
+        if (total == 0) {
+            return 0;
+        }
+
+        return (int) Math.floor(100.0 * done() / total);
     }
 
     public CourseStatus status() {
@@ -34,11 +54,22 @@ public record CourseProgress(Course course, Set<Integer> doneLessons, boolean pr
         if (done == 0) {
             return CourseStatus.NOT_STARTED;
         }
-        return done >= total() ? CourseStatus.DONE : CourseStatus.IN_PROGRESS;
+
+        if (done >= total()) {
+            return CourseStatus.DONE;
+        }
+
+        return CourseStatus.IN_PROGRESS;
     }
 
-    /** The first lesson not yet done, or null when all lessons are done. */
+    /**
+     * The first lesson not yet done, or null when all lessons are done (the project is next).
+     * The Today page reads the null as "show the project".
+     */
     public Lesson nextLesson() {
-        return course.lessons().stream().filter(l -> !doneLessons.contains(l.index())).findFirst().orElse(null);
+        return course.lessons().stream()
+                .filter(lesson -> !doneLessons.contains(lesson.index()))
+                .findFirst()
+                .orElse(null);
     }
 }

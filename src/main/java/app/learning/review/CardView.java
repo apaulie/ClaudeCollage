@@ -1,12 +1,13 @@
-package app.learning.web;
+package app.learning.review;
 
-import app.learning.review.Flashcard;
 import app.learning.support.MarkdownRenderer;
 
 /** A flashcard with its question and answer already turned into HTML. */
 public record CardView(Flashcard card, String frontHtml, String backHtml) {
 
     static CardView of(Flashcard card, MarkdownRenderer markdown) {
-        return card == null ? null : new CardView(card, markdown.render(card.front()), markdown.render(card.back()));
+        String frontHtml = markdown.render(card.front());
+        String backHtml = markdown.render(card.back());
+        return new CardView(card, frontHtml, backHtml);
     }
 }
