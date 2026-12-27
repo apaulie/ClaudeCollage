@@ -7,6 +7,8 @@ import app.learning.support.MarkdownRenderer;
 public record CardView(Flashcard card, String frontHtml, String backHtml) {
 
     static CardView of(Flashcard card, MarkdownRenderer markdown) {
-        return card == null ? null : new CardView(card, markdown.render(card.front()), markdown.render(card.back()));
+        String frontHtml = markdown.render(card.front());
+        String backHtml = markdown.render(card.back());
+        return new CardView(card, frontHtml, backHtml);
     }
 }

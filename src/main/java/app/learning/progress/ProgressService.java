@@ -18,13 +18,6 @@ import app.learning.progress.CompletionRepository.ItemType;
 @Service
 public class ProgressService {
 
-    /** What to study next: a lesson, or the course project when every lesson is done. */
-    public record NextStep(CourseProgress progress, Lesson lesson) {
-        public boolean isProject() {
-            return lesson == null;
-        }
-    }
-
     private final Curriculum curriculum;
     private final CompletionRepository completions;
 
@@ -35,13 +28,17 @@ public class ProgressService {
 
     @Transactional(readOnly = true)
     public List<CourseProgress> all() {
-        Map<String, Done> done = completions.findAll();
-        return curriculum.courses().stream().map(c -> of(c, done)).toList();
+        Map<String, Done> doneByCourse = completions.findAll();
+
+        return curriculum.courses().stream()
+                .map(course -> progressOf(course, doneByCourse))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public Map<String, CourseProgress> byId() {
-        return all().stream().collect(Collectors.toMap(p -> p.course().id(), Function.identity()));
+        return all().stream()
+                .collect(Collectors.toMap(progress -> progress.course().id(), Function.identity()));
     }
 
     @Transactional(readOnly = true)
@@ -52,9 +49,10 @@ public class ProgressService {
 
     @Transactional
     public CourseProgress toggleLesson(Course course, int index) {
-        if (course.lesson(index) == null) {
+        if (!course.hasLesson(index)) {
             throw new IllegalArgumentException("Course " + course.id() + " has no lesson " + index);
         }
+
         completions.toggle(course.id(), ItemType.LESSON, index);
         return of(course);
     }
@@ -64,6 +62,8 @@ public class ProgressService {
         if (!course.hasProject()) {
             throw new IllegalArgumentException("Course " + course.id() + " has no project");
         }
+
+        // The project is stored as item 0, since a course has at most one.
         completions.toggle(course.id(), ItemType.PROJECT, 0);
         return of(course);
     }
@@ -74,22 +74,47 @@ public class ProgressService {
      */
     @Transactional(readOnly = true)
     public Optional<NextStep> nextStep() {
-        Map<String, CourseProgress> progress = byId();
-        List<CourseProgress> core =
-                curriculum.coreCourses().stream().map(c -> progress.get(c.id())).toList();
-        Optional<CourseProgress> pick = core.stream()
-                .filter(p -> p.status() == CourseStatus.IN_PROGRESS)
-                .findFirst()
-                .or(() -> core.stream()
-                        .filter(p -> p.status() == CourseStatus.NOT_STARTED)
-                        .filter(p -> p.course().prerequisites().stream()
-                                .allMatch(pre -> progress.get(pre).status() == CourseStatus.DONE))
-                        .findFirst());
-        return pick.map(p -> new NextStep(p, p.nextLesson()));
+        Map<String, CourseProgress> progressById = byId();
+
+        List<CourseProgress> coreProgress = curriculum.coreCourses().stream()
+                .map(course -> progressById.get(course.id()))
+                .toList();
+
+        Optional<CourseProgress> started = coreProgress.stream()
+                .filter(progress -> progress.status() == CourseStatus.IN_PROGRESS)
+                .findFirst();
+
+        Optional<CourseProgress> chosen = started.or(() -> firstReadyToStart(coreProgress, progressById));
+
+        return chosen.map(progress -> new NextStep(progress, progress.nextLesson()));
     }
 
-    static CourseProgress of(Course course, Map<String, Done> done) {
-        Done d = done.getOrDefault(course.id(), Done.NOTHING);
-        return new CourseProgress(course, d.lessons(), d.project());
+    /** The first course not started yet whose prerequisites are all done. */
+    private static Optional<CourseProgress> firstReadyToStart(
+            List<CourseProgress> coreProgress, Map<String, CourseProgress> progressById) {
+        return coreProgress.stream()
+                .filter(progress -> progress.status() == CourseStatus.NOT_STARTED)
+                .filter(progress -> allPrerequisitesDone(progress.course(), progressById))
+                .findFirst();
+    }
+
+    private static boolean allPrerequisitesDone(Course course, Map<String, CourseProgress> progressById) {
+        return course.prerequisites().stream()
+                .allMatch(prerequisiteId -> progressById.get(prerequisiteId).status() == CourseStatus.DONE);
+    }
+
+    private static CourseProgress progressOf(Course course, Map<String, Done> doneByCourse) {
+        Done done = doneByCourse.getOrDefault(course.id(), Done.NOTHING);
+        return new CourseProgress(course, done.lessons(), done.project());
+    }
+
+    /**
+     * What to study next: a lesson, or the course project when every lesson is done.
+     * {@code lesson} is null in the project case; the Today page checks {@link #isProject()}.
+     */
+    public record NextStep(CourseProgress progress, Lesson lesson) {
+        public boolean isProject() {
+            return lesson == null;
+        }
     }
 }

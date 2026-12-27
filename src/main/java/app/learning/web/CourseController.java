@@ -53,48 +53,71 @@ public class CourseController {
     String toggleLesson(
             @PathVariable String id,
             @PathVariable int index,
-            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            @RequestHeader(value = "HX-Request", required = false) String htmxHeader,
             @RequestParam(required = false) String from,
             Model model) {
         Course course = find(id);
-        if (course.lesson(index) == null) {
+        if (!course.hasLesson(index)) {
             throw NotFound.of("Lesson");
         }
-        CourseProgress p = progress.toggleLesson(course, index);
-        return respond(htmx, from, course, p, model, "lesson", index);
+
+        CourseProgress updatedProgress = progress.toggleLesson(course, index);
+        ToggledItem item = new ToggledItem("lesson", index);
+        return respond(htmxHeader, from, course, updatedProgress, item, model);
     }
 
     @PostMapping("/courses/{id}/project/toggle")
     String toggleProject(
             @PathVariable String id,
-            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            @RequestHeader(value = "HX-Request", required = false) String htmxHeader,
             @RequestParam(required = false) String from,
             Model model) {
         Course course = find(id);
         if (!course.hasProject()) {
             throw NotFound.of("Project");
         }
-        CourseProgress p = progress.toggleProject(course);
-        return respond(htmx, from, course, p, model, "project", 0);
+
+        CourseProgress updatedProgress = progress.toggleProject(course);
+        ToggledItem item = new ToggledItem("project", 0);
+        return respond(htmxHeader, from, course, updatedProgress, item, model);
     }
 
+    /**
+     * After a toggle: back to the Today page if it came from there, a full page reload for
+     * a plain form post, or just the changed pieces for htmx. The HX-Request header is
+     * missing (null) unless htmx sent the request.
+     */
     private String respond(
-            String htmx, String from, Course course, CourseProgress p, Model model, String kind, int index) {
+            String htmxHeader,
+            String from,
+            Course course,
+            CourseProgress updatedProgress,
+            ToggledItem item,
+            Model model) {
         if ("today".equals(from)) {
             return "redirect:/";
         }
-        if (htmx == null) {
+
+        boolean sentByHtmx = htmxHeader != null;
+        if (!sentByHtmx) {
             return "redirect:/courses/" + course.id();
         }
+
         model.addAttribute("course", course);
-        model.addAttribute("p", p);
-        model.addAttribute("kind", kind);
-        model.addAttribute("index", index);
-        model.addAttribute("lesson", course.lesson(index));
+        model.addAttribute("p", updatedProgress);
+        model.addAttribute("kind", item.kind());
+        model.addAttribute("index", item.index());
+
+        // Null for the project, which is not a lesson; the template only reads it for lessons.
+        model.addAttribute("lesson", course.lesson(item.index()));
+
         return "fragments/course-toggle";
     }
 
     private Course find(String id) {
         return curriculum.course(id).orElseThrow(() -> NotFound.of("Course"));
     }
+
+    /** Which item was toggled: a lesson with its index, or the project (index 0). */
+    private record ToggledItem(String kind, int index) {}
 }

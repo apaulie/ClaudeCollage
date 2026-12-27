@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.learning.AppProperties;
+import app.learning.curriculum.Course;
 import app.learning.curriculum.Curriculum;
 
 @Service
@@ -69,14 +70,18 @@ public class PracticeService {
         return entries.minutesForCourse(courseId);
     }
 
-    /** Only ids from the curriculum are stored; anything else is treated as "no course". */
+    /**
+     * Checks a course id from a form. Returns null for "no course", because the entry's
+     * course_id column is nullable; throws for an id that isn't in the curriculum.
+     */
     String courseIdOrNull(String courseId) {
         if (courseId == null || courseId.isBlank()) {
             return null;
         }
-        return curriculum
+
+        Course course = curriculum
                 .course(courseId)
-                .map(c -> c.id())
                 .orElseThrow(() -> new IllegalArgumentException("Unknown course " + courseId));
+        return course.id();
     }
 }

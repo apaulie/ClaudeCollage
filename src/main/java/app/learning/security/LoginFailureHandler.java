@@ -2,6 +2,7 @@ package app.learning.security;
 
 import java.io.IOException;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -15,8 +16,12 @@ class LoginFailureHandler extends SimpleUrlAuthenticationFailureHandler {
     @Override
     public void onAuthenticationFailure(
             HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
-            throws IOException, jakarta.servlet.ServletException {
-        String target = exception instanceof LockedException ? "/login?locked" : "/login?error";
+            throws IOException, ServletException {
+        String target = "/login?error";
+        if (exception instanceof LockedException) {
+            target = "/login?locked";
+        }
+
         getRedirectStrategy().sendRedirect(request, response, target);
     }
 }

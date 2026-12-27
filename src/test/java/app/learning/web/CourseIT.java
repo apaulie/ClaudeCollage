@@ -31,7 +31,7 @@ class CourseIT extends IntegrationTest {
     @Test
     void mapDataHasEveryCourseAndArrow() throws Exception {
         long arrows = curriculum.courses().stream()
-                .mapToLong(c -> c.prerequisites().size())
+                .mapToLong(course -> course.prerequisites().size())
                 .sum();
         mvc.perform(get("/map/data"))
                 .andExpect(status().isOk())

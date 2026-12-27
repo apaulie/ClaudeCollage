@@ -42,8 +42,8 @@ class CourseProgressTest {
 
     @Test
     void ignoresLessonsThatNoLongerExist() {
-        CourseProgress p = new CourseProgress(course, Set.of(1, 2, 3, 99), true);
-        assertThat(p.done()).isEqualTo(4);
-        assertThat(p.percent()).isEqualTo(100);
+        CourseProgress progress = new CourseProgress(course, Set.of(1, 2, 3, 99), true);
+        assertThat(progress.done()).isEqualTo(4);
+        assertThat(progress.percent()).isEqualTo(100);
     }
 }

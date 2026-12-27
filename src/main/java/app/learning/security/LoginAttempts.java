@@ -32,9 +32,12 @@ public class LoginAttempts {
 
     public boolean isLocked(String username) {
         Deque<Instant> times = failures.get(key(username));
+
+        // No entry means no failed attempts yet.
         if (times == null) {
             return false;
         }
+
         synchronized (times) {
             prune(times);
             return times.size() >= MAX_FAILURES;
@@ -43,8 +46,9 @@ public class LoginAttempts {
 
     @EventListener
     public void onFailure(AuthenticationFailureBadCredentialsEvent event) {
-        Deque<Instant> times =
-                failures.computeIfAbsent(key(event.getAuthentication().getName()), k -> new ArrayDeque<>());
+        String username = key(event.getAuthentication().getName());
+        Deque<Instant> times = failures.computeIfAbsent(username, newUsername -> new ArrayDeque<>());
+
         synchronized (times) {
             prune(times);
             times.addLast(clock.instant());
@@ -69,6 +73,11 @@ public class LoginAttempts {
     }
 
     private static String key(String username) {
-        return username == null ? "" : username.strip().toLowerCase();
+        // The sign-in form can post no username at all.
+        if (username == null) {
+            return "";
+        }
+
+        return username.strip().toLowerCase();
     }
 }

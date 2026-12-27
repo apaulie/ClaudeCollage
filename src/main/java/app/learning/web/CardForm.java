@@ -3,7 +3,12 @@ package app.learning.web;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** What the flashcard form posts. */
+/**
+ * What the flashcard form posts.
+ *
+ * <p>Spring creates the form empty and then fills it from the request, so the fields
+ * start unset; validation rejects the form if the question or answer stays empty.
+ */
 public class CardForm {
 
     private String courseId;

@@ -1,5 +1,7 @@
 package app.learning.web;
 
+import java.util.List;
+
 import jakarta.validation.Valid;
 
 import org.springframework.stereotype.Controller;
@@ -31,19 +33,16 @@ public class CardController {
         this.markdown = markdown;
     }
 
-    private java.util.List<CardView> views(String courseId) {
-        return cards.findAll(courseId).stream()
-                .map(c -> CardView.of(c, markdown))
-                .toList();
-    }
-
     @GetMapping("/cards")
     String list(@RequestParam(required = false) String course, Model model) {
+        String courseFilter = blankToNull(course);
+
         CardForm form = new CardForm();
         form.setCourseId(course);
+
         model.addAttribute("form", form);
-        model.addAttribute("cards", views(blankToNull(course)));
-        model.addAttribute("filter", blankToNull(course));
+        model.addAttribute("cards", views(courseFilter));
+        model.addAttribute("filter", courseFilter);
         return "cards/list";
     }
 
@@ -54,20 +53,28 @@ public class CardController {
             model.addAttribute("cards", views(null));
             return "cards/list";
         }
+
         reviews.create(form.getCourseId(), form.getFront(), form.getBack());
         flash.addFlashAttribute("message", "Card added. It's due for review now.");
-        String query =
-                form.getCourseId() == null || form.getCourseId().isBlank() ? "" : "?course=" + form.getCourseId();
-        return "redirect:/cards" + query;
+
+        // Go back to the list the card was added from: one course's cards, or all of them.
+        String courseId = blankToNull(form.getCourseId());
+        if (courseId == null) {
+            return "redirect:/cards";
+        }
+
+        return "redirect:/cards?course=" + courseId;
     }
 
     @GetMapping("/cards/{id}/edit")
     String edit(@PathVariable long id, Model model) {
         Flashcard card = find(id);
+
         CardForm form = new CardForm();
         form.setCourseId(card.courseId());
         form.setFront(card.front());
         form.setBack(card.back());
+
         model.addAttribute("card", card);
         model.addAttribute("form", form);
         return "cards/edit";
@@ -85,6 +92,7 @@ public class CardController {
             model.addAttribute("card", card);
             return "cards/edit";
         }
+
         reviews.update(id, form.getCourseId(), form.getFront(), form.getBack());
         flash.addFlashAttribute("message", "Card saved.");
         return "redirect:/cards";
@@ -92,18 +100,32 @@ public class CardController {
 
     @PostMapping("/cards/{id}/delete")
     String delete(@PathVariable long id, RedirectAttributes flash) {
-        if (!cards.delete(id)) {
+        boolean deleted = cards.delete(id);
+        if (!deleted) {
             throw NotFound.of("Card");
         }
+
         flash.addFlashAttribute("message", "Card deleted.");
         return "redirect:/cards";
+    }
+
+    /** Cards with their text rendered. A null {@code courseId} means cards from every course. */
+    private List<CardView> views(String courseId) {
+        return cards.findAll(courseId).stream()
+                .map(card -> CardView.of(card, markdown))
+                .toList();
     }
 
     private Flashcard find(long id) {
         return cards.findById(id).orElseThrow(() -> NotFound.of("Card"));
     }
 
-    private static String blankToNull(String s) {
-        return s == null || s.isBlank() ? null : s;
+    /** The course filter is optional: a missing or blank value means "every course" (null). */
+    private static String blankToNull(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+
+        return text;
     }
 }

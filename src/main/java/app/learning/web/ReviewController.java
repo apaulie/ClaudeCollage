@@ -54,20 +54,28 @@ public class ReviewController {
     String rate(
             @PathVariable long id,
             @RequestParam int rating,
-            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            @RequestHeader(value = "HX-Request", required = false) String htmxHeader,
             Model model) {
         Flashcard card = cards.findById(id).orElseThrow(() -> NotFound.of("Card"));
         reviews.rate(card, Rating.of(rating));
-        if (htmx == null) {
+
+        // The HX-Request header is missing (null) unless htmx sent the request.
+        boolean sentByHtmx = htmxHeader != null;
+        if (!sentByHtmx) {
             return "redirect:/review";
         }
+
         addCurrent(model);
         model.addAttribute("calendar", reviews.calendar(14));
         return "fragments/review-card :: rated";
     }
 
     private void addCurrent(Model model) {
-        model.addAttribute("card", CardView.of(reviews.nextDue().orElse(null), markdown));
+        // The template reads a null card as "nothing is due".
+        CardView nextCard =
+                reviews.nextDue().map(card -> CardView.of(card, markdown)).orElse(null);
+
+        model.addAttribute("card", nextCard);
         model.addAttribute("revealed", false);
         model.addAttribute("dueNow", reviews.dueNow());
     }

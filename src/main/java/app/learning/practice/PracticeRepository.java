@@ -23,48 +23,62 @@ public class PracticeRepository {
         this.jdbc = jdbc;
     }
 
-    public long insert(PracticeForm f, String courseId) {
-        var keys = new GeneratedKeyHolder();
+    public long insert(PracticeForm form, String courseId) {
+        GeneratedKeyHolder keys = new GeneratedKeyHolder();
+
         jdbc.sql("""
                 insert into practice_entry (course_id, title, answer_md, feedback_md, minutes, practiced_on)
                 values (:course, :title, :answer, :feedback, :minutes, :day)
-                """).params(params(f, courseId)).update(keys, "id");
+                """).params(params(form, courseId)).update(keys, "id");
+
         return keys.getKey().longValue();
     }
 
-    public boolean update(long id, PracticeForm f, String courseId) {
-        Map<String, Object> params = params(f, courseId);
+    public boolean update(long id, PracticeForm form, String courseId) {
+        Map<String, Object> params = params(form, courseId);
         params.put("id", id);
-        return jdbc.sql("""
+
+        int updatedRows = jdbc.sql("""
                 update practice_entry set course_id = :course, title = :title, answer_md = :answer,
                     feedback_md = :feedback, minutes = :minutes, practiced_on = :day, updated_at = now()
                 where id = :id
-                """).params(params).update() > 0;
+                """).params(params).update();
+
+        return updatedRows > 0;
     }
 
     public boolean delete(long id) {
-        return jdbc.sql("delete from practice_entry where id = :id")
-                        .param("id", id)
-                        .update()
-                > 0;
+        int deletedRows = jdbc.sql("delete from practice_entry where id = :id")
+                .param("id", id)
+                .update();
+
+        return deletedRows > 0;
     }
 
     public Optional<PracticeEntry> findById(long id) {
         return jdbc.sql("select * from practice_entry where id = :id")
                 .param("id", id)
-                .query(this::map)
+                .query(this::toEntry)
                 .optional();
     }
 
+    /** The newest entries first. A null {@code courseId} means entries from every course. */
     public List<PracticeEntry> findRecent(String courseId, int limit) {
-        String where = courseId == null ? "" : "where course_id = :course ";
-        var spec = jdbc.sql(
-                        "select * from practice_entry " + where + "order by practiced_on desc, id desc limit :limit")
-                .param("limit", limit);
-        if (courseId != null) {
-            spec = spec.param("course", courseId);
+        if (courseId == null) {
+            return jdbc.sql("select * from practice_entry order by practiced_on desc, id desc limit :limit")
+                    .param("limit", limit)
+                    .query(this::toEntry)
+                    .list();
         }
-        return spec.query(this::map).list();
+
+        return jdbc.sql("""
+                select * from practice_entry where course_id = :course
+                order by practiced_on desc, id desc limit :limit
+                """)
+                .param("course", courseId)
+                .param("limit", limit)
+                .query(this::toEntry)
+                .list();
     }
 
     /** Minutes logged from {@code from} up to and including {@code to}. */
@@ -85,27 +99,33 @@ public class PracticeRepository {
                 .single();
     }
 
-    private static Map<String, Object> params(PracticeForm f, String courseId) {
-        Map<String, Object> p = new HashMap<>();
-        p.put("course", courseId);
-        p.put("title", f.getTitle().strip());
-        p.put("answer", f.getAnswerMd());
-        p.put("feedback", f.getFeedbackMd() == null ? "" : f.getFeedbackMd());
-        p.put("minutes", f.getMinutes());
-        p.put("day", f.getPracticedOn());
-        return p;
+    private static Map<String, Object> params(PracticeForm form, String courseId) {
+        String feedback = form.getFeedbackMd();
+        if (feedback == null) {
+            feedback = "";
+        }
+
+        // A HashMap, not Map.of, because the course id may be null ("no course").
+        Map<String, Object> params = new HashMap<>();
+        params.put("course", courseId);
+        params.put("title", form.getTitle().strip());
+        params.put("answer", form.getAnswerMd());
+        params.put("feedback", feedback);
+        params.put("minutes", form.getMinutes());
+        params.put("day", form.getPracticedOn());
+        return params;
     }
 
-    private PracticeEntry map(ResultSet rs, int row) throws SQLException {
+    private PracticeEntry toEntry(ResultSet resultSet, int rowNumber) throws SQLException {
         return new PracticeEntry(
-                rs.getLong("id"),
-                rs.getString("course_id"),
-                rs.getString("title"),
-                rs.getString("answer_md"),
-                rs.getString("feedback_md"),
-                rs.getInt("minutes"),
-                rs.getObject("practiced_on", LocalDate.class),
-                Db.instant(rs, "created_at"),
-                Db.instant(rs, "updated_at"));
+                resultSet.getLong("id"),
+                resultSet.getString("course_id"),
+                resultSet.getString("title"),
+                resultSet.getString("answer_md"),
+                resultSet.getString("feedback_md"),
+                resultSet.getInt("minutes"),
+                resultSet.getObject("practiced_on", LocalDate.class),
+                Db.instant(resultSet, "created_at"),
+                Db.instant(resultSet, "updated_at"));
     }
 }

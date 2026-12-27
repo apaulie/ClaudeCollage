@@ -3,8 +3,11 @@ package app.learning.review.fsrs;
 import java.time.Instant;
 
 /**
- * The FSRS memory state of one card. {@code stability} and {@code difficulty}
- * are null until the first review; {@code step} is only set while learning.
+ * The FSRS memory state of one card.
+ *
+ * <p>Some parts are null on purpose, matching the nullable columns of the flashcard table:
+ * {@code stability}, {@code difficulty} and {@code lastReview} are null until the first review,
+ * and {@code step} is null once the card has left the learning steps.
  */
 public record Schedule(
         CardState state, Integer step, Double stability, Double difficulty, Instant due, Instant lastReview) {

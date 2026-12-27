@@ -13,17 +13,19 @@ public final class Curriculum {
     private final int hoursPerWeek;
     private final List<Stage> stages;
     private final List<Course> courses;
-    private final Map<String, Course> byId;
+    private final Map<String, Course> coursesById;
 
     public Curriculum(int hoursPerWeek, List<Stage> stages, List<Course> courses) {
         this.hoursPerWeek = hoursPerWeek;
+
         this.stages =
                 stages.stream().sorted(Comparator.comparingInt(Stage::number)).toList();
-        this.courses = courses.stream()
-                .sorted(Comparator.comparing((Course c) -> c.optional())
-                        .thenComparing(c -> c.number() == null ? Integer.MAX_VALUE : c.number()))
-                .toList();
-        this.byId = this.courses.stream().collect(Collectors.toMap(Course::id, Function.identity()));
+
+        Comparator<Course> coreFirstThenByNumber =
+                Comparator.comparing(Course::optional).thenComparing(Curriculum::numberForSorting);
+        this.courses = courses.stream().sorted(coreFirstThenByNumber).toList();
+
+        this.coursesById = this.courses.stream().collect(Collectors.toMap(Course::id, Function.identity()));
     }
 
     public int hoursPerWeek() {
@@ -40,7 +42,7 @@ public final class Curriculum {
     }
 
     public List<Course> coreCourses() {
-        return courses.stream().filter(c -> !c.optional()).toList();
+        return courses.stream().filter(course -> !course.optional()).toList();
     }
 
     public List<Course> optionalCourses() {
@@ -48,21 +50,24 @@ public final class Curriculum {
     }
 
     public List<Course> coursesInStage(int stage) {
-        return coreCourses().stream().filter(c -> c.stage() == stage).toList();
+        return coreCourses().stream().filter(course -> course.stage() == stage).toList();
     }
 
     public Optional<Course> course(String id) {
-        return Optional.ofNullable(byId.get(id));
+        return Optional.ofNullable(coursesById.get(id));
     }
 
     /** The course's label, or an empty string when the id is null or unknown. */
     public String courseLabel(String id) {
-        Course c = id == null ? null : byId.get(id);
-        return c == null ? "" : c.label();
+        if (id == null) {
+            return "";
+        }
+
+        return course(id).map(Course::label).orElse("");
     }
 
     public Optional<Stage> stage(int number) {
-        return stages.stream().filter(s -> s.number() == number).findFirst();
+        return stages.stream().filter(stage -> stage.number() == number).findFirst();
     }
 
     public int coreWeeks() {
@@ -71,5 +76,14 @@ public final class Curriculum {
 
     public int stageWeeks(int stage) {
         return coursesInStage(stage).stream().mapToInt(Course::weeks).sum();
+    }
+
+    /** Optional courses have no number; they sort after every numbered course. */
+    private static int numberForSorting(Course course) {
+        if (course.number() == null) {
+            return Integer.MAX_VALUE;
+        }
+
+        return course.number();
     }
 }

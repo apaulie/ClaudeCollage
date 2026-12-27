@@ -14,40 +14,42 @@ class CurriculumLoaderTest {
 
     @Test
     void theRealCurriculumMatchesThePlan() {
-        Curriculum c = loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
+        Curriculum curriculum =
+                loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
 
-        assertThat(c.stages()).hasSize(5);
-        assertThat(c.coreCourses()).hasSize(15);
-        assertThat(c.optionalCourses())
+        assertThat(curriculum.stages()).hasSize(5);
+        assertThat(curriculum.coreCourses()).hasSize(15);
+        assertThat(curriculum.optionalCourses())
                 .extracting(Course::id)
                 .containsExactly("calculus", "linear-algebra", "probability", "theory");
-        assertThat(c.coreWeeks()).isEqualTo(219);
-        assertThat(c.stageWeeks(1)).isEqualTo(44);
-        assertThat(c.stageWeeks(2)).isEqualTo(59);
-        assertThat(c.stageWeeks(3)).isEqualTo(56);
-        assertThat(c.stageWeeks(4)).isEqualTo(44);
-        assertThat(c.stageWeeks(5)).isEqualTo(16);
-        assertThat(c.coreCourses())
+        assertThat(curriculum.coreWeeks()).isEqualTo(219);
+        assertThat(curriculum.stageWeeks(1)).isEqualTo(44);
+        assertThat(curriculum.stageWeeks(2)).isEqualTo(59);
+        assertThat(curriculum.stageWeeks(3)).isEqualTo(56);
+        assertThat(curriculum.stageWeeks(4)).isEqualTo(44);
+        assertThat(curriculum.stageWeeks(5)).isEqualTo(16);
+        assertThat(curriculum.coreCourses())
                 .extracting(Course::number)
                 .containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
-        assertThat(c.coreCourses()).allMatch(Course::hasProject);
+        assertThat(curriculum.coreCourses()).allMatch(Course::hasProject);
     }
 
     @Test
     void lessonsDefaultToOnePerWeek() {
-        Curriculum c = loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
-        Course tools = c.course("tools").orElseThrow();
+        Curriculum curriculum =
+                loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
+        Course tools = curriculum.course("tools").orElseThrow();
         assertThat(tools.lessons()).extracting(Lesson::title).containsExactly("Week 1", "Week 2", "Week 3", "Week 4");
     }
 
     @Test
     void namedLessonsAreUsedWhenGiven() {
-        Curriculum c = load("""
+        Curriculum curriculum = load("""
                 stages: [{number: 1, title: One}]
                 courses:
                   - {id: a, number: 1, stage: 1, title: A, weeks: 2, lessons: [Intro, "Shell tools"]}
                 """);
-        assertThat(c.course("a").orElseThrow().lessons())
+        assertThat(curriculum.course("a").orElseThrow().lessons())
                 .extracting(Lesson::title)
                 .containsExactly("Intro", "Shell tools");
     }
@@ -62,7 +64,8 @@ class CurriculumLoaderTest {
                   - {id: Bad_Id, number: 3, stage: 1, title: B, weeks: 1}
                 """))
                 .isInstanceOf(CurriculumException.class)
-                .satisfies(e -> assertThat(((CurriculumException) e).problems()).hasSizeGreaterThanOrEqualTo(4));
+                .satisfies(error ->
+                        assertThat(((CurriculumException) error).problems()).hasSizeGreaterThanOrEqualTo(4));
     }
 
     @Test

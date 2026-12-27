@@ -60,10 +60,12 @@ public class SecurityConfig {
     UserDetailsService users(AppProperties props, PasswordEncoder encoder, LoginAttempts attempts) {
         String hash = storedHash(props, encoder);
         String username = props.username().strip();
+
         return name -> {
             if (name == null || !name.strip().equalsIgnoreCase(username)) {
                 throw new UsernameNotFoundException("Unknown user");
             }
+
             return User.withUsername(username)
                     .password(hash)
                     .accountLocked(attempts.isLocked(username))
@@ -72,17 +74,26 @@ public class SecurityConfig {
         };
     }
 
+    /** Either setting may be missing (null), so both are checked before use. */
     static String storedHash(AppProperties props, PasswordEncoder encoder) {
-        String hash = props.passwordHash();
-        if (hash != null && !hash.isBlank()) {
-            hash = hash.strip();
+        String configuredHash = props.passwordHash();
+        if (configuredHash != null && !configuredHash.isBlank()) {
+            String hash = configuredHash.strip();
+
             // Accept a bare bcrypt hash such as the one "caddy hash-password" prints.
-            return hash.startsWith("{") ? hash : "{bcrypt}" + hash;
+            boolean namesItsEncoder = hash.startsWith("{");
+            if (namesItsEncoder) {
+                return hash;
+            }
+
+            return "{bcrypt}" + hash;
         }
+
         String password = props.password();
         if (password != null && !password.isBlank()) {
             return encoder.encode(password);
         }
+
         throw new IllegalStateException(
                 "No sign-in password is set. Set APP_PASSWORD_HASH (a bcrypt hash) or APP_PASSWORD.");
     }

@@ -16,9 +16,9 @@ public enum CardState {
     }
 
     public static CardState of(int value) {
-        for (CardState s : values()) {
-            if (s.value == value) {
-                return s;
+        for (CardState state : values()) {
+            if (state.value == value) {
+                return state;
             }
         }
         throw new IllegalArgumentException("Unknown card state " + value);
