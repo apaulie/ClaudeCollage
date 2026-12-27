@@ -43,8 +43,8 @@ public class LoginAttempts {
 
     @EventListener
     public void onFailure(AuthenticationFailureBadCredentialsEvent event) {
-        Deque<Instant> times = failures.computeIfAbsent(key(event.getAuthentication().getName()),
-                k -> new ArrayDeque<>());
+        Deque<Instant> times =
+                failures.computeIfAbsent(key(event.getAuthentication().getName()), k -> new ArrayDeque<>());
         synchronized (times) {
             prune(times);
             times.addLast(clock.instant());

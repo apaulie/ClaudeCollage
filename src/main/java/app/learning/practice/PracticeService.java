@@ -74,7 +74,9 @@ public class PracticeService {
         if (courseId == null || courseId.isBlank()) {
             return null;
         }
-        return curriculum.course(courseId).map(c -> c.id())
+        return curriculum
+                .course(courseId)
+                .map(c -> c.id())
                 .orElseThrow(() -> new IllegalArgumentException("Unknown course " + courseId));
     }
 }

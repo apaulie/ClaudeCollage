@@ -13,8 +13,9 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationFa
 class LoginFailureHandler extends SimpleUrlAuthenticationFailureHandler {
 
     @Override
-    public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
-            AuthenticationException exception) throws IOException, jakarta.servlet.ServletException {
+    public void onAuthenticationFailure(
+            HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
+            throws IOException, jakarta.servlet.ServletException {
         String target = exception instanceof LockedException ? "/login?locked" : "/login?error";
         getRedirectStrategy().sendRedirect(request, response, target);
     }

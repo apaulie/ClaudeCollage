@@ -26,13 +26,19 @@ public final class CurriculumLoader {
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
 
-    record RawFile(Integer hoursPerWeek, List<Stage> stages, List<RawCourse> courses) {
-    }
+    record RawFile(Integer hoursPerWeek, List<Stage> stages, List<RawCourse> courses) {}
 
-    record RawCourse(String id, Integer number, Integer stage, String title, String materials,
-            Integer weeks, String project, List<String> prerequisites, Boolean optional,
-            List<String> lessons) {
-    }
+    record RawCourse(
+            String id,
+            Integer number,
+            Integer stage,
+            String title,
+            String materials,
+            Integer weeks,
+            String project,
+            List<String> prerequisites,
+            Boolean optional,
+            List<String> lessons) {}
 
     public Curriculum load(InputStream in, String source) {
         RawFile raw;
@@ -121,7 +127,8 @@ public final class CurriculumLoader {
             throw new CurriculumException(source, problems);
         }
 
-        List<Course> courses = rawCourses.stream().map(CurriculumLoader::toCourse).toList();
+        List<Course> courses =
+                rawCourses.stream().map(CurriculumLoader::toCourse).toList();
         int hours = raw.hoursPerWeek() == null ? 6 : raw.hoursPerWeek();
         return new Curriculum(hours, stages, courses);
     }
@@ -137,8 +144,17 @@ public final class CurriculumLoader {
                 lessons.add(new Lesson(i, "Week " + i));
             }
         }
-        return new Course(c.id(), c.number(), c.stage(), c.title().strip(), c.materials(), c.weeks(),
-                c.project(), List.copyOf(prereqs(c)), Boolean.TRUE.equals(c.optional()), List.copyOf(lessons));
+        return new Course(
+                c.id(),
+                c.number(),
+                c.stage(),
+                c.title().strip(),
+                c.materials(),
+                c.weeks(),
+                c.project(),
+                List.copyOf(prereqs(c)),
+                Boolean.TRUE.equals(c.optional()),
+                List.copyOf(lessons));
     }
 
     private static List<String> prereqs(RawCourse c) {
@@ -158,8 +174,7 @@ public final class CurriculumLoader {
         return java.util.Optional.empty();
     }
 
-    private static String visit(String id, Map<String, RawCourse> byId, Map<String, Integer> color,
-            List<String> path) {
+    private static String visit(String id, Map<String, RawCourse> byId, Map<String, Integer> color, List<String> path) {
         Integer state = color.get(id);
         if (state != null && state == 2) {
             return null;

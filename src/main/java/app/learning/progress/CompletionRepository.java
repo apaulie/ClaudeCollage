@@ -11,7 +11,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class CompletionRepository {
 
-    public enum ItemType { LESSON, PROJECT }
+    public enum ItemType {
+        LESSON,
+        PROJECT
+    }
 
     /** What is done in one course: lesson indexes and whether the project is done. */
     public record Done(Set<Integer> lessons, boolean project) {
@@ -53,7 +56,9 @@ public class CompletionRepository {
         int removed = jdbc.sql("""
                 delete from completion where course_id = :course and item_type = :type and item_index = :index
                 """)
-                .param("course", courseId).param("type", type.name()).param("index", index)
+                .param("course", courseId)
+                .param("type", type.name())
+                .param("index", index)
                 .update();
         if (removed > 0) {
             return false;
@@ -62,7 +67,9 @@ public class CompletionRepository {
                 insert into completion (course_id, item_type, item_index) values (:course, :type, :index)
                 on conflict do nothing
                 """)
-                .param("course", courseId).param("type", type.name()).param("index", index)
+                .param("course", courseId)
+                .param("type", type.name())
+                .param("index", index)
                 .update();
         return true;
     }

@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import app.learning.security.LoginAttempts;
 
 /** Runs the whole app against a real PostgreSQL; each test starts with empty tables. */
-@SpringBootTest(properties = { "app.username=ap", "app.password=test-password" })
+@SpringBootTest(properties = {"app.username=ap", "app.password=test-password"})
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)
 public abstract class IntegrationTest {
@@ -27,7 +27,8 @@ public abstract class IntegrationTest {
 
     @BeforeEach
     void cleanDatabase() {
-        jdbc.sql("truncate completion, review_log, flashcard, practice_entry restart identity cascade").update();
+        jdbc.sql("truncate completion, review_log, flashcard, practice_entry restart identity cascade")
+                .update();
         loginAttempts.reset();
     }
 }

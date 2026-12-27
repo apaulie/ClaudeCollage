@@ -23,8 +23,8 @@ public class CourseController {
     private final PracticeService practice;
     private final FlashcardRepository cards;
 
-    public CourseController(Curriculum curriculum, ProgressService progress, PracticeService practice,
-            FlashcardRepository cards) {
+    public CourseController(
+            Curriculum curriculum, ProgressService progress, PracticeService practice, FlashcardRepository cards) {
         this.curriculum = curriculum;
         this.progress = progress;
         this.practice = practice;
@@ -50,9 +50,12 @@ public class CourseController {
 
     /** htmx: flips a lesson and sends back the row plus an updated progress bar. */
     @PostMapping("/courses/{id}/lessons/{index}/toggle")
-    String toggleLesson(@PathVariable String id, @PathVariable int index,
+    String toggleLesson(
+            @PathVariable String id,
+            @PathVariable int index,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
-            @RequestParam(required = false) String from, Model model) {
+            @RequestParam(required = false) String from,
+            Model model) {
         Course course = find(id);
         if (course.lesson(index) == null) {
             throw NotFound.of("Lesson");
@@ -62,9 +65,11 @@ public class CourseController {
     }
 
     @PostMapping("/courses/{id}/project/toggle")
-    String toggleProject(@PathVariable String id,
+    String toggleProject(
+            @PathVariable String id,
             @RequestHeader(value = "HX-Request", required = false) String htmx,
-            @RequestParam(required = false) String from, Model model) {
+            @RequestParam(required = false) String from,
+            Model model) {
         Course course = find(id);
         if (!course.hasProject()) {
             throw NotFound.of("Project");
@@ -73,8 +78,8 @@ public class CourseController {
         return respond(htmx, from, course, p, model, "project", 0);
     }
 
-    private String respond(String htmx, String from, Course course, CourseProgress p, Model model, String kind,
-            int index) {
+    private String respond(
+            String htmx, String from, Course course, CourseProgress p, Model model, String kind, int index) {
         if ("today".equals(from)) {
             return "redirect:/";
         }

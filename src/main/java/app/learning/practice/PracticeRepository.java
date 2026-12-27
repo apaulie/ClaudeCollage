@@ -28,9 +28,7 @@ public class PracticeRepository {
         jdbc.sql("""
                 insert into practice_entry (course_id, title, answer_md, feedback_md, minutes, practiced_on)
                 values (:course, :title, :answer, :feedback, :minutes, :day)
-                """)
-                .params(params(f, courseId))
-                .update(keys, "id");
+                """).params(params(f, courseId)).update(keys, "id");
         return keys.getKey().longValue();
     }
 
@@ -41,23 +39,28 @@ public class PracticeRepository {
                 update practice_entry set course_id = :course, title = :title, answer_md = :answer,
                     feedback_md = :feedback, minutes = :minutes, practiced_on = :day, updated_at = now()
                 where id = :id
-                """)
-                .params(params)
-                .update() > 0;
+                """).params(params).update() > 0;
     }
 
     public boolean delete(long id) {
-        return jdbc.sql("delete from practice_entry where id = :id").param("id", id).update() > 0;
+        return jdbc.sql("delete from practice_entry where id = :id")
+                        .param("id", id)
+                        .update()
+                > 0;
     }
 
     public Optional<PracticeEntry> findById(long id) {
-        return jdbc.sql("select * from practice_entry where id = :id").param("id", id).query(this::map).optional();
+        return jdbc.sql("select * from practice_entry where id = :id")
+                .param("id", id)
+                .query(this::map)
+                .optional();
     }
 
     public List<PracticeEntry> findRecent(String courseId, int limit) {
         String where = courseId == null ? "" : "where course_id = :course ";
-        var spec = jdbc.sql("select * from practice_entry " + where
-                + "order by practiced_on desc, id desc limit :limit").param("limit", limit);
+        var spec = jdbc.sql(
+                        "select * from practice_entry " + where + "order by practiced_on desc, id desc limit :limit")
+                .param("limit", limit);
         if (courseId != null) {
             spec = spec.param("course", courseId);
         }
@@ -69,7 +72,8 @@ public class PracticeRepository {
         return jdbc.sql("""
                 select coalesce(sum(minutes), 0) from practice_entry where practiced_on between :from and :to
                 """)
-                .param("from", from).param("to", to)
+                .param("from", from)
+                .param("to", to)
                 .query(Integer.class)
                 .single();
     }
@@ -93,9 +97,15 @@ public class PracticeRepository {
     }
 
     private PracticeEntry map(ResultSet rs, int row) throws SQLException {
-        return new PracticeEntry(rs.getLong("id"), rs.getString("course_id"), rs.getString("title"),
-                rs.getString("answer_md"), rs.getString("feedback_md"), rs.getInt("minutes"),
-                rs.getObject("practiced_on", LocalDate.class), Db.instant(rs, "created_at"),
+        return new PracticeEntry(
+                rs.getLong("id"),
+                rs.getString("course_id"),
+                rs.getString("title"),
+                rs.getString("answer_md"),
+                rs.getString("feedback_md"),
+                rs.getInt("minutes"),
+                rs.getObject("practiced_on", LocalDate.class),
+                Db.instant(rs, "created_at"),
                 Db.instant(rs, "updated_at"));
     }
 }

@@ -22,18 +22,22 @@ public class MapController {
     static final int COLUMN_WIDTH = 270;
     static final int ROW_HEIGHT = 120;
 
-    public record Group(String id, String label) {
-    }
+    public record Group(String id, String label) {}
 
-    public record Node(String id, String label, String parent, String status, int percent, boolean optional,
-            int x, int y, String url) {
-    }
+    public record Node(
+            String id,
+            String label,
+            String parent,
+            String status,
+            int percent,
+            boolean optional,
+            int x,
+            int y,
+            String url) {}
 
-    public record Edge(String id, String source, String target) {
-    }
+    public record Edge(String id, String source, String target) {}
 
-    public record MapData(List<Group> groups, List<Node> nodes, List<Edge> edges) {
-    }
+    public record MapData(List<Group> groups, List<Node> nodes, List<Edge> edges) {}
 
     private final Curriculum curriculum;
     private final ProgressService progress;
@@ -75,13 +79,21 @@ public class MapController {
         return new MapData(groups, nodes, edges);
     }
 
-    private static void addColumn(List<Node> nodes, List<Course> courses, String group, int column,
-            Map<String, CourseProgress> byId) {
+    private static void addColumn(
+            List<Node> nodes, List<Course> courses, String group, int column, Map<String, CourseProgress> byId) {
         int row = 0;
         for (Course c : courses) {
             CourseProgress p = byId.get(c.id());
-            nodes.add(new Node(c.id(), c.label(), group, p.status().css(), p.percent(), c.optional(),
-                    column * COLUMN_WIDTH, row++ * ROW_HEIGHT, "/courses/" + c.id()));
+            nodes.add(new Node(
+                    c.id(),
+                    c.label(),
+                    group,
+                    p.status().css(),
+                    p.percent(),
+                    c.optional(),
+                    column * COLUMN_WIDTH,
+                    row++ * ROW_HEIGHT,
+                    "/courses/" + c.id()));
         }
     }
 }

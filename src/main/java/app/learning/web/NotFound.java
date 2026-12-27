@@ -5,8 +5,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 final class NotFound {
 
-    private NotFound() {
-    }
+    private NotFound() {}
 
     static ResponseStatusException of(String what) {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, what + " not found");

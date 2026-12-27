@@ -32,7 +32,9 @@ public class CardController {
     }
 
     private java.util.List<CardView> views(String courseId) {
-        return cards.findAll(courseId).stream().map(c -> CardView.of(c, markdown)).toList();
+        return cards.findAll(courseId).stream()
+                .map(c -> CardView.of(c, markdown))
+                .toList();
     }
 
     @GetMapping("/cards")
@@ -46,15 +48,16 @@ public class CardController {
     }
 
     @PostMapping("/cards")
-    String create(@Valid @ModelAttribute("form") CardForm form, BindingResult errors, Model model,
-            RedirectAttributes flash) {
+    String create(
+            @Valid @ModelAttribute("form") CardForm form, BindingResult errors, Model model, RedirectAttributes flash) {
         if (errors.hasErrors()) {
             model.addAttribute("cards", views(null));
             return "cards/list";
         }
         reviews.create(form.getCourseId(), form.getFront(), form.getBack());
         flash.addFlashAttribute("message", "Card added. It's due for review now.");
-        String query = form.getCourseId() == null || form.getCourseId().isBlank() ? "" : "?course=" + form.getCourseId();
+        String query =
+                form.getCourseId() == null || form.getCourseId().isBlank() ? "" : "?course=" + form.getCourseId();
         return "redirect:/cards" + query;
     }
 
@@ -71,8 +74,12 @@ public class CardController {
     }
 
     @PostMapping("/cards/{id}")
-    String update(@PathVariable long id, @Valid @ModelAttribute("form") CardForm form, BindingResult errors,
-            Model model, RedirectAttributes flash) {
+    String update(
+            @PathVariable long id,
+            @Valid @ModelAttribute("form") CardForm form,
+            BindingResult errors,
+            Model model,
+            RedirectAttributes flash) {
         Flashcard card = find(id);
         if (errors.hasErrors()) {
             model.addAttribute("card", card);

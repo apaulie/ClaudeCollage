@@ -7,12 +7,7 @@ import java.time.Instant;
  * are null until the first review; {@code step} is only set while learning.
  */
 public record Schedule(
-        CardState state,
-        Integer step,
-        Double stability,
-        Double difficulty,
-        Instant due,
-        Instant lastReview) {
+        CardState state, Integer step, Double stability, Double difficulty, Instant due, Instant lastReview) {
 
     /** A brand-new card, due right away. */
     public static Schedule fresh(Instant now) {

@@ -45,16 +45,51 @@ public class PracticeForm {
         return f;
     }
 
-    public String getCourseId() { return courseId; }
-    public void setCourseId(String courseId) { this.courseId = courseId; }
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-    public String getAnswerMd() { return answerMd; }
-    public void setAnswerMd(String answerMd) { this.answerMd = answerMd; }
-    public String getFeedbackMd() { return feedbackMd; }
-    public void setFeedbackMd(String feedbackMd) { this.feedbackMd = feedbackMd == null ? "" : feedbackMd; }
-    public int getMinutes() { return minutes; }
-    public void setMinutes(int minutes) { this.minutes = minutes; }
-    public LocalDate getPracticedOn() { return practicedOn; }
-    public void setPracticedOn(LocalDate practicedOn) { this.practicedOn = practicedOn; }
+    public String getCourseId() {
+        return courseId;
+    }
+
+    public void setCourseId(String courseId) {
+        this.courseId = courseId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getAnswerMd() {
+        return answerMd;
+    }
+
+    public void setAnswerMd(String answerMd) {
+        this.answerMd = answerMd;
+    }
+
+    public String getFeedbackMd() {
+        return feedbackMd;
+    }
+
+    public void setFeedbackMd(String feedbackMd) {
+        this.feedbackMd = feedbackMd == null ? "" : feedbackMd;
+    }
+
+    public int getMinutes() {
+        return minutes;
+    }
+
+    public void setMinutes(int minutes) {
+        this.minutes = minutes;
+    }
+
+    public LocalDate getPracticedOn() {
+        return practicedOn;
+    }
+
+    public void setPracticedOn(LocalDate practicedOn) {
+        this.practicedOn = practicedOn;
+    }
 }

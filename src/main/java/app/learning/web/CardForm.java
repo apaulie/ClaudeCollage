@@ -16,10 +16,27 @@ public class CardForm {
     @Size(max = 20_000)
     private String back;
 
-    public String getCourseId() { return courseId; }
-    public void setCourseId(String courseId) { this.courseId = courseId; }
-    public String getFront() { return front; }
-    public void setFront(String front) { this.front = front; }
-    public String getBack() { return back; }
-    public void setBack(String back) { this.back = back; }
+    public String getCourseId() {
+        return courseId;
+    }
+
+    public void setCourseId(String courseId) {
+        this.courseId = courseId;
+    }
+
+    public String getFront() {
+        return front;
+    }
+
+    public void setFront(String front) {
+        this.front = front;
+    }
+
+    public String getBack() {
+        return back;
+    }
+
+    public void setBack(String back) {
+        this.back = back;
+    }
 }

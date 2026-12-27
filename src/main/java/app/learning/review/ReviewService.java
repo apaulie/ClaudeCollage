@@ -24,8 +24,7 @@ import app.learning.review.fsrs.Schedule;
 public class ReviewService {
 
     /** Number of reviews due on one day of the calendar strip. Day 0 includes overdue cards. */
-    public record DayCount(LocalDate date, int count) {
-    }
+    public record DayCount(LocalDate date, int count) {}
 
     /** Reviews due per day, for the bar strip. */
     public record ReviewCalendar(List<DayCount> days) {
@@ -48,7 +47,8 @@ public class ReviewService {
     private final Curriculum curriculum;
     private final Clock clock;
     private final ZoneId zone;
-    private final FsrsScheduler scheduler = FsrsScheduler.withDefaults(new java.util.Random()); // java.util.Random is thread-safe and in java.base
+    private final FsrsScheduler scheduler =
+            FsrsScheduler.withDefaults(new java.util.Random()); // java.util.Random is thread-safe and in java.base
     private final FsrsScheduler preview = FsrsScheduler.withDefaults(null);
 
     public ReviewService(FlashcardRepository cards, Curriculum curriculum, Clock clock, AppProperties props) {
@@ -93,7 +93,10 @@ public class ReviewService {
         Instant now = clock.instant();
         Map<Rating, String> result = new EnumMap<>(Rating.class);
         for (Rating r : Rating.values()) {
-            result.put(r, shortDuration(Duration.between(now, preview.review(card.schedule(), r, now).due())));
+            result.put(
+                    r,
+                    shortDuration(Duration.between(
+                            now, preview.review(card.schedule(), r, now).due())));
         }
         return result;
     }
@@ -139,7 +142,9 @@ public class ReviewService {
         if (courseId == null || courseId.isBlank()) {
             return null;
         }
-        return curriculum.course(courseId).map(c -> c.id())
+        return curriculum
+                .course(courseId)
+                .map(c -> c.id())
                 .orElseThrow(() -> new IllegalArgumentException("Unknown course " + courseId));
     }
 }

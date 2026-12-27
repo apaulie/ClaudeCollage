@@ -18,8 +18,8 @@ public class TodayController {
     private final PracticeService practice;
     private final AppProperties props;
 
-    public TodayController(ProgressService progress, ReviewService reviews, PracticeService practice,
-            AppProperties props) {
+    public TodayController(
+            ProgressService progress, ReviewService reviews, PracticeService practice, AppProperties props) {
         this.progress = progress;
         this.reviews = reviews;
         this.practice = practice;

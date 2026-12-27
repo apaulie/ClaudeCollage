@@ -21,7 +21,9 @@ public record CourseProgress(Course course, Set<Integer> doneLessons, boolean pr
     }
 
     public int done() {
-        int lessons = (int) course.lessons().stream().filter(l -> doneLessons.contains(l.index())).count();
+        int lessons = (int) course.lessons().stream()
+                .filter(l -> doneLessons.contains(l.index()))
+                .count();
         return lessons + (course.hasProject() && projectDone ? 1 : 0);
     }
 
@@ -39,6 +41,9 @@ public record CourseProgress(Course course, Set<Integer> doneLessons, boolean pr
 
     /** The first lesson not yet done, or null when all lessons are done. */
     public Lesson nextLesson() {
-        return course.lessons().stream().filter(l -> !doneLessons.contains(l.index())).findFirst().orElse(null);
+        return course.lessons().stream()
+                .filter(l -> !doneLessons.contains(l.index()))
+                .findFirst()
+                .orElse(null);
     }
 }

@@ -17,7 +17,8 @@ public final class Curriculum {
 
     public Curriculum(int hoursPerWeek, List<Stage> stages, List<Course> courses) {
         this.hoursPerWeek = hoursPerWeek;
-        this.stages = stages.stream().sorted(Comparator.comparingInt(Stage::number)).toList();
+        this.stages =
+                stages.stream().sorted(Comparator.comparingInt(Stage::number)).toList();
         this.courses = courses.stream()
                 .sorted(Comparator.comparing((Course c) -> c.optional())
                         .thenComparing(c -> c.number() == null ? Integer.MAX_VALUE : c.number()))

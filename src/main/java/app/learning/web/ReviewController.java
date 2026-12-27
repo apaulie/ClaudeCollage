@@ -51,8 +51,11 @@ public class ReviewController {
     }
 
     @PostMapping("/review/{id}")
-    String rate(@PathVariable long id, @RequestParam int rating,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model) {
+    String rate(
+            @PathVariable long id,
+            @RequestParam int rating,
+            @RequestHeader(value = "HX-Request", required = false) String htmx,
+            Model model) {
         Flashcard card = cards.findById(id).orElseThrow(() -> NotFound.of("Card"));
         reviews.rate(card, Rating.of(rating));
         if (htmx == null) {

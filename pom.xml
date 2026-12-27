@@ -20,6 +20,8 @@
     <properties>
         <java.version>21</java.version>
         <commonmark.version>0.33.0</commonmark.version>
+        <palantir-java-format.version>2.103.0</palantir-java-format.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
     </properties>
 
     <dependencies>
@@ -99,6 +101,64 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!--
+                Formatter. "mvn spotless:apply" formats the code; "mvn verify" fails
+                if anything is not formatted. Palantir style: 4-space indents, 120 columns.
+            -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <java>
+                        <palantirJavaFormat>
+                            <version>${palantir-java-format.version}</version>
+                        </palantirJavaFormat>
+                        <importOrder>
+                            <order>java|javax,jakarta,,app</order>
+                        </importOrder>
+                        <removeUnusedImports/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!--
+                Linter. Checks the code style rules in CLAUDE.md that a formatter can't:
+                fields at the top, one statement per line, blank lines between methods,
+                descriptive names. Rules live in config/checkstyle.xml. Runs in "mvn verify".
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>config/checkstyle.xml</configLocation>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <consoleOutput>true</consoleOutput>
+                    <violationSeverity>warning</violationSeverity>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>${checkstyle.version}</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <!-- *IT classes run against PostgreSQL in Docker during "mvn verify". -->
             <plugin>

@@ -9,8 +9,7 @@ import java.time.ZoneOffset;
 /** Small helpers for moving {@link Instant}s in and out of {@code timestamptz} columns. */
 public final class Db {
 
-    private Db() {
-    }
+    private Db() {}
 
     public static OffsetDateTime ts(Instant instant) {
         return instant == null ? null : OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);

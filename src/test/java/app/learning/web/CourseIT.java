@@ -30,7 +30,9 @@ class CourseIT extends IntegrationTest {
 
     @Test
     void mapDataHasEveryCourseAndArrow() throws Exception {
-        long arrows = curriculum.courses().stream().mapToLong(c -> c.prerequisites().size()).sum();
+        long arrows = curriculum.courses().stream()
+                .mapToLong(c -> c.prerequisites().size())
+                .sum();
         mvc.perform(get("/map/data"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.groups.length()").value(6))
@@ -50,10 +52,17 @@ class CourseIT extends IntegrationTest {
 
     @Test
     void togglingALessonWithHtmxReturnsTheRowAndProgress() throws Exception {
-        String html = mvc.perform(post("/courses/tools/lessons/2/toggle").with(csrf()).header("HX-Request", "true"))
+        String html = mvc.perform(
+                        post("/courses/tools/lessons/2/toggle").with(csrf()).header("HX-Request", "true"))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        assertThat(html).contains("id=\"lesson-2\"").contains("hx-swap-oob=\"true\"").contains("<span>1</span> of <span>5</span>").doesNotContain("project-item");
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(html)
+                .contains("id=\"lesson-2\"")
+                .contains("hx-swap-oob=\"true\"")
+                .contains("<span>1</span> of <span>5</span>")
+                .doesNotContain("project-item");
 
         var tools = curriculum.course("tools").orElseThrow();
         assertThat(progress.of(tools).status()).isEqualTo(CourseStatus.IN_PROGRESS);
@@ -71,7 +80,8 @@ class CourseIT extends IntegrationTest {
         }
         mvc.perform(post("/courses/tools/project/toggle").with(csrf()).param("from", "today"))
                 .andExpect(redirectedUrl("/"));
-        assertThat(progress.of(curriculum.course("tools").orElseThrow()).status()).isEqualTo(CourseStatus.DONE);
+        assertThat(progress.of(curriculum.course("tools").orElseThrow()).status())
+                .isEqualTo(CourseStatus.DONE);
         mvc.perform(get("/map/data")).andExpect(jsonPath("$.nodes[0].status").value("done"));
     }
 

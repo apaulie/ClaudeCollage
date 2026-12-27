@@ -18,7 +18,8 @@ class CurriculumLoaderTest {
 
         assertThat(c.stages()).hasSize(5);
         assertThat(c.coreCourses()).hasSize(15);
-        assertThat(c.optionalCourses()).extracting(Course::id)
+        assertThat(c.optionalCourses())
+                .extracting(Course::id)
                 .containsExactly("calculus", "linear-algebra", "probability", "theory");
         assertThat(c.coreWeeks()).isEqualTo(219);
         assertThat(c.stageWeeks(1)).isEqualTo(44);
@@ -26,7 +27,8 @@ class CurriculumLoaderTest {
         assertThat(c.stageWeeks(3)).isEqualTo(56);
         assertThat(c.stageWeeks(4)).isEqualTo(44);
         assertThat(c.stageWeeks(5)).isEqualTo(16);
-        assertThat(c.coreCourses()).extracting(Course::number)
+        assertThat(c.coreCourses())
+                .extracting(Course::number)
                 .containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
         assertThat(c.coreCourses()).allMatch(Course::hasProject);
     }
@@ -45,7 +47,9 @@ class CurriculumLoaderTest {
                 courses:
                   - {id: a, number: 1, stage: 1, title: A, weeks: 2, lessons: [Intro, "Shell tools"]}
                 """);
-        assertThat(c.course("a").orElseThrow().lessons()).extracting(Lesson::title).containsExactly("Intro", "Shell tools");
+        assertThat(c.course("a").orElseThrow().lessons())
+                .extracting(Lesson::title)
+                .containsExactly("Intro", "Shell tools");
     }
 
     @Test
@@ -68,8 +72,7 @@ class CurriculumLoaderTest {
                 courses:
                   - {id: a, number: 1, stage: 1, title: A, weeks: 1, prerequisites: [b]}
                   - {id: b, number: 2, stage: 1, title: B, weeks: 1, prerequisites: [a]}
-                """))
-                .hasMessageContaining("loop");
+                """)).hasMessageContaining("loop");
     }
 
     @Test
@@ -79,8 +82,7 @@ class CurriculumLoaderTest {
                 courses:
                   - {id: a, number: 1, stage: 1, title: A, weeks: 1, prerequisites: [b]}
                   - {id: b, number: 2, stage: 2, title: B, weeks: 1}
-                """))
-                .hasMessageContaining("later stage");
+                """)).hasMessageContaining("later stage");
     }
 
     @Test
@@ -89,8 +91,7 @@ class CurriculumLoaderTest {
                 stages: [{number: 1, title: One}]
                 courses:
                   - {id: a, number: 1, stage: 1, title: A, weeks: 1, prereqs: [b]}
-                """))
-                .isInstanceOf(CurriculumException.class);
+                """)).isInstanceOf(CurriculumException.class);
     }
 
     private Curriculum load(String yaml) {

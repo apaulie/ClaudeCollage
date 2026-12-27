@@ -18,8 +18,9 @@ public final class FsrsScheduler {
 
     /** FSRS-6 default parameters (w0 ... w20). */
     public static final double[] DEFAULT_PARAMETERS = {
-            0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796,
-            1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542 };
+        0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629,
+        1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542
+    };
 
     static final double STABILITY_MIN = 0.001;
     static final double MIN_DIFFICULTY = 1.0;
@@ -37,8 +38,13 @@ public final class FsrsScheduler {
     /**
      * @param fuzz random source for spreading out review days, or null for no fuzz
      */
-    public FsrsScheduler(double[] parameters, double desiredRetention, List<Duration> learningSteps,
-            List<Duration> relearningSteps, int maximumInterval, RandomGenerator fuzz) {
+    public FsrsScheduler(
+            double[] parameters,
+            double desiredRetention,
+            List<Duration> learningSteps,
+            List<Duration> relearningSteps,
+            int maximumInterval,
+            RandomGenerator fuzz) {
         if (parameters.length != 21) {
             throw new IllegalArgumentException("FSRS-6 needs 21 parameters, got " + parameters.length);
         }
@@ -57,9 +63,13 @@ public final class FsrsScheduler {
 
     /** The defaults used by py-fsrs: 90% retention, steps of 1 and 10 minutes, 10-minute relearning. */
     public static FsrsScheduler withDefaults(RandomGenerator fuzz) {
-        return new FsrsScheduler(DEFAULT_PARAMETERS, 0.9,
+        return new FsrsScheduler(
+                DEFAULT_PARAMETERS,
+                0.9,
                 List.of(Duration.ofMinutes(1), Duration.ofMinutes(10)),
-                List.of(Duration.ofMinutes(10)), 36500, fuzz);
+                List.of(Duration.ofMinutes(10)),
+                36500,
+                fuzz);
     }
 
     /** Chance (0 to 1) that the card is remembered at {@code now}. */
@@ -107,7 +117,8 @@ public final class FsrsScheduler {
                         }
                         case HARD -> {
                             if (current == 0 && steps.size() == 1) {
-                                interval = Duration.ofMillis(Math.round(steps.get(0).toMillis() * 1.5));
+                                interval = Duration.ofMillis(
+                                        Math.round(steps.get(0).toMillis() * 1.5));
                             } else if (current == 0) {
                                 interval = steps.get(0).plus(steps.get(1)).dividedBy(2);
                             } else {
@@ -197,8 +208,8 @@ public final class FsrsScheduler {
     }
 
     private double forgetStability(double difficulty, double stability, double r) {
-        double longTerm = w[11] * Math.pow(difficulty, -w[12]) * (Math.pow(stability + 1, w[13]) - 1)
-                * Math.exp((1 - r) * w[14]);
+        double longTerm =
+                w[11] * Math.pow(difficulty, -w[12]) * (Math.pow(stability + 1, w[13]) - 1) * Math.exp((1 - r) * w[14]);
         double shortTerm = stability / Math.exp(w[17] * w[18]);
         return Math.min(longTerm, shortTerm);
     }
@@ -206,8 +217,14 @@ public final class FsrsScheduler {
     private double recallStability(double difficulty, double stability, double r, Rating rating) {
         double hardPenalty = rating == Rating.HARD ? w[15] : 1;
         double easyBonus = rating == Rating.EASY ? w[16] : 1;
-        return stability * (1 + Math.exp(w[8]) * (11 - difficulty) * Math.pow(stability, -w[9])
-                * (Math.exp((1 - r) * w[10]) - 1) * hardPenalty * easyBonus);
+        return stability
+                * (1
+                        + Math.exp(w[8])
+                                * (11 - difficulty)
+                                * Math.pow(stability, -w[9])
+                                * (Math.exp((1 - r) * w[10]) - 1)
+                                * hardPenalty
+                                * easyBonus);
     }
 
     private Duration fuzzed(Duration interval) {

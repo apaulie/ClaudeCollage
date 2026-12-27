@@ -102,8 +102,8 @@ class FsrsSchedulerTest {
         assertThat(Duration.between(base.due(), later.due()).toDays()).isEqualTo(39);
     }
 
-    private static void assertState(Schedule c, CardState state, Integer step, double stability,
-            double difficulty, String due) {
+    private static void assertState(
+            Schedule c, CardState state, Integer step, double stability, double difficulty, String due) {
         assertThat(c.state()).isEqualTo(state);
         assertThat(c.step()).isEqualTo(step);
         assertThat(c.stability()).isCloseTo(stability, within(1e-9));

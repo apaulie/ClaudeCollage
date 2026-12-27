@@ -12,7 +12,16 @@ import app.learning.curriculum.Lesson;
 
 class CourseProgressTest {
 
-    private final Course course = new Course("c", 1, 1, "C", "", 3, "Build it", List.of(), false,
+    private final Course course = new Course(
+            "c",
+            1,
+            1,
+            "C",
+            "",
+            3,
+            "Build it",
+            List.of(),
+            false,
             List.of(new Lesson(1, "Week 1"), new Lesson(2, "Week 2"), new Lesson(3, "Week 3")));
 
     @Test

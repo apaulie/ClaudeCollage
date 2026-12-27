@@ -24,23 +24,22 @@ import org.springframework.web.util.HtmlUtils;
 public class MarkdownRenderer {
 
     // Code is matched first so math-looking text inside code is left alone.
-    private static final Pattern TOKENS = Pattern.compile(
-            "(?<fence>```[\\s\\S]*?(?:```|\\z))"
-                    + "|(?<code>`[^`\\n]+`)"
-                    + "|(?<display>(?<!\\\\)\\$\\$(?<displayTex>[\\s\\S]+?)\\$\\$)"
-                    + "|(?<inline>(?<![\\\\$])\\$(?<inlineTex>[^$\\n]+?)(?<!\\\\)\\$)");
+    private static final Pattern TOKENS = Pattern.compile("(?<fence>```[\\s\\S]*?(?:```|\\z))"
+            + "|(?<code>`[^`\\n]+`)"
+            + "|(?<display>(?<!\\\\)\\$\\$(?<displayTex>[\\s\\S]+?)\\$\\$)"
+            + "|(?<inline>(?<![\\\\$])\\$(?<inlineTex>[^$\\n]+?)(?<!\\\\)\\$)");
 
     private static final Pattern PLACEHOLDER = Pattern.compile("MATHPLACEHOLDER(\\d+)X");
 
-    private final Parser parser = Parser.builder().extensions(List.of(TablesExtension.create())).build();
+    private final Parser parser =
+            Parser.builder().extensions(List.of(TablesExtension.create())).build();
     private final HtmlRenderer renderer = HtmlRenderer.builder()
             .extensions(List.of(TablesExtension.create()))
             .escapeHtml(true)
             .sanitizeUrls(true)
             .build();
 
-    private record MathPart(String tex, boolean display) {
-    }
+    private record MathPart(String tex, boolean display) {}
 
     public String render(String markdown) {
         if (markdown == null || markdown.isBlank()) {

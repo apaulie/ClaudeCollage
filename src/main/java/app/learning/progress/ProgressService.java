@@ -75,7 +75,8 @@ public class ProgressService {
     @Transactional(readOnly = true)
     public Optional<NextStep> nextStep() {
         Map<String, CourseProgress> progress = byId();
-        List<CourseProgress> core = curriculum.coreCourses().stream().map(c -> progress.get(c.id())).toList();
+        List<CourseProgress> core =
+                curriculum.coreCourses().stream().map(c -> progress.get(c.id())).toList();
         Optional<CourseProgress> pick = core.stream()
                 .filter(p -> p.status() == CourseStatus.IN_PROGRESS)
                 .findFirst()

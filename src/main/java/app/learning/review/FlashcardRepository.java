@@ -44,7 +44,10 @@ public class FlashcardRepository {
                 update flashcard set course_id = :course, front = :front, back = :back, updated_at = now()
                 where id = :id
                 """)
-                .param("id", id).param("course", courseId).param("front", front).param("back", back)
+                .param("id", id)
+                .param("course", courseId)
+                .param("front", front)
+                .param("back", back)
                 .update();
     }
 
@@ -53,10 +56,7 @@ public class FlashcardRepository {
                 update flashcard set state = :state, step = :step, stability = :stability,
                     difficulty = :difficulty, due = :due, last_review = :lastReview, updated_at = now()
                 where id = :id
-                """)
-                .param("id", id)
-                .params(scheduleParams(schedule))
-                .update();
+                """).param("id", id).params(scheduleParams(schedule)).update();
     }
 
     public void logReview(long cardId, Rating rating, Instant reviewedAt, Schedule after) {
@@ -79,7 +79,10 @@ public class FlashcardRepository {
     }
 
     public Optional<Flashcard> findById(long id) {
-        return jdbc.sql("select * from flashcard where id = :id").param("id", id).query(this::map).optional();
+        return jdbc.sql("select * from flashcard where id = :id")
+                .param("id", id)
+                .query(this::map)
+                .optional();
     }
 
     /** The card that has waited longest, if any are due. */
@@ -107,7 +110,9 @@ public class FlashcardRepository {
 
     public List<Flashcard> findAll(String courseId) {
         if (courseId == null) {
-            return jdbc.sql("select * from flashcard order by created_at desc, id desc").query(this::map).list();
+            return jdbc.sql("select * from flashcard order by created_at desc, id desc")
+                    .query(this::map)
+                    .list();
         }
         return jdbc.sql("select * from flashcard where course_id = :course order by created_at desc, id desc")
                 .param("course", courseId)
@@ -145,7 +150,12 @@ public class FlashcardRepository {
                 Db.nullableDouble(rs, "difficulty"),
                 Db.instant(rs, "due"),
                 Db.instant(rs, "last_review"));
-        return new Flashcard(rs.getLong("id"), rs.getString("course_id"), rs.getString("front"),
-                rs.getString("back"), schedule, Db.instant(rs, "created_at"));
+        return new Flashcard(
+                rs.getLong("id"),
+                rs.getString("course_id"),
+                rs.getString("front"),
+                rs.getString("back"),
+                schedule,
+                Db.instant(rs, "created_at"));
     }
 }

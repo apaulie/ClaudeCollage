@@ -234,11 +234,15 @@ Open http://localhost:8080 and sign in as `ap` / `dev`. The `dev` profile
 reloads templates, CSS and JS from disk and allows the session cookie over
 plain HTTP.
 
-### Tests
+### Tests, formatter and linter
 
 ```bash
-mvn verify
+mvn spotless:apply   # format the code
+mvn verify           # formatter check, linter (Checkstyle), unit and integration tests
 ```
+
+The code style rules are in `CLAUDE.md`; the ones a tool can check are in
+`config/checkstyle.xml`.
 
 - **Unit tests** (`*Test`): the FSRS scheduler, the curriculum loader, Markdown
   and math rendering, and course status.
