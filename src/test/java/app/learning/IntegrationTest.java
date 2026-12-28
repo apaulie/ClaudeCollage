@@ -27,7 +27,8 @@ public abstract class IntegrationTest {
 
     @BeforeEach
     void cleanDatabase() {
-        jdbc.sql("truncate completion, review_log, flashcard, practice_entry restart identity cascade")
+        jdbc.sql("truncate completion, review_log, flashcard, practice_entry, quiz_attempt, guide_message, app_setting"
+                        + " restart identity cascade")
                 .update();
         loginAttempts.reset();
     }

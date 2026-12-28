@@ -8,19 +8,22 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import app.learning.AppProperties;
+import app.learning.content.ContentLibrary;
 import app.learning.curriculum.Curriculum;
 import app.learning.review.ReviewService;
 
-/** Values every page uses: the curriculum (for course names) and the current path (for the nav). */
+/** Values every page uses: the curriculum, the readings, and the current path (for the nav). */
 @ControllerAdvice
 public class GlobalModel {
 
     private final Curriculum curriculum;
+    private final ContentLibrary library;
     private final ReviewService reviews;
     private final ZoneId zone;
 
-    public GlobalModel(Curriculum curriculum, ReviewService reviews, AppProperties props) {
+    public GlobalModel(Curriculum curriculum, ContentLibrary library, ReviewService reviews, AppProperties props) {
         this.curriculum = curriculum;
+        this.library = library;
         this.reviews = reviews;
         this.zone = props.timeZone();
     }
@@ -48,6 +51,12 @@ public class GlobalModel {
     @ModelAttribute("curriculum")
     Curriculum curriculum() {
         return curriculum;
+    }
+
+    /** The readings and projects, so pages can tell which lessons have a reading. */
+    @ModelAttribute("library")
+    ContentLibrary library() {
+        return library;
     }
 
     @ModelAttribute("currentPath")

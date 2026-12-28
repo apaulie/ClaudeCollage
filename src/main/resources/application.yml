@@ -34,6 +34,10 @@ app:
   time-zone: ${APP_TIME_ZONE:America/Chicago}
   weekly-hours-goal: ${APP_WEEKLY_HOURS:6}
   curriculum: ${APP_CURRICULUM:classpath:curriculum/curriculum.yaml}
+  # The project guide. Leave ANTHROPIC_API_KEY empty to turn it off.
+  claude-api-key: ${ANTHROPIC_API_KEY:}
+  claude-model: ${APP_CLAUDE_MODEL:claude-opus-5-6}
+  claude-daily-messages: ${APP_CLAUDE_DAILY_MESSAGES:40}
 
 logging:
   level:

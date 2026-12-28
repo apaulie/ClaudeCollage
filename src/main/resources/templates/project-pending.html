@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${course.title} + ' project')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <p class="small"><a th:href="@{/map}">Map</a> / <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.label()}">Course</a> / Project</p>
+    <h1>Course project</h1>
+    <section class="panel">
+        <p><strong th:text="${course.project}">Project</strong></p>
+        <p>This project's space isn't written yet: no brief, folder setup or guide for it so far.
+            Add a <code>project.yaml</code> for this course (see <code>docs/content-format.md</code>) to turn it on.</p>
+    </section>
+</main>
+</body>
+</html>

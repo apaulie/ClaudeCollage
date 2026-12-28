@@ -58,12 +58,20 @@
                     </button>
                 </form>
             </div>
+            <p class="small" style="margin-top:1rem">
+                <a class="button small" th:href="@{/courses/{id}/project(id=${course.id})}">Open the project space</a>
+            </p>
+            <p class="muted small">Folder setup for your IDE, the milestones, and a Claude guide that stays on this project.</p>
         </section>
     </div>
 
     <section class="panel" style="margin-top:1rem">
         <h2 style="margin-top:0">Lessons</h2>
-        <p class="muted small">One lesson a week. Click a lesson to mark it done, or click again to undo.</p>
+        <p class="muted small">
+            One lesson a week. Open a lesson to read it and take its quiz; passing the quiz marks it done.
+            You can also click a lesson to mark it done, or click again to undo.
+            <span th:text="${library.readingCount(course.id)} + ' of ' + ${#lists.size(course.lessons)} + ' readings written.'"></span>
+        </p>
         <ul class="checklist lessons">
             <th:block th:each="lesson : ${course.lessons}">
             <li th:fragment="lessonItem(course, p, lesson)" th:id="'lesson-' + ${lesson.index}">
@@ -77,6 +85,9 @@
                         <span class="text" th:text="${lesson.title}">Week 1</span>
                     </button>
                 </form>
+                <a class="lesson-link small" th:href="@{/courses/{id}/lessons/{n}(id=${course.id}, n=${lesson.index})}"
+                   th:text="${library.hasReading(course.id, lesson.index)} ? 'Read' : 'Open'"
+                   th:aria-label="'Open lesson: ' + ${lesson.title}">Read</a>
             </li>
             </th:block>
         </ul>

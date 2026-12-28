@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${project.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main" class="wide">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="small"><a th:href="@{/map}">Map</a> / <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.label()}">Course</a> / Project</p>
+    <h1 th:text="${project.title}">Project</h1>
+
+    <div class="project-layout">
+        <div class="stack">
+            <section class="panel" aria-labelledby="brief-title">
+                <h2 id="brief-title" style="margin-top:0">The project</h2>
+                <div class="rendered" th:utext="${summaryHtml}">Summary</div>
+                <dl class="facts">
+                    <dt>Language</dt><dd th:text="${project.language}">Java</dd>
+                    <dt>Folder</dt><dd><code th:text="${project.folderPath()}">~/projects/x</code></dd>
+                </dl>
+                <h3 style="margin-top:1rem">When it's done, it shows</h3>
+                <ul>
+                    <li th:each="goal : ${project.goals}" th:text="${goal}">Goal</li>
+                </ul>
+                <h3>Milestones</h3>
+                <ol class="milestones">
+                    <li th:each="milestone : ${project.milestones}">
+                        <strong th:text="${milestone.title}">Milestone</strong><span class="muted" th:if="${milestone.detail != null}" th:text="': ' + ${milestone.detail}"></span>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="panel" id="setup" aria-labelledby="setup-title">
+                <h2 id="setup-title" style="margin-top:0">1. Set up the folder</h2>
+                <p class="muted small" th:text="${project.scaffold.title} + '. Run these in a terminal, one step at a time.'">Steps</p>
+                <h3>What it will look like</h3>
+                <pre class="tree" th:text="${project.scaffold.tree}">tree</pre>
+                <ol class="setup-steps">
+                    <li th:each="step, it : ${project.scaffold.steps}">
+                        <h3 th:text="${step.title}">Step</h3>
+                        <div class="rendered small" th:utext="${stepExplanations[it.index]}">Why</div>
+                        <pre class="commands" th:if="${step.hasCommands()}"><code th:text="${step.commands}">commands</code></pre>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="panel" id="open-folder" aria-labelledby="open-title">
+                <h2 id="open-title" style="margin-top:0">2. Open the folder in your IDE</h2>
+                <form method="post" class="row" th:action="@{/courses/{id}/project/ide(id=${course.id})}">
+                    <label for="ide" style="margin:0">Your IDE</label>
+                    <select id="ide" name="ide" style="width:auto">
+                        <option th:each="option : ${ides}" th:value="${option.name()}" th:text="${option.label()}"
+                                th:selected="${option == ide}">VS Code</option>
+                    </select>
+                    <button type="submit" class="button secondary small">Use this IDE</button>
+                </form>
+                <p>The app can't open your IDE for you, since it runs on the server. On your own computer:</p>
+                <pre class="commands"><code th:text="${openCommands}">cd ~/projects/x</code></pre>
+                <p class="small" th:text="${ide.howToOpen()}">How to open</p>
+                <p class="muted small">Then tell the guide which milestone you're starting.</p>
+            </section>
+        </div>
+
+        <section class="panel guide" id="guide" aria-labelledby="guide-title">
+            <h2 id="guide-title" style="margin-top:0">3. Work through it with Claude</h2>
+            <p class="muted small">
+                The guide only helps with this project. It gives the next step and hints rather than
+                writing the project for you, and steers back if the talk wanders off.
+            </p>
+            <div th:replace="~{fragments/guide :: conversation}"></div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

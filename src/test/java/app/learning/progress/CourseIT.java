@@ -89,7 +89,7 @@ class CourseIT extends IntegrationTest {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("1. Tools of the trade")))
-                .andExpect(content().string(Matchers.containsString("Week 2")));
+                .andExpect(content().string(Matchers.containsString("Shell scripting and data wrangling")));
     }
 
     @Test
@@ -103,7 +103,7 @@ class CourseIT extends IntegrationTest {
     void coursePageShowsLessonsAndPrerequisites() throws Exception {
         mvc.perform(get("/courses/dsa"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Week 21")))
+                .andExpect(content().string(Matchers.containsString("NP-completeness and what to do about it")))
                 .andExpect(content().string(Matchers.containsString("2. Discrete math")));
     }
 }

@@ -1,0 +1,117 @@
+summary: What a proposition is, how an implication's truth is decided (vacuous truth included), and how to write a first direct proof.
+minutes: 60
+sources:
+  - name: 'Lehman, Leighton and Meyer, "Mathematics for Computer Science" (MIT), Chapter 1: What is a Proof?'
+    note: Sections 1.1, 1.3 to 1.5 and 1.9 cover propositions, axioms, proving an implication and writing good proofs.
+  - name: 'Lehman, Leighton and Meyer, "Mathematics for Computer Science" (MIT), Chapter 3, section 3.1: Propositions from propositions'
+    note: Gives the truth tables for implication and iff.
+  - name: 'MIT OpenCourseWare 6.042J / 6.1200J, "Mathematics for Computer Science", lecture 1: Introduction and Proofs'
+    note: The lecture video covers the same ideas with live examples.
+quiz:
+  passPercent: 80
+  questions:
+    - id: which-are-propositions
+      kind: multi
+      prompt: Which of these are propositions?
+      choices:
+        - '"$x + 3 = 10$"'
+        - '"Every multiple of 4 is even."'
+        - '"Is 51 prime?"'
+        - '"7 is an even number."'
+        - '"Prove that 51 is not prime."'
+      answer: [1, 3]
+      explain: 'A proposition is a claim that is either true or false. "Every multiple of 4 is even" is true and "7 is an even number" is false, but both are propositions. $x + 3 = 10$ depends on $x$, so on its own it has no truth value. A question and an instruction are not claims at all.'
+
+    - id: implication-false-row
+      kind: choice
+      prompt: 'When is the implication $P \implies Q$ false?'
+      choices:
+        - When $P$ is false and $Q$ is true
+        - When $P$ is true and $Q$ is false
+        - When both $P$ and $Q$ are false
+        - Whenever $Q$ is false
+      answer: [1]
+      explain: 'An implication is a promise: "whenever $P$ holds, $Q$ holds." It is broken only when $P$ is true and $Q$ is false. If $P$ is false, the promise is never tested, so the implication is true.'
+
+    - id: vacuous-example
+      kind: short
+      prompt: 'Is the implication "If 6 is odd, then 6 is prime" true or false? Answer true or false.'
+      accept: ["true", "t", "it is true", "vacuously true"]
+      explain: The hypothesis "6 is odd" is false, so the implication is vacuously true, even though 6 is not prime.
+
+    - id: empty-list-allmatch
+      kind: choice
+      prompt: 'In Java, `List.of().stream().allMatch(x -> x > 100)` runs on an empty list. What does it return, and why?'
+      choices:
+        - '`true`, because "every element is over 100" is vacuously true when there are no elements'
+        - '`false`, because no element was found that is over 100'
+        - It throws an exception because the list is empty
+        - '`false`, because an empty list has nothing to check'
+      answer: [0]
+      explain: '"For every element, the element is over 100" can only fail if some element breaks it. With no elements, nothing breaks it, so it is vacuously true. Java follows the logic here.'
+
+    - id: converse
+      kind: choice
+      prompt: 'What is the converse of "If a number is divisible by 6, then it is even"?'
+      choices:
+        - If a number is not divisible by 6, then it is not even
+        - If a number is even, then it is divisible by 6
+        - If a number is not even, then it is not divisible by 6
+        - A number is divisible by 6 if and only if it is even
+      answer: [1]
+      explain: 'The converse swaps the two sides: $Q \implies P$. Here the original is true but the converse is false (4 is even but not divisible by 6). The third choice is the contrapositive, which is a different thing and is always equivalent to the original.'
+
+    - id: iff-truth
+      kind: choice
+      prompt: 'When is $P \iff Q$ true?'
+      choices:
+        - Only when both $P$ and $Q$ are true
+        - When at least one of $P$ and $Q$ is true
+        - When $P$ and $Q$ have the same truth value
+        - When $P$ is true or $Q$ is false
+      answer: [2]
+      explain: 'Iff means both $P \implies Q$ and $Q \implies P$. That holds when both are true and also when both are false, so: whenever they match. For Java booleans it is `p == q`.'
+
+    - id: same-letter-bug
+      kind: choice
+      prompt: 'A proof of "odd plus odd is even" begins: "Let $a = 2k + 1$ and $b = 2k + 1$ for some integer $k$." What is wrong with it?'
+      choices:
+        - Nothing; odd numbers have the form $2k + 1$
+        - It should use $2k - 1$ instead of $2k + 1$
+        - Using the same $k$ for both forces $a = b$, so the proof only covers adding a number to itself
+        - It should start by checking an example such as $3 + 5$
+      answer: [2]
+      explain: 'Two independent unknowns need two letters, such as $a = 2j + 1$ and $b = 2k + 1$. Reusing $k$ quietly assumes $a$ and $b$ are equal. Checking an example is fine for intuition but is never part of the proof.'
+
+    - id: what-proves-for-all
+      kind: multi
+      prompt: 'Which of these are true about a claim of the form "for every integer $n$, ..."?'
+      choices:
+        - Checking it for $n = 0$ to $1{,}000{,}000$ proves it
+        - One value of $n$ where it fails is enough to show it is false
+        - A general argument that works for any $n$ proves it
+        - If it holds for the first 40 values, it must hold for all
+      answer: [1, 2]
+      explain: 'A single counterexample disproves a "for every" claim, and a general argument proves it. Any finite number of checks is not a proof: $n^2 + n + 41$ is prime for $n = 0$ to $39$ and fails at $n = 40$.'
+
+    - id: lemma-meaning
+      kind: choice
+      prompt: How is a lemma different from a theorem?
+      choices:
+        - A lemma is only believed true; a theorem is proved
+        - A lemma is a smaller proved result used mainly to help prove something bigger
+        - A lemma is a result that follows quickly from a theorem
+        - A lemma is an axiom that does not need a proof
+      answer: [1]
+      explain: Both are proved. A lemma is a helper, like a private helper method. A result that follows quickly from a theorem is a corollary; a claim that is only believed true is a conjecture.
+
+    - id: direct-proof-start
+      kind: choice
+      prompt: 'You want to prove "If $n$ is even, then $n^2$ is even" with a direct proof. How should the proof start?'
+      choices:
+        - Assume $n^2$ is even and show $n$ is even
+        - Assume $n$ is even, so $n = 2k$ for some integer $k$
+        - Assume $n$ is odd and look for a contradiction
+        - Check $n = 2$, $n = 4$ and $n = 6$
+      answer: [1]
+      explain: 'A direct proof assumes the hypothesis and works toward the conclusion. From $n = 2k$ you get $n^2 = 4k^2 = 2(2k^2)$, which is even. The first choice proves the converse instead.'

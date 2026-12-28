@@ -42,6 +42,24 @@ public class FlashcardRepository {
         return keys.getKey().longValue();
     }
 
+    /** Inserts a card unless one with this source key exists. Returns true when it was inserted. */
+    public boolean insertIfNewSource(String courseId, String sourceKey, String front, String back, Schedule schedule) {
+        int insertedRows = jdbc.sql("""
+                insert into flashcard (course_id, source_key, front, back, state, step, stability, difficulty, due,
+                    last_review)
+                values (:course, :sourceKey, :front, :back, :state, :step, :stability, :difficulty, :due, :lastReview)
+                on conflict (source_key) do nothing
+                """)
+                .param("course", courseId)
+                .param("sourceKey", sourceKey)
+                .param("front", front)
+                .param("back", back)
+                .params(scheduleParams(schedule))
+                .update();
+
+        return insertedRows > 0;
+    }
+
     public void updateContent(long id, String courseId, String front, String back) {
         jdbc.sql("""
                 update flashcard set course_id = :course, front = :front, back = :back, updated_at = now()

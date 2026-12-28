@@ -1,0 +1,61 @@
+title: Markdown and LaTeX notebook in a Git repository
+tree: |
+  ~/projects/{{folder}}/
+    README.md                    what the notebook is, with a table of contents
+    .gitignore
+    proofs/
+      01-propositions.md         one file per lesson, numbered so they sort in order
+      02-logic.md
+      ...
+    templates/
+      proof.md                   the shape every proof starts from
+steps:
+  - title: Make the folder
+    explain: |
+      Numbered files in one `proofs/` folder keep the notebook in course order. GitHub
+      draws math written as `$...$` and `$$...$$` in Markdown files, so the notebook
+      reads well online too.
+    commands: |
+      mkdir -p ~/projects/{{folder}}/proofs ~/projects/{{folder}}/templates
+      cd ~/projects/{{folder}}
+  - title: Add a proof template
+    explain: |
+      Every proof has the same parts: the claim, the method, the proof itself, and what
+      you'd check. Starting from a template makes you say which method you're using.
+    commands: |
+      cat > templates/proof.md <<'MD'
+      ## Claim
+
+      State it exactly, with $math$ where it helps.
+
+      **Method:** direct / contrapositive / contradiction / cases / induction
+
+      ## Proof
+
+      Each line follows from the ones before. Say why.
+
+      $\blacksquare$
+
+      ## Check
+
+      Try the claim on two small examples, and say where the proof would break if the
+      claim were false.
+      MD
+  - title: Add the README and the first page
+    explain: The README is the table of contents. Link each page as you write it.
+    commands: |
+      printf '# {{folder}}\n\nWritten proofs from the discrete math course.\n\n- [Propositions and proofs](proofs/01-propositions.md)\n' > README.md
+      cp templates/proof.md proofs/01-propositions.md
+      printf '.DS_Store\n.vscode/\n' > .gitignore
+  - title: Turn on math preview in your editor
+    explain: |
+      VS Code's built-in Markdown preview draws `$...$` math (open it with
+      Ctrl+Shift+V). In IntelliJ, the Markdown plugin needs its math option turned on
+      under Settings > Languages & Frameworks > Markdown. In Neovim, preview in the
+      browser with a plugin such as markdown-preview.nvim, or push and read it on GitHub.
+  - title: Start Git
+    explain: One commit per proof keeps the history readable and shows steady work.
+    commands: |
+      git init
+      git add .
+      git commit -m "Notebook skeleton: template, README, first page"

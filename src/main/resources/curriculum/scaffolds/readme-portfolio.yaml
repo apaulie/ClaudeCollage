@@ -1,0 +1,53 @@
+title: Portfolio repositories with READMEs
+tree: |
+  ~/projects/{{folder}}/
+    MadManager/                  each project in its own Git repository
+      README.md                  what it is, a screenshot, how to run it, what you learned
+      docs/screenshots/
+      .gitignore
+    cert-to-form/
+      README.md
+      ...
+    madflows-site/
+      README.md
+      ...
+steps:
+  - title: Make a workspace folder
+    explain: |
+      One folder holds the three repositories side by side, so you can open them
+      together in your IDE and compare their READMEs.
+    commands: |
+      mkdir -p ~/projects/{{folder}}
+      cd ~/projects/{{folder}}
+  - title: Clone the repositories
+    explain: |
+      Cloning over SSH uses the key you set up in lesson 3, so pushes don't ask for a
+      password. Clone each one; skip any you already have on this computer.
+    commands: |
+      git clone git@github.com:apaulie/MadManager.git
+      git clone git@github.com:apaulie/cert-to-form.git
+      git clone git@github.com:apaulie/madflows-site.git
+  - title: Check each repository's state
+    explain: |
+      Before editing, see which branch you're on and whether anything is uncommitted.
+      `git log --oneline -5` shows the last few commits, so you know what's there.
+    commands: |
+      for repository in MadManager cert-to-form madflows-site; do
+          echo "== $repository"
+          git -C "$repository" status --short --branch
+          git -C "$repository" log --oneline -5
+      done
+  - title: Give each README the same sections
+    explain: |
+      A reader skims. The same sections in the same order make the three projects easy
+      to compare: what it is, a screenshot, how to run it, how it's built, what you
+      learned. Work on a branch in each repository and open a pull request, as in lesson 4.
+    commands: |
+      cd ~/projects/{{folder}}/MadManager
+      git switch -c readme-update
+  - title: Keep secrets out
+    explain: |
+      Before pushing, search for anything that looks like a key or password. A `.env`
+      file belongs in `.gitignore`, never in a commit.
+    commands: |
+      git grep -n -i -E "api[_-]?key|secret|password|token" || echo "Nothing found"

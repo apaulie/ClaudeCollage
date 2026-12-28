@@ -31,6 +31,11 @@ courses:
     weeks: 4
     project: Put MadManager, the cert-to-form demo and MadFlows on GitHub with READMEs
     prerequisites: []
+    lessons:
+      - The shell and the filesystem
+      - Shell scripting and data wrangling
+      - Editors, debugging and your environment
+      - Git and GitHub
 
   - id: discrete-math
     number: 2
@@ -40,6 +45,26 @@ courses:
     weeks: 19
     project: A written-out proof notebook (Markdown + LaTeX) in a repo
     prerequisites: []
+    lessons:
+      - Propositions and proofs
+      - "Logic: connectives, truth tables and quantifiers"
+      - "Proof methods: contrapositive, contradiction and cases"
+      - Well ordering and induction
+      - Strong induction and state machines
+      - Sets and functions
+      - Relations and partial orders
+      - Recursive definitions and structural induction
+      - "Number theory: divisibility and the GCD"
+      - Modular arithmetic and RSA
+      - "Graphs: the basics"
+      - Graph coloring, matching and trees
+      - Directed graphs and scheduling
+      - Sums and asymptotic notation
+      - "Counting: sum, product and bijection rules"
+      - "Counting: permutations, combinations and pigeonholes"
+      - Inclusion-exclusion and the binomial theorem
+      - "Probability: sample spaces and events"
+      - Conditional probability, independence and expectation
 
   - id: dsa
     number: 3
@@ -49,6 +74,28 @@ courses:
     weeks: 21
     project: A Java library of the core structures with tests and Big-O notes
     prerequisites: [tools, discrete-math]
+    lessons:
+      - Analyzing algorithms and Big-O
+      - Arrays and array-backed lists
+      - Stacks, queues and deques
+      - Linked lists
+      - "Divide and conquer: merge sort and recurrences"
+      - The master method
+      - Quicksort and randomized algorithms
+      - Selection and the sorting lower bound
+      - Hash tables
+      - Binary search trees
+      - Balanced search trees
+      - Heaps and priority queues
+      - "Graphs: representations and breadth-first search"
+      - Depth-first search, topological sort and strong components
+      - "Dijkstra's shortest paths"
+      - "Greedy algorithms: scheduling and Huffman codes"
+      - Minimum spanning trees and union-find
+      - "Dynamic programming: knapsack and independent sets"
+      - "Dynamic programming: sequence alignment and optimal BSTs"
+      - "Shortest paths again: Bellman-Ford and Floyd-Warshall"
+      - NP-completeness and what to do about it
 
   # Stage 2: Systems and the home lab (59 weeks)
   - id: architecture

@@ -1,0 +1,135 @@
+summary: How arrays give constant-time indexing, and how an array-backed list grows by doubling so that adding at the end costs amortized O(1).
+minutes: 70
+sources:
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Section 1.2 (Interfaces) and Chapter 2 (Array-Based Lists), especially Section 2.1 (ArrayStack)'
+    note: The main source for this lesson. Section 2.1 builds the same list with growing, shrinking and the amortized proof.
+  - name: 'Tim Roughgarden, "Algorithms Illuminated, Part 1", Chapter 2 (Asymptotic Notation)'
+    note: Background for the Big-O reasoning about shifting and copying.
+quiz:
+  passPercent: 80
+  questions:
+    - id: array-address
+      kind: choice
+      prompt: An `int` array (4 bytes per item) starts at address 500. At what address is `a[10]`?
+      choices:
+        - '510'
+        - '504'
+        - '540'
+        - '544'
+      answer: [2]
+      explain: 'The address is start + index × item size = $500 + 10 \times 4 = 540$. 510 forgets the item size. 544 counts as if indexes started at 1; index 10 is ten items past the start, not eleven.'
+
+    - id: add-at-front-cost
+      kind: choice
+      prompt: In the lesson's `ArrayBackedList` holding $n$ items (with spare capacity), what does `add(0, value)` cost?
+      choices:
+        - $O(1)$, because arrays have constant-time indexing
+        - $O(n)$, because every item shifts one slot to the right
+        - $O(\log n)$, because it only touches half the array
+        - Amortized $O(1)$, like adding at the end
+      answer: [1]
+      explain: Inserting at position 0 opens a gap by moving all $n$ items back one slot. Constant-time indexing makes each single move cheap, but there are $n$ of them. Amortized $O(1)$ is for adding at the end only.
+
+    - id: forward-shift-bug
+      kind: choice
+      prompt: |
+        Someone writes the shifting loop in `add` front to back:
+
+        ```java
+        for (int position = index; position < size; position++) {
+            items[position + 1] = items[position];
+        }
+        items[index] = value;
+        size++;
+        ```
+
+        The list holds `A, B, C, D` (capacity 8). What does it hold after `add(1, "X")`?
+      choices:
+        - A, X, B, C, D
+        - A, X, C, D, D
+        - X, A, B, C, D
+        - A, X, B, B, B
+      answer: [3]
+      explain: 'Going front to back, B is copied into slot 2, then that same B is copied into slot 3, then into slot 4. C and D are overwritten before they move. That is why the loop must run from the back toward the front.'
+
+    - id: which-are-constant
+      kind: multi
+      prompt: For an array-backed list like Java's `ArrayList` with $n$ items, which operations are $O(1)$ (amortized $O(1)$ counts)?
+      choices:
+        - '`get(i)` for any valid `i`'
+        - '`set(i, x)` for any valid `i`'
+        - '`add(x)` at the end'
+        - '`add(0, x)` at the front'
+        - '`remove(0)` at the front'
+        - '`remove(size() - 1)` at the end'
+      answer: [0, 1, 2, 5]
+      explain: 'Indexing is direct, so `get` and `set` are $O(1)$. At the end, nothing shifts: removing is $O(1)$ and adding is amortized $O(1)$ because of occasional resizes. At the front, every item shifts, so both are $O(n)$.'
+
+    - id: doubling-copies-count
+      kind: short
+      prompt: A list starts with capacity 1 and doubles when it is full (resizing just before an add that would not fit). You add 16 items at the end. How many item copies do the resizes make in total?
+      accept: ["15", "fifteen"]
+      explain: 'Resizes happen when the list holds 1, 2, 4 and 8 items, copying $1 + 2 + 4 + 8 = 15$. After the 16th add the array is exactly full at capacity 16, but no add has needed a 17th slot yet. The total stays under $2n$, as the lesson promised.'
+
+    - id: bank-account-why
+      kind: choice
+      prompt: In the bank-account argument, each `add` pays 3 coins (1 to place the item, 2 saved). Why are the savings always enough to pay for the next resize?
+      choices:
+        - Because resizes copy only a few items
+        - Because resizes are rare and happen at random
+        - Because after growing to capacity $m$, the $m/2$ adds before the next resize save $m$ coins, exactly what copying $m$ items costs
+        - Because the new array is created empty, so nothing needs to be copied
+      answer: [2]
+      explain: 'Right after a resize the array is half full. Filling the other half takes $m/2$ adds at 2 saved coins each, giving $m$ coins, and copying $m$ items costs $m$. Nothing here is random, and resizes copy every item, not a few.'
+
+    - id: grow-by-one-cost
+      kind: choice
+      prompt: A list grows by exactly one slot each time it is full. What is the total cost of $n$ adds at the end, starting empty?
+      choices:
+        - $\Theta(n)$, the same as doubling
+        - $\Theta(n \log n)$
+        - $\Theta(n^2)$
+        - $\Theta(2^n)$
+      answer: [2]
+      explain: 'Every add copies the whole list: $1 + 2 + \dots + (n-1)$, about $n^2/2$ copies, which is $\Theta(n^2)$. Doubling avoids this because each resize leaves room for as many more adds as there are items.'
+
+    - id: growth-rules-amortized
+      kind: multi
+      prompt: Which growth rules give amortized $O(1)$ adds at the end?
+      choices:
+        - Grow to 2 × the current capacity
+        - Grow to 1.5 × the current capacity
+        - Grow by 1 slot
+        - Grow by 1,000 slots
+        - Grow to 3 × the current capacity
+      answer: [0, 1, 4]
+      explain: 'Any growth by a constant factor above 1 works, since each resize buys room in proportion to the current size. Adding a fixed number of slots, even 1,000, only divides the $\Theta(n^2)$ total by a constant.'
+
+    - id: amortized-meaning
+      kind: choice
+      prompt: '"Adding at the end of an `ArrayList` is amortized $O(1)$." What does that guarantee?'
+      choices:
+        - Every single add finishes in constant time
+        - Any sequence of $n$ adds takes $O(n)$ time in total, though one add can be slow
+        - Adds are fast on average if the inputs are random
+        - Adds are fast once the list reaches its maximum size
+      answer: [1]
+      explain: 'Amortized is a promise about the total over any sequence, with no assumption about the inputs. A single add that triggers a resize still costs $O(n)$. "Fast on random inputs" describes average case, which is a different idea.'
+
+    - id: remove-front-loop
+      kind: choice
+      prompt: |
+        What is the running time of this loop on an `ArrayList` with $n$ items?
+
+        ```java
+        while (!names.isEmpty()) {
+            names.remove(0);
+        }
+        ```
+      choices:
+        - $O(n)$
+        - $O(n \log n)$
+        - $O(1)$
+        - $O(n^2)$
+      answer: [3]
+      explain: 'Each `remove(0)` shifts everything left, costing the current size. The sizes go $n, n-1, \dots, 1$, which sums to about $n^2/2$. Removing from the end instead, with `names.remove(names.size() - 1)`, would make the loop $O(n)$.'

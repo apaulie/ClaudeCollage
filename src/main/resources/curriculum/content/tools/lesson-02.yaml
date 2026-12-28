@@ -1,0 +1,164 @@
+summary: How to write safe Bash scripts with variables, quoting, exit codes, loops and functions, and how to pull answers out of text files with grep, sed, sort, uniq, find and xargs.
+minutes: 70
+sources:
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 2: Shell Tools and Scripting'
+    note: Scripting, globs, find and xargs with live examples.
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 4: Data Wrangling'
+    note: A longer walk through grep, sed, sort and uniq on a real log.
+  - name: GNU Bash Reference Manual, chapters on Shell Parameters, Conditional Constructs and The Set Builtin
+    note: The exact rules behind quoting, tests and set -euo pipefail.
+quiz:
+  passPercent: 80
+  questions:
+    - id: spaces-around-equals
+      kind: choice
+      prompt: |
+        A script has the line `backup_dir = "$HOME/backups"`. What happens when it runs?
+      choices:
+        - backup_dir is set to /home/apaulie/backups
+        - Bash tries to run a command called backup_dir and reports "command not found"
+        - backup_dir is set to the text "= $HOME/backups"
+        - Bash sets backup_dir and also prints its value
+      answer: [1]
+      explain: |
+        With spaces, the shell splits the line into words and treats the first word as a program
+        to run, with `=` and the path as its arguments. Assignments must have no spaces around `=`.
+
+    - id: single-vs-double-quotes
+      kind: choice
+      prompt: |
+        After `user_name="Paulie"`, what does `echo 'Hi $user_name' "and $user_name"` print?
+      choices:
+        - Hi Paulie and Paulie
+        - Hi $user_name and $user_name
+        - Hi $user_name and Paulie
+        - Hi Paulie and $user_name
+      answer: [2]
+      explain: |
+        Single quotes keep text exactly as written, so `$user_name` is not replaced. Double quotes
+        still expand variables, so the second part becomes `and Paulie`.
+
+    - id: unquoted-variable
+      kind: choice
+      prompt: |
+        `report_file="weekly report.txt"`, then `rm $report_file`. What does rm try to delete?
+      choices:
+        - Two files, "weekly" and "report.txt"
+        - The file "weekly report.txt"
+        - Nothing; rm refuses names with spaces
+        - The literal file "$report_file"
+      answer: [0]
+      explain: |
+        Without quotes, the shell splits the variable's value at the space into two arguments.
+        `rm "$report_file"` passes it as one argument.
+
+    - id: exit-code-meaning
+      kind: multi
+      prompt: |
+        You run `grep -q error app.log; echo $?` and it prints `0`. Which statements are true?
+      choices:
+        - grep found at least one line containing "error"
+        - In the shell, an exit code of 0 means the command failed
+        - "`grep -q error app.log && echo found` would print `found`"
+        - app.log must be empty
+        - "`if grep -q error app.log; then echo yes; fi` would print `yes`"
+      answer: [0, 2, 4]
+      explain: |
+        Exit code 0 means success, and for grep success means "at least one line matched"
+        (1 means no match, 2 means an error). `&&` and `if` both act on that 0 as "it worked".
+        This is the opposite of Java's habit where 0 or false often means "no".
+
+    - id: and-or-chain
+      kind: choice
+      prompt: |
+        `/backups` does not exist and you can't create it. What does
+        `mkdir /backups && echo made || echo failed` print?
+      choices:
+        - made
+        - made, then failed
+        - nothing
+        - an error from mkdir, then failed
+      answer: [3]
+      explain: |
+        mkdir prints its own error and exits non-zero, so `&& echo made` is skipped, and the
+        `|| echo failed` part runs because the chain so far failed.
+
+    - id: script-arguments
+      kind: multi
+      prompt: |
+        A script is run as `./tidy.sh "old notes" drafts`. Which statements are true inside it?
+      choices:
+        - "`$1` is `old notes`"
+        - "`$#` is 3"
+        - "`$2` is `drafts`"
+        - "`\"$@\"` gives two separate words: `old notes` and `drafts`"
+        - "`$0` is `old notes`"
+      answer: [0, 2, 3]
+      explain: |
+        The quotes on the command line make `old notes` a single argument, so there are two
+        arguments and `$#` is 2. `"$@"` keeps each argument whole. `$0` is the script's own name.
+
+    - id: set-u-catches
+      kind: choice
+      prompt: |
+        A script has `set -euo pipefail` and the line `rm -rf "$buld_dir/cache"`, where
+        `buld_dir` is a typo and was never set. What happens?
+      choices:
+        - It removes /cache
+        - The script stops with an "unbound variable" error before rm runs
+        - It removes ./cache in the current folder
+        - rm prints "missing operand"
+      answer: [1]
+      explain: |
+        `-u` makes using a never-set variable an error, so the shell stops before running rm.
+        Without `-u` the typo would expand to an empty string and rm would get `/cache`.
+
+    - id: uniq-needs-sort
+      kind: choice
+      prompt: |
+        `colors.txt` holds the lines `red`, `blue`, `red`, in that order. What does
+        `uniq -c colors.txt` print?
+      choices:
+        - "2 red, then 1 blue"
+        - "1 blue, then 2 red"
+        - "1 red, 1 blue, 1 red"
+        - "1 red, 1 blue"
+      answer: [2]
+      explain: |
+        uniq only merges repeated lines that sit next to each other. The two `red` lines are
+        separated by `blue`, so each is counted alone. `sort colors.txt | uniq -c` gives the
+        real counts.
+
+    - id: most-common-lines
+      kind: short
+      prompt: |
+        `visitors.txt` has one IP address per line, unsorted, with repeats. Type one pipeline
+        that prints each address with how many times it appears, most common first.
+      accept:
+        - sort visitors.txt | uniq -c | sort -rn
+        - sort visitors.txt | uniq -c | sort -nr
+        - sort visitors.txt | uniq -c | sort -n -r
+        - sort visitors.txt | uniq -c | sort -r -n
+        - cat visitors.txt | sort | uniq -c | sort -rn
+        - cat visitors.txt | sort | uniq -c | sort -nr
+        - sort < visitors.txt | uniq -c | sort -rn
+        - sort < visitors.txt | uniq -c | sort -nr
+      explain: |
+        Sort so repeats sit together, count them with `uniq -c`, then sort those counts as
+        numbers (`-n`), biggest first (`-r`). Without `-n`, `10` would sort before `9`.
+
+    - id: find-files-by-name
+      kind: short
+      prompt: Type a command that lists every file ending in `.log` anywhere under `/var/log`.
+      accept:
+        - find /var/log -name "*.log"
+        - find /var/log -name '*.log'
+        - find /var/log -type f -name "*.log"
+        - find /var/log -type f -name '*.log'
+        - find /var/log -name "*.log" -type f
+        - find /var/log -name '*.log' -type f
+        - find /var/log -iname "*.log"
+        - find /var/log -iname '*.log'
+      explain: |
+        `find` walks the tree below the starting folder. Quote the pattern so the shell doesn't
+        expand `*.log` itself in your current folder before find sees it.

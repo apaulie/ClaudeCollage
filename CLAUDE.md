@@ -19,11 +19,14 @@ See README.md for how to run it.
 - Run the formatter and linter before calling a task done.
 
 ## Architecture
-- Folders by feature (`curriculum`, `progress`, `review`, `practice`, `today`, `security`),
-  with strict layers inside each feature: controller -> service -> repository.
+- Folders by feature (`curriculum`, `content`, `reading`, `project`, `progress`, `review`, `practice`,
+  `today`, `security`), with strict layers inside each feature: controller -> service -> repository.
 - A controller calls only services, never a repository.
-- One feature uses another only through its service (or `Curriculum`, which is the
-  curriculum feature's read-only API). A repository is used only inside its own package.
+- One feature uses another only through its service (or `Curriculum` and `ContentLibrary`, the
+  read-only APIs of the curriculum and content features). A repository is used only inside its
+  own package.
+- Lessons, quizzes and project briefs are files under `src/main/resources/curriculum/`; their
+  format is in `docs/content-format.md`.
 - `review/fsrs` stays plain Java with no Spring, so it's easy to test.
 - Shared web pieces live in `web/`; shared helpers in `support/`.
 - `ArchitectureTest` checks these rules in `mvn verify`.

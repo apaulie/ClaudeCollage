@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${lesson.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main" class="reading-page">
+    <p class="small">
+        <a th:href="@{/map}">Map</a> /
+        <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.label()}">Course</a> /
+        <span th:text="'Lesson ' + ${lesson.index}">Lesson 1</span>
+    </p>
+    <h1 th:text="${lesson.title}">Lesson</h1>
+
+    <th:block th:if="${content != null}">
+        <p class="lead" th:text="${content.summary}">Summary</p>
+        <p class="muted small">
+            About <span th:text="${content.minutes}">60</span> minutes, with the Try it exercises.
+            <span th:if="${lessonDone}"> · Lesson done</span>
+            <span th:if="${bestAttempt != null}"
+                  th:text="' · Best quiz score ' + ${bestAttempt.correctCount} + ' of ' + ${bestAttempt.questionCount}"></span>
+        </p>
+
+        <article class="panel rendered reading" th:utext="${readingHtml}">Reading</article>
+
+        <section class="panel sources" th:if="${!content.sources.isEmpty()}" aria-labelledby="sources-title">
+            <h2 id="sources-title" style="margin-top:0">What this reading draws on</h2>
+            <p class="muted small">Written for this app in its own words. These are the sources, if you want a second explanation later.</p>
+            <ul>
+                <li th:each="source : ${content.sources}">
+                    <span th:text="${source.name}">Source</span>
+                    <span class="muted small" th:if="${source.hasNote()}" th:text="' · ' + ${source.note}"></span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel" id="quiz" aria-labelledby="quiz-title">
+            <!-- The quiz form. Answer fields are named q-<question id>. -->
+            <th:block th:if="${result == null}">
+    <h2 id="quiz-title" style="margin-top:0">Check your understanding</h2>
+    <p class="muted small">
+        <span th:text="${#lists.size(questionViews)}">10</span> questions.
+        Get <span th:text="${content.quiz.rightAnswersToPass()}">8</span> right to pass and mark the lesson done.
+        Anything you miss becomes a flashcard in Review.
+    </p>
+    <form method="post" class="quiz"
+          th:action="@{/courses/{id}/lessons/{n}/quiz(id=${course.id}, n=${lesson.index})}"
+          th:hx-post="@{/courses/{id}/lessons/{n}/quiz(id=${course.id}, n=${lesson.index})}"
+          hx-target="#quiz" hx-swap="innerHTML show:#quiz:top">
+        <fieldset class="question" th:each="view, it : ${questionViews}">
+            <legend>
+                <span class="qnum" th:text="${it.count} + '.'">1.</span>
+                <span class="rendered" th:utext="${view.promptHtml}">Prompt</span>
+            </legend>
+
+            <th:block th:if="${view.question.kind.name() == 'CHOICE'}">
+                <label class="choice" th:each="choiceHtml, c : ${view.choicesHtml}">
+                    <input type="radio" th:name="'q-' + ${view.question.id}" th:value="${c.index}">
+                    <span class="rendered" th:utext="${choiceHtml}">Choice</span>
+                </label>
+            </th:block>
+
+            <th:block th:if="${view.question.kind.name() == 'MULTI'}">
+                <p class="muted small">Tick every right answer.</p>
+                <label class="choice" th:each="choiceHtml, c : ${view.choicesHtml}">
+                    <input type="checkbox" th:name="'q-' + ${view.question.id}" th:value="${c.index}">
+                    <span class="rendered" th:utext="${choiceHtml}">Choice</span>
+                </label>
+            </th:block>
+
+            <th:block th:if="${view.question.kind.name() == 'SHORT'}">
+                <label class="sr-only" th:for="'q-' + ${view.question.id}">Your answer</label>
+                <input type="text" autocomplete="off" spellcheck="false" class="short-answer"
+                       th:id="'q-' + ${view.question.id}" th:name="'q-' + ${view.question.id}"
+                       placeholder="Type your answer">
+            </th:block>
+        </fieldset>
+        <button type="submit" class="button">Check my answers</button>
+    </form>
+            </th:block>
+            <th:block th:if="${result != null}">
+                <div th:replace="~{fragments/quiz-result :: results}"></div>
+            </th:block>
+        </section>
+    </th:block>
+
+    <section class="panel" th:if="${content == null}">
+        <h2 style="margin-top:0">This reading isn't written yet</h2>
+        <p>Until it is, the course material is:</p>
+        <p><strong th:text="${course.materials}">Materials</strong></p>
+        <p class="muted small">Readings live in <code>src/main/resources/curriculum/content/</code>. See <code>docs/content-format.md</code> for how to add one.</p>
+    </section>
+
+    <nav class="spread lesson-nav" aria-label="Lessons">
+        <a th:if="${previousLesson != null}"
+           th:href="@{/courses/{id}/lessons/{n}(id=${course.id}, n=${previousLesson.index})}"
+           th:text="'← ' + ${previousLesson.title}">Previous</a>
+        <span th:if="${previousLesson == null}"></span>
+        <a th:if="${nextLesson != null}"
+           th:href="@{/courses/{id}/lessons/{n}(id=${course.id}, n=${nextLesson.index})}"
+           th:text="${nextLesson.title} + ' →'">Next</a>
+        <a th:if="${nextLesson == null and course.hasProject()}"
+           th:href="@{/courses/{id}/project(id=${course.id})}">Course project →</a>
+    </nav>
+</main>
+
+</body>
+</html>

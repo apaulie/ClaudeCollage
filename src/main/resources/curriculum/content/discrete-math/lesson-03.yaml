@@ -1,0 +1,114 @@
+summary: Three more ways to prove things (contrapositive, contradiction and cases), how to prove an if-and-only-if, and the mistakes that most often break a proof.
+minutes: 70
+sources:
+  - name: 'Lehman, Leighton and Meyer, "Mathematics for Computer Science" (MIT), Chapter 1: What is a Proof?'
+    note: Sections 1.5 to 1.9 cover the contrapositive, proving an iff, proof by cases, proof by contradiction (including that the square root of 2 is irrational) and common mistakes.
+  - name: 'MIT OpenCourseWare 6.042J / 6.1200J, "Mathematics for Computer Science", early lectures on proof methods'
+    note: The lecture videos walk through these methods with more examples.
+quiz:
+  passPercent: 80
+  questions:
+    - id: contrapositive-start
+      kind: choice
+      prompt: 'You prove "if $n^2$ is odd, then $n$ is odd" by contrapositive. What do you assume at the start?'
+      choices:
+        - $n^2$ is odd
+        - $n$ is odd
+        - $n$ is even
+        - $n^2$ is even and $n$ is odd
+      answer: [2]
+      explain: 'The contrapositive of $P \implies Q$ is $\neg Q \implies \neg P$. Here that is "if $n$ is even, then $n^2$ is even," so you assume $n$ is even ($n = 2k$) and show $n^2$ is even. Assuming $n$ is odd would mean proving the converse.'
+
+    - id: contradiction-start
+      kind: choice
+      prompt: 'How does a proof by contradiction that $\sqrt{3}$ is irrational begin?'
+      choices:
+        - Assume $\sqrt{3}$ is irrational
+        - Assume $\sqrt{3} = \frac{a}{b}$ for integers $a, b$ with $b \neq 0$, in lowest terms
+        - Check that $\sqrt{3}$ is not equal to $\frac{1}{2}$, $\frac{3}{2}$, $\frac{7}{4}$ and so on
+        - Assume $\sqrt{3}$ is an integer
+      answer: [1]
+      explain: 'A proof by contradiction assumes the claim is false. "Not irrational" means rational, so you write $\sqrt{3}$ as a fraction in lowest terms and look for something impossible. Assuming it is irrational is assuming what you want to prove, and checking fractions can never finish.'
+
+    - id: sqrt2-contradiction
+      kind: choice
+      prompt: 'In the proof that $\sqrt{2}$ is irrational, what exactly is contradicted?'
+      choices:
+        - That $a^2 = 2b^2$
+        - That $\sqrt{2}$ is a real number
+        - That $a$ and $b$ have no common factor bigger than 1
+        - That $b \neq 0$
+      answer: [2]
+      explain: 'The proof shows both $a$ and $b$ are even, so 2 divides both. That clashes with the choice of $\frac{a}{b}$ in lowest terms, which was assumed at the start precisely so there would be something to contradict.'
+
+    - id: cases-complete
+      kind: choice
+      prompt: 'A proof that a claim holds for every real number $x$ uses "Case 1: $x > 0$" and "Case 2: $x < 0$." What is wrong?'
+      choices:
+        - Nothing; every real number is positive or negative
+        - The cases overlap
+        - The cases miss $x = 0$, so the proof does not cover every real number
+        - A proof by cases needs exactly three cases
+      answer: [2]
+      explain: Cases must cover every possibility. Zero is neither positive nor negative, so it falls through the gap. Overlapping cases are allowed; gaps are not.
+
+    - id: iff-directions
+      kind: choice
+      prompt: 'To prove "$n$ is divisible by 6 if and only if $n$ is divisible by 2 and by 3," what must you show?'
+      choices:
+        - Only that divisibility by 6 implies divisibility by 2 and by 3
+        - That both directions hold, each as its own implication
+        - That the claim holds for $n = 6, 12, 18$
+        - That divisibility by 2 implies divisibility by 3
+      answer: [1]
+      explain: '$P \iff Q$ means $P \implies Q$ and $Q \implies P$. Proving one direction is only half the job. Each direction can use a different method.'
+
+    - id: one-way-step
+      kind: choice
+      prompt: 'Someone proves an iff with a chain of $\iff$ steps, and one step says "$x = 5 \iff x^2 = 25$." Why is that a problem?'
+      choices:
+        - There is no problem; squaring is reversible
+        - The step only goes one way, since $x^2 = 25$ does not imply $x = 5$ ($x$ could be $-5$)
+        - You can never use squaring in a proof
+        - An iff can only be proved in two separate directions, never as a chain
+      answer: [1]
+      explain: 'A chain of iffs only works if every link goes both ways. $x = 5 \implies x^2 = 25$ is fine, but the reverse fails at $x = -5$. Chains are allowed; they just need every step to be reversible.'
+
+    - id: spot-the-flaw
+      kind: multi
+      prompt: 'Which of these are real flaws in a proof of "if $a$ and $b$ are odd, then $ab$ is odd"?'
+      choices:
+        - It checks $3 \cdot 5 = 15$ and $7 \cdot 9 = 63$ and concludes the claim holds
+        - It writes $a = 2k + 1$ and $b = 2k + 1$ with the same $k$
+        - It writes $a = 2j + 1$ and $b = 2k + 1$ and expands $ab$
+        - It assumes $ab$ is odd and shows $a$ and $b$ are odd
+      answer: [0, 1, 3]
+      explain: 'Examples are not a proof; reusing $k$ forces $a = b$; and assuming $ab$ is odd proves the converse. Writing $a = 2j + 1$, $b = 2k + 1$ and expanding to $2(2jk + j + k) + 1$ is the correct direct proof.'
+
+    - id: circular
+      kind: choice
+      prompt: 'A "proof" that $(x + 1)^2 = x^2 + 2x + 1$ starts from that equation, simplifies both sides and reaches $0 = 0$. What is the flaw?'
+      choices:
+        - None; reaching a true statement proves the starting one
+        - It assumes what it wants to prove, and reaching something true from a claim does not show the claim is true
+        - It should have reached $1 = 1$ instead of $0 = 0$
+        - It should have used proof by cases
+      answer: [1]
+      explain: 'You can reach $0 = 0$ from a false start too (multiply $1 = 2$ by 0). The fix is to start from $(x + 1)^2$ and expand it to get $x^2 + 2x + 1$.'
+
+    - id: method-choice
+      kind: multi
+      prompt: 'Which statements about proof methods are correct?'
+      choices:
+        - Proving $\neg Q \implies \neg P$ also proves $P \implies Q$
+        - Proving $Q \implies P$ also proves $P \implies Q$
+        - In a proof by contradiction, you assume the claim is false and derive something impossible
+        - In a proof by cases, the cases must not overlap
+      answer: [0, 2]
+      explain: 'The contrapositive is equivalent to the original, so proving it is enough. The converse is a different claim. Cases may overlap; what matters is that together they cover everything.'
+
+    - id: lemma-method
+      kind: short
+      prompt: 'In the $\sqrt{2}$ proof, the step "$a^2$ is even, so $a$ is even" relies on a result proved earlier. That result was proved by which method: direct, contrapositive, contradiction or cases?'
+      accept: ["contrapositive", "by contrapositive", "proof by contrapositive", "contraposition"]
+      explain: '"If $n^2$ is even then $n$ is even" is awkward directly, so it was proved through its contrapositive, "if $n$ is odd then $n^2$ is odd." The $\sqrt{2}$ proof then uses it as a lemma, twice.'

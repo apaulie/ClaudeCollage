@@ -79,6 +79,18 @@ public class CompletionRepository {
         return true;
     }
 
+    /** Marks an item done; nothing changes if it already was. */
+    public void markDone(String courseId, ItemType type, int index) {
+        jdbc.sql("""
+                insert into completion (course_id, item_type, item_index) values (:course, :type, :index)
+                on conflict do nothing
+                """)
+                .param("course", courseId)
+                .param("type", type.name())
+                .param("index", index)
+                .update();
+    }
+
     public enum ItemType {
         LESSON,
         PROJECT

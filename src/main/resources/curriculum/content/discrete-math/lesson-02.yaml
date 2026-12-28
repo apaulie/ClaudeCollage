@@ -1,0 +1,114 @@
+summary: The logical connectives and their truth tables, equivalences such as De Morgan's laws and the contrapositive, and how to read, negate and order quantifiers.
+minutes: 70
+sources:
+  - name: 'Lehman, Leighton and Meyer, "Mathematics for Computer Science" (MIT), Chapter 3: Logical Formulas'
+    note: Sections 3.1 to 3.6 cover connectives, logic in programs, equivalence and validity, SAT, and predicate formulas with quantifiers.
+  - name: 'MIT OpenCourseWare 6.042J / 6.1200J, "Mathematics for Computer Science", lectures on propositional logic and on predicate logic'
+    note: The lecture videos work through truth tables and quantifier negation with more examples.
+quiz:
+  passPercent: 80
+  questions:
+    - id: inclusive-or
+      kind: choice
+      prompt: 'In logic, when is $P \lor Q$ true?'
+      choices:
+        - When exactly one of $P$ and $Q$ is true
+        - When at least one of $P$ and $Q$ is true
+        - Only when both $P$ and $Q$ are true
+        - When $P$ and $Q$ have the same truth value
+      answer: [1]
+      explain: 'Logical OR is inclusive: it is true if either side or both sides are true. "Exactly one" is XOR ($\oplus$), and "same truth value" is IFF.'
+
+    - id: de-morgan-code
+      kind: choice
+      prompt: 'Which condition is equivalent to `!(isAdmin && isActive)`?'
+      choices:
+        - '`!isAdmin && !isActive`'
+        - '`!isAdmin || !isActive`'
+        - '`isAdmin || isActive`'
+        - '`!isAdmin || isActive`'
+      answer: [1]
+      explain: 'By De Morgan''s law, $\neg(A \land B) \equiv \neg A \lor \neg B$: negate each piece and switch AND to OR. The first choice is the classic bug; it is only true when both are false, not when either is.'
+
+    - id: implies-in-code
+      kind: choice
+      prompt: 'Which Java expression behaves exactly like $P \implies Q$ for booleans `p` and `q`?'
+      choices:
+        - '`p && q`'
+        - '`!p || q`'
+        - '`p || !q`'
+        - '`!p && !q`'
+      answer: [1]
+      explain: '$P \implies Q$ is false only when $P$ is true and $Q$ is false. `!p || q` is also false only in that row, so $P \implies Q \equiv \neg P \lor Q$.'
+
+    - id: contrapositive-pick
+      kind: choice
+      prompt: 'Which statement is equivalent to "If the file is encrypted, then it cannot be read without the key"?'
+      choices:
+        - If the file cannot be read without the key, then it is encrypted
+        - If the file is not encrypted, then it can be read without the key
+        - If the file can be read without the key, then it is not encrypted
+        - The file is encrypted if and only if it cannot be read without the key
+      answer: [2]
+      explain: 'The contrapositive $\neg Q \implies \neg P$ always has the same truth value as $P \implies Q$. The first choice is the converse and the second is the inverse; neither is equivalent to the original.'
+
+    - id: truth-table-rows
+      kind: short
+      prompt: How many rows does a truth table need for a formula with 4 different variables?
+      accept: ["16", "2^4", "sixteen"]
+      explain: 'Each variable is true or false, so $n$ variables give $2^n$ combinations. $2^4 = 16$.'
+
+    - id: valid-or-satisfiable
+      kind: multi
+      prompt: 'Which of these formulas are satisfiable (true in at least one row)?'
+      choices:
+        - '$P \lor \neg P$'
+        - '$P \land \neg P$'
+        - '$P \land Q$'
+        - '$(P \implies Q) \land P \land \neg Q$'
+      answer: [0, 2]
+      explain: '$P \lor \neg P$ is true in every row (valid, so certainly satisfiable). $P \land Q$ is true when both are true. $P \land \neg P$ is never true. In the last one, $P$ true and $Q$ false makes $P \implies Q$ false, so the whole AND is never true.'
+
+    - id: negate-forall
+      kind: choice
+      prompt: 'What is the negation of "Every server in the cluster is patched"?'
+      choices:
+        - No server in the cluster is patched
+        - Some server in the cluster is patched
+        - Some server in the cluster is not patched
+        - Every server in the cluster is not patched
+      answer: [2]
+      explain: '$\neg \forall s.\, P(s) \equiv \exists s.\, \neg P(s)$. To show "every server is patched" is false, you only need one unpatched server. "No server is patched" is far stronger than the negation.'
+
+    - id: negate-nested
+      kind: choice
+      prompt: 'What is the negation of $\forall x.\, \exists y.\, y > x$?'
+      choices:
+        - '$\exists x.\, \forall y.\, y \leq x$'
+        - '$\forall x.\, \exists y.\, y \leq x$'
+        - '$\exists x.\, \exists y.\, y \leq x$'
+        - '$\exists y.\, \forall x.\, y > x$'
+      answer: [0]
+      explain: 'Push the NOT in one quantifier at a time, flipping each: $\neg \forall x \to \exists x$, then $\neg \exists y \to \forall y$, and finally $\neg (y > x)$ becomes $y \leq x$. The last choice only swaps the order and does not negate anything.'
+
+    - id: quantifier-order
+      kind: multi
+      prompt: 'With the integers as the domain, which of these are true?'
+      choices:
+        - '$\forall n.\, \exists m.\, m > n$'
+        - '$\exists m.\, \forall n.\, m > n$'
+        - '$\forall x.\, \exists y.\, x + y = 0$'
+        - '$\exists x.\, \forall y.\, x \cdot y = 0$'
+      answer: [0, 2, 3]
+      explain: 'For every $n$ you can choose $m = n + 1$, and for every $x$ you can choose $y = -x$. $x = 0$ makes $x \cdot y = 0$ for every $y$. But no single integer is bigger than every integer (it would have to be bigger than itself), so the second is false.'
+
+    - id: short-circuit
+      kind: choice
+      prompt: '`user` might be `null`. Why is `user != null && user.isAdmin()` safe while `user.isAdmin() && user != null` is not, even though $A \land B \equiv B \land A$?'
+      choices:
+        - Java evaluates `&&` right to left
+        - '`&&` stops as soon as the left side is false, so the method call never runs on a null user in the first version'
+        - The two expressions give different truth values when both sides can be evaluated
+        - The second one is a compile error
+      answer: [1]
+      explain: 'The logic is the same, but `&&` short-circuits: it evaluates left to right and skips the right side when the left side already decides the answer. In the second version, `user.isAdmin()` runs first and throws a `NullPointerException`.'

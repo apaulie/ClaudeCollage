@@ -1,0 +1,29 @@
+title: Data structures library
+summary: |
+  A Java library of the core data structures from this course, each with unit tests
+  and a short note on its running times. Building them yourself is how the Big-O
+  numbers stop being facts to memorize.
+language: Java 21 with Maven and JUnit 5
+scaffold: java-maven-library
+folder: dsa-library
+goals:
+  - An array-backed list, a circular queue, a linked list, a binary search tree, a hash table and a heap, each in its own class
+  - Tests for normal use, empty structures and edge cases such as resizing
+  - A Big-O table in the README for every operation, with a sentence on why
+milestones:
+  - title: Set up the Maven project
+    detail: Standard layout, JUnit 5, a passing empty build and a first commit.
+  - title: ArrayStack with resizing
+    detail: get, set, add and remove at an index, doubling when full. Tests first.
+  - title: ArrayQueue as a circular array
+    detail: add and remove with modular index arithmetic, plus resizing.
+  - title: A doubly linked list with a dummy node
+    detail: add and remove at both ends, and an iterator.
+  - title: Hash table, binary search tree and heap
+    detail: One at a time, as the matching lessons come up.
+  - title: The README's Big-O table
+    detail: One row per operation, with the reason for each bound.
+outOfScope:
+  - Using java.util collections in place of writing the structure (they're fine in tests)
+  - Frameworks, web servers or databases
+  - Writing whole classes for him; the guide gives the next step and a hint
