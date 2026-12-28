@@ -136,9 +136,51 @@ public final class CurriculumLoader {
             if (hasUntitledLesson) {
                 problems.add(name + " has a lesson with no title");
             }
+
+            checkCredit(course, name, problems);
         }
 
         return coursesById;
+    }
+
+    /** A credit has to point at lessons and a project the course really has, and say why. */
+    private static void checkCredit(RawCourse course, String name, List<String> problems) {
+        RawCredit credit = course.credit();
+        if (credit == null) {
+            return;
+        }
+
+        int lessonCount = lessonCount(course);
+        for (Map.Entry<Integer, String> lesson : mapOrEmpty(credit.lessons()).entrySet()) {
+            int index = lesson.getKey();
+            if (index < 1 || index > lessonCount) {
+                problems.add(name + " credits lesson " + index + ", which it doesn't have");
+            }
+
+            if (isBlank(lesson.getValue())) {
+                problems.add(name + " credits lesson " + index + " without a note saying why");
+            }
+        }
+
+        boolean hasProject = !isBlank(course.project());
+        boolean mentionsProject = !isBlank(credit.project()) || !isBlank(credit.projectSoFar());
+        if (mentionsProject && !hasProject) {
+            problems.add(name + " credits a project, but it has none");
+        }
+    }
+
+    /** Lessons listed by name, or one a week. */
+    private static int lessonCount(RawCourse course) {
+        boolean hasNamedLessons = course.lessons() != null && !course.lessons().isEmpty();
+        if (hasNamedLessons) {
+            return course.lessons().size();
+        }
+
+        if (course.weeks() == null) {
+            return 0;
+        }
+
+        return course.weeks();
     }
 
     private static void checkCoreCoursePlace(
@@ -213,7 +255,36 @@ public final class CurriculumLoader {
                 raw.project(),
                 List.copyOf(prerequisites(raw)),
                 isOptional(raw),
-                List.copyOf(lessons));
+                List.copyOf(lessons),
+                toCredit(raw.credit()));
+    }
+
+    private static Credit toCredit(RawCredit raw) {
+        if (raw == null) {
+            return Credit.NONE;
+        }
+
+        return new Credit(
+                textOrEmpty(raw.everything()),
+                textOrEmpty(raw.project()),
+                textOrEmpty(raw.projectSoFar()),
+                mapOrEmpty(raw.lessons()));
+    }
+
+    private static String textOrEmpty(String text) {
+        if (text == null) {
+            return "";
+        }
+
+        return text.strip();
+    }
+
+    private static <K, V> Map<K, V> mapOrEmpty(Map<K, V> map) {
+        if (map == null) {
+            return Map.of();
+        }
+
+        return map;
     }
 
     private static List<String> prerequisites(RawCourse course) {
@@ -313,5 +384,9 @@ public final class CurriculumLoader {
             String project,
             List<String> prerequisites,
             Boolean optional,
-            List<String> lessons) {}
+            List<String> lessons,
+            RawCredit credit) {}
+
+    /** What's already done in a course, as written in the YAML. Missing fields are null. */
+    record RawCredit(String everything, String project, String projectSoFar, Map<Integer, String> lessons) {}
 }

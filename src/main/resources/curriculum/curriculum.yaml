@@ -6,6 +6,10 @@
 #
 # Each course gets one lesson per week ("Week 1", "Week 2", ...) unless you
 # list your own lesson titles under "lessons".
+#
+# "credit" marks what's already done from earlier work, with the evidence:
+# "project", "lessons" (by number) or "everything" count as done; "projectSoFar"
+# only notes what part of a project is done. Quizzes stay open as a check.
 
 hoursPerWeek: 6
 
@@ -36,6 +40,11 @@ courses:
       - Shell scripting and data wrangling
       - Editors, debugging and your environment
       - Git and GitHub
+    credit:
+      project: "Done Dec 26, 2026: MadManager, cert-to-form, madflows-site and CanWeTalk are on GitHub, each with a README merged through a pull request."
+      lessons:
+        1: "You use Linux every day (an Omarchy desktop and a Debian server) and set up the HP 8300 over SSH in Dec 2026."
+        4: "Ten pull requests reviewed and merged across five repos in Dec 2026, plus branches and a read-only deploy key on the 8300."
 
   - id: discrete-math
     number: 2
@@ -115,6 +124,8 @@ courses:
     weeks: 16
     project: "Turn the HP Elite 8300 into a Linux server: users, services, cron, backups"
     prerequisites: [architecture]
+    credit:
+      project: "Done Dec 27, 2026: Debian 13 on the HP 8300 with key-only SSH, no root password, ufw, Tailscale, Docker services that come back after a reboot, and nightly database backups."
 
   - id: networking
     number: 6
@@ -124,6 +135,8 @@ courses:
     weeks: 13
     project: Split the home lab into its own network segment; annotated packet captures
     prerequisites: [tools]
+    credit:
+      projectSoFar: "Started Dec 27, 2026: the pentest lab runs on its own Docker networks, reachable only through a Tailscale gateway that lets in just the ThinkPad. Still to do: annotated packet captures."
 
   - id: databases
     number: 7
@@ -133,6 +146,8 @@ courses:
     weeks: 11
     project: Design the learning app's PostgreSQL schema
     prerequisites: [dsa]
+    credit:
+      project: "Covered by your own apps instead of the learning app's schema: MadManager (7 migrations, multi-tenant row-level security, 77 pgTAP tests) and CanWeTalk (row-level security on every table, server-side functions, pgTAP tests)."
 
   # Stage 3: Security track (56 weeks)
   - id: security-foundations
@@ -143,6 +158,8 @@ courses:
     weeks: 13
     project: Harden the home server; central logging; a written threat model
     prerequisites: [os, networking]
+    credit:
+      projectSoFar: "Started Dec 27, 2026: the 8300 has key-only SSH, no root password, ufw allowing only SSH, and its apps are reachable only over Tailscale. Still to do: central logging and a written threat model."
 
   - id: web-security
     number: 9
@@ -152,6 +169,8 @@ courses:
     weeks: 13
     project: Lab writeups; run OWASP Juice Shop on the server and attack it from the ThinkPad
     prerequisites: [security-foundations, databases]
+    credit:
+      projectSoFar: "Started Dec 27, 2026: 11 target containers run on the 8300 and you attack them from the ThinkPad. Still to do: Juice Shop and the lab writeups."
 
   - id: pentesting
     number: 10
@@ -180,6 +199,8 @@ courses:
     weeks: 24
     project: Tests, CI and code review on the learning app repo
     prerequisites: [dsa, databases]
+    credit:
+      projectSoFar: "Started Dec 2026: the learning app repo has unit and integration tests and CI on every pull request, and you review and merge its pull requests. Still to do: writing tests and reviewing code yourself."
 
   - id: programming-languages
     number: 13
@@ -208,6 +229,8 @@ courses:
     weeks: 16
     project: Build the learning app and self-host it on the home server
     prerequisites: [pentesting, software-engineering]
+    credit:
+      everything: "Done Dec 26 to 27, 2026: the learning app is built (with Claude) and self-hosted on the HP 8300 behind Tailscale, with HTTPS, nightly backups and CI."
 
   # Optional courses, left out of the knowledge path.
   - id: calculus

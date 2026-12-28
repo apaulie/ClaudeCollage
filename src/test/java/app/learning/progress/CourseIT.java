@@ -37,7 +37,7 @@ class CourseIT extends IntegrationTest {
                 .andExpect(jsonPath("$.nodes.length()").value(19))
                 .andExpect(jsonPath("$.edges.length()").value((int) arrows))
                 .andExpect(jsonPath("$.nodes[0].id").value("tools"))
-                .andExpect(jsonPath("$.nodes[0].status").value("not-started"));
+                .andExpect(jsonPath("$.nodes[0].status").value("in-progress"));
     }
 
     @Test
@@ -50,8 +50,9 @@ class CourseIT extends IntegrationTest {
 
     @Test
     void togglingALessonWithHtmxReturnsTheRowAndProgress() throws Exception {
-        String html = mvc.perform(
-                        post("/courses/tools/lessons/2/toggle").with(csrf()).header("HX-Request", "true"))
+        String html = mvc.perform(post("/courses/discrete-math/lessons/2/toggle")
+                        .with(csrf())
+                        .header("HX-Request", "true"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -59,28 +60,48 @@ class CourseIT extends IntegrationTest {
         assertThat(html)
                 .contains("id=\"lesson-2\"")
                 .contains("hx-swap-oob=\"true\"")
-                .contains("<span>1</span> of <span>5</span>")
+                .contains("<span>1</span> of <span>20</span>")
                 .doesNotContain("project-item");
 
-        var tools = curriculum.course("tools").orElseThrow();
-        assertThat(progress.of(tools).status()).isEqualTo(CourseStatus.IN_PROGRESS);
+        var discreteMath = curriculum.course("discrete-math").orElseThrow();
+        assertThat(progress.of(discreteMath).status()).isEqualTo(CourseStatus.IN_PROGRESS);
 
-        mvc.perform(post("/courses/tools/lessons/2/toggle").with(csrf()).header("HX-Request", "true"))
+        mvc.perform(post("/courses/discrete-math/lessons/2/toggle").with(csrf()).header("HX-Request", "true"))
                 .andExpect(status().isOk());
-        assertThat(progress.of(tools).status()).isEqualTo(CourseStatus.NOT_STARTED);
+        assertThat(progress.of(discreteMath).status()).isEqualTo(CourseStatus.NOT_STARTED);
     }
 
     @Test
-    void finishingEveryLessonAndTheProjectMarksTheCourseDone() throws Exception {
-        for (int i = 1; i <= 4; i++) {
-            mvc.perform(post("/courses/tools/lessons/" + i + "/toggle").with(csrf()))
+    void creditedItemsCountAsDoneAndShowTheirEvidence() throws Exception {
+        var tools = curriculum.course("tools").orElseThrow();
+        assertThat(progress.of(tools).done()).isEqualTo(3);
+        assertThat(progress.of(tools).status()).isEqualTo(CourseStatus.IN_PROGRESS);
+
+        mvc.perform(get("/courses/tools"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("<span class=\"badge\">Credit</span>")))
+                .andExpect(content().string(Matchers.containsString("Ten pull requests reviewed and merged")));
+
+        mvc.perform(get("/courses/networking")).andExpect(content().string(Matchers.containsString("Partly done")));
+
+        mvc.perform(get("/courses/capstone"))
+                .andExpect(content().string(Matchers.containsString("self-hosted on the HP 8300")));
+        assertThat(progress.of(curriculum.course("capstone").orElseThrow()).status())
+                .isEqualTo(CourseStatus.DONE);
+    }
+
+    @Test
+    void finishingTheRestOfACourseMarksItDone() throws Exception {
+        for (int lesson : new int[] {2, 3}) {
+            mvc.perform(post("/courses/tools/lessons/" + lesson + "/toggle").with(csrf()))
                     .andExpect(redirectedUrl("/courses/tools"));
         }
-        mvc.perform(post("/courses/tools/project/toggle").with(csrf()).param("from", "today"))
-                .andExpect(redirectedUrl("/"));
+
         assertThat(progress.of(curriculum.course("tools").orElseThrow()).status())
                 .isEqualTo(CourseStatus.DONE);
         mvc.perform(get("/map/data")).andExpect(jsonPath("$.nodes[0].status").value("done"));
+        mvc.perform(post("/courses/discrete-math/project/toggle").with(csrf()).param("from", "today"))
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test

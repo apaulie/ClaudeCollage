@@ -332,3 +332,34 @@ pre.tree, pre.commands { background: var(--bg); padding: .8rem; border-radius: 8
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
 @media (max-width: 900px) { .project-layout { grid-template-columns: 1fr; } }
+
+/* Credit for earlier work */
+.credit-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--status-done);
+  color: var(--on-status);
+}
+
+.badge.partial {
+  background: var(--status-in-progress);
+}
+
+.credited .check {
+  cursor: default;
+}
+
+.credited .credit-note {
+  margin: 0.2rem 0 0.4rem 1.9rem;
+}

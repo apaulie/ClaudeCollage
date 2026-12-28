@@ -7,6 +7,7 @@ import java.util.List;
  *
  * <p>Core courses have a number and a stage. Optional courses have neither, so {@code number}
  * and {@code stage} are null for them; {@code project} is null when the course has no project.
+ * {@code credit} says what is already done from earlier work ({@link Credit#NONE} when nothing is).
  */
 public record Course(
         String id,
@@ -18,7 +19,8 @@ public record Course(
         String project,
         List<String> prerequisites,
         boolean optional,
-        List<Lesson> lessons) {
+        List<Lesson> lessons,
+        Credit credit) {
 
     public boolean hasProject() {
         return project != null && !project.isBlank();
