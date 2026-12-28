@@ -9,8 +9,13 @@ It runs on a home server (an HP Elite 8300) and is reached only over
 Tailscale, a private network built on WireGuard. Nothing is loaded from other
 sites: the browser libraries are served by the app itself.
 
-> **Screenshots:** not added yet. They'll come from the app running on the
-> home server.
+![Today page: the next lesson, reviews due and hours this week](docs/screenshots/today.png)
+
+| Curriculum map | A lesson |
+| --- | --- |
+| ![Curriculum map with 15 courses in 5 stages and prerequisite arrows](docs/screenshots/map.png) | ![A reading written for the app](docs/screenshots/lesson.png) |
+
+The screenshots show sample data from a local run, not real study history.
 
 ## What it does
 
@@ -44,6 +49,7 @@ flowchart LR
         backup["backup job<br/>nightly pg_dump"]
     end
     drive[("External drive")]
+    claude["Claude API<br/>(optional, needs a key)"]
 
     phone -- "Tailscale" --> caddy
     laptop -- "Tailscale" --> caddy
@@ -52,8 +58,11 @@ flowchart LR
     app -- "JDBC" --> db
     backup -- "pg_dump" --> db
     backup --> drive
+    app -. "project guide chat, only with ANTHROPIC_API_KEY set" .-> claude
 ```
 
+- **Running since December 27, 2026** on the HP Elite 8300 (Debian 13), reached
+  over Tailscale. It comes back on its own after a reboot.
 - **No public port for the app.** Caddy listens only on the server's Tailscale
   address. The app and database have no ports on the host at all.
 - **Server-rendered pages.** Thymeleaf renders HTML; htmx swaps small pieces
@@ -409,7 +418,6 @@ and listed in `vendor/VERSIONS.txt`). Run it again after changing a version.
 - Project briefs for Stages 2 to 5
 - Progress charts (hours per week, checkpoint scores)
 - Worked problems with step-by-step reveal
-- Screenshots in this README
 
 ## Credits
 
