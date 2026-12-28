@@ -9,6 +9,10 @@ tree: |
       ...
     templates/
       proof.md                   the shape every proof starts from
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - proofs
+  - templates
 steps:
   - title: Make the folder
     explain: |

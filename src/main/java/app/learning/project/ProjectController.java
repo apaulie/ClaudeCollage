@@ -1,5 +1,9 @@
 package app.learning.project;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,6 +49,23 @@ public class ProjectController {
 
         addPage(course, model);
         return "project";
+    }
+
+    /** The Claude Code launcher script, as a download. It runs on your computer, not the server. */
+    @GetMapping("/courses/{id}/project/launcher.sh")
+    ResponseEntity<String> launcher(@PathVariable String id) {
+        Course course = findCourseWithProject(id);
+        ProjectBrief project = findBrief(course);
+
+        String script = projects.launcherScript(course, project);
+        ContentDisposition download = ContentDisposition.attachment()
+                .filename(LauncherScript.fileName(project))
+                .build();
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/x-shellscript;charset=UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, download.toString())
+                .body(script);
     }
 
     @PostMapping("/courses/{id}/project/ide")
@@ -107,6 +128,7 @@ public class ProjectController {
         Ide ide = projects.ide();
         model.addAttribute("ide", ide);
         model.addAttribute("openCommands", openCommands(project, ide));
+        model.addAttribute("launcherFileName", LauncherScript.fileName(project));
         model.addAttribute("ides", Ide.values());
         model.addAttribute(
                 "stepExplanations",

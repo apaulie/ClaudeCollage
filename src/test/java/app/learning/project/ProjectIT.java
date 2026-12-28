@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -42,7 +43,27 @@ class ProjectIT extends IntegrationTest {
                 .andExpect(content().string(Matchers.containsString("Data structures library")))
                 .andExpect(content().string(Matchers.containsString("mkdir -p ~/projects/dsa-library")))
                 .andExpect(content().string(Matchers.containsString("code .")))
-                .andExpect(content().string(Matchers.containsString("Work through it with Claude")));
+                .andExpect(content().string(Matchers.containsString("Download the launcher")))
+                .andExpect(content().string(Matchers.containsString("bash ~/Downloads/dsa-library-guide.sh")))
+                .andExpect(content().string(Matchers.containsString("Or chat here")));
+    }
+
+    @Test
+    void theLauncherDownloadsAsAScriptForTheChosenIde() throws Exception {
+        mvc.perform(post("/courses/dsa/project/ide").with(csrf()).param("ide", "ZED"));
+
+        String script = mvc.perform(get("/courses/dsa/project/launcher.sh"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", Matchers.containsString("dsa-library-guide.sh")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThat(script)
+                .startsWith("#!/usr/bin/env bash")
+                .contains("mkdir -p \"$project_folder/src/main/java/io/github/apaulie/dsalibrary\"")
+                .contains("nohup zed .")
+                .contains("exec claude");
     }
 
     @Test

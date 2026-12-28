@@ -11,6 +11,8 @@ tree: |
     madflows-site/
       README.md
       ...
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders: []
 steps:
   - title: Make a workspace folder
     explain: |
