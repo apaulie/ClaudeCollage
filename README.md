@@ -5,9 +5,9 @@ science curriculum. It shows the whole plan as a map, tracks lessons and
 projects, schedules flashcard reviews with the FSRS algorithm, and keeps a
 practice log with Markdown and math.
 
-It runs on a home server (an HP Elite 8300) and is reached only over a
-WireGuard VPN. Nothing is loaded from other sites: the browser libraries are
-served by the app itself.
+It runs on a home server (an HP Elite 8300) and is reached only over
+Tailscale, a private network built on WireGuard. Nothing is loaded from other
+sites: the browser libraries are served by the app itself.
 
 > **Screenshots:** not added yet. They'll come from the app running on the
 > home server.
@@ -33,6 +33,7 @@ flowchart LR
     subgraph devices["Your devices"]
         phone["Phone"]
         laptop["ThinkPad"]
+        desktop["Desktop"]
     end
     subgraph server["HP Elite 8300 (Docker Compose)"]
         caddy["Caddy<br/>HTTPS, tls internal"]
@@ -42,15 +43,16 @@ flowchart LR
     end
     drive[("External drive")]
 
-    phone -- "WireGuard VPN" --> caddy
-    laptop -- "WireGuard VPN" --> caddy
+    phone -- "Tailscale" --> caddy
+    laptop -- "Tailscale" --> caddy
+    desktop -- "Tailscale" --> caddy
     caddy -- "HTTP on the internal network" --> app
     app -- "JDBC" --> db
     backup -- "pg_dump" --> db
     backup --> drive
 ```
 
-- **No public port for the app.** Caddy listens only on the server's WireGuard
+- **No public port for the app.** Caddy listens only on the server's Tailscale
   address. The app and database have no ports on the host at all.
 - **Server-rendered pages.** Thymeleaf renders HTML; htmx swaps small pieces
   (a lesson row, the review card) without a page reload. The only JavaScript
@@ -93,68 +95,89 @@ Caddy 2. Tests use JUnit 5, MockMvc and Testcontainers.
 
 ## Run it on the HP Elite 8300
 
-These steps assume Ubuntu Server 24.04 on the 8300. Replace `10.8.0.1` with
-your server's WireGuard address if you pick a different one.
+These steps assume Debian 13 on the 8300, with key-only SSH and `ufw` already
+set up. The app is reached over Tailscale, so nothing changes on the router:
+no reserved address and no open port.
 
 ### 1. Install Docker
 
-Follow Docker's guide for Ubuntu (docs.docker.com, "Install Docker Engine on
-Ubuntu"), then check it works with `docker compose version`.
+Follow Docker's guide for Debian (docs.docker.com, "Install Docker Engine on
+Debian"), then check it works with `docker compose version`. To run Docker
+without `sudo`, add your account to the `docker` group and log in again. That
+group is as powerful as root, so keep it to your own account.
 
-### 2. Set up WireGuard
+### 2. Join Tailscale
 
-```bash
-sudo apt install wireguard
-wg genkey | sudo tee /etc/wireguard/server.key | wg pubkey | sudo tee /etc/wireguard/server.pub
-sudo chmod 600 /etc/wireguard/server.key
-```
-
-Create `/etc/wireguard/wg0.conf`:
-
-```ini
-[Interface]
-Address = 10.8.0.1/24
-ListenPort = 51820
-PrivateKey = <contents of /etc/wireguard/server.key>
-
-# One [Peer] block per device
-[Peer]
-# ThinkPad
-PublicKey = <the ThinkPad's public key>
-AllowedIPs = 10.8.0.2/32
-
-[Peer]
-# Phone
-PublicKey = <the phone's public key>
-AllowedIPs = 10.8.0.3/32
-```
-
-On each device, make a WireGuard tunnel with its own address (`10.8.0.2/32`,
-`10.8.0.3/32`), the server's public key, `AllowedIPs = 10.8.0.1/32` and the
-server's LAN address plus `:51820` as the endpoint. To use the app away from
-home, forward UDP port 51820 on your router to the server; that is the only
-port open to the internet, and it only answers devices with a key.
-
-Start the tunnel now and on every boot, and make Docker wait for it, because
-Caddy binds to `10.8.0.1`:
+Install Tailscale from its own package source, so it updates with the rest of
+the system:
 
 ```bash
-sudo systemctl enable --now wg-quick@wg0
+sudo apt install -y curl
+sudo mkdir -p --mode=0755 /usr/share/keyrings
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | \
+  sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list | \
+  sudo tee /etc/apt/sources.list.d/tailscale.list
+sudo apt update
+sudo apt install -y tailscale
+sudo tailscale up
+```
+
+Open the link `tailscale up` prints and sign in. Then, in Tailscale's admin
+page, choose **Disable key expiry** for the server, or it drops off the
+tailnet every few months.
+
+Note the server's Tailscale address and full name. You need both in step 3:
+
+```bash
+tailscale ip -4                                 # e.g. 100.64.0.10
+tailscale status --json | grep -m1 '"DNSName"'  # e.g. "lab.tail1234.ts.net." (drop the last dot)
+```
+
+Caddy listens on the Tailscale address, so make Docker wait for it at boot.
+Otherwise Caddy can start before the address exists and fail to listen:
+
+```bash
 sudo mkdir -p /etc/systemd/system/docker.service.d
-printf '[Unit]\nAfter=wg-quick@wg0.service\nWants=wg-quick@wg0.service\n' | \
-  sudo tee /etc/systemd/system/docker.service.d/wait-for-wireguard.conf
-sudo systemctl daemon-reload && sudo systemctl restart docker
+sudo tee /etc/systemd/system/docker.service.d/wait-for-tailscale.conf <<'CONF'
+[Unit]
+After=tailscaled.service
+Wants=tailscaled.service
+
+[Service]
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do ip -4 addr show tailscale0 | grep -q inet && exit 0; sleep 2; done; echo "tailscale0 has no address yet"'
+CONF
+sudo systemctl daemon-reload
+sudo systemctl restart docker
 ```
 
 ### 3. Configure the app
 
+The repository is private, so give the server a read-only deploy key
+(repository **Settings > Deploy keys**, with write access left off) and clone
+over SSH:
+
 ```bash
-git clone <this repo> learning-app && cd learning-app
-cp .env.example .env && chmod 600 .env
-openssl rand -base64 32                      # paste as POSTGRES_PASSWORD
-docker run --rm caddy:2-alpine caddy hash-password --plaintext 'your password'
-                                             # paste as APP_PASSWORD_HASH, in single quotes
+git clone git@github.com:apaulie/ClaudeCollage.git ~/ClaudeCollage
+cd ~/ClaudeCollage
+cp .env.example .env
+chmod 600 .env
+openssl rand -base64 32                         # paste as POSTGRES_PASSWORD
+docker run --rm -it caddy:2-alpine caddy hash-password
+                                                # paste as APP_PASSWORD_HASH, in single quotes
 ```
+
+`caddy hash-password` asks for the password, so it stays out of your shell
+history.
+
+In `.env`, set:
+
+- `BIND_ADDRESS` to the server's Tailscale address, such as `100.64.0.10`.
+- `SITE_ADDRESS` to the server's full Tailscale name, such as
+  `lab.tail1234.ts.net`. Use the name, not the address: a browser doesn't say
+  which site it wants when it connects to a bare IP, and inside Docker Caddy
+  can't tell which address was used, so the secure connection fails with
+  `ERR_SSL_PROTOCOL_ERROR`.
 
 Set `BACKUP_DIR` to a folder on the external drive (for example
 `/mnt/backup/learning`) and make sure the drive mounts at boot (`/etc/fstab`).
@@ -163,19 +186,37 @@ Set `BACKUP_DIR` to a folder on the external drive (for example
 
 ```bash
 docker compose up -d --build
-docker compose logs -f app      # wait for "Started LearningApplication"
+docker compose ps               # db, app, caddy and backup should be running
+docker compose logs -f app      # wait for "Started LearningApplication", then Ctrl+C
 ```
+
+After changing `.env`, run `docker compose up -d` again. `docker compose
+restart` keeps the old settings.
 
 ### 5. Trust Caddy's certificate once on each device
 
 Caddy makes its own certificate authority for `tls internal`. Copy its root
-certificate off the server and install it on the ThinkPad and phone:
+certificate off the server:
 
 ```bash
 docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt
 ```
 
-Then, with the VPN on, open `https://10.8.0.1` and sign in.
+On an Arch-based desktop such as Omarchy, copy it over and add it to the
+system's trusted authorities, then restart the browser:
+
+```bash
+scp <user>@lab:ClaudeCollage/caddy-root.crt ~/Downloads/
+sudo trust anchor --store ~/Downloads/caddy-root.crt
+```
+
+On a phone, install it as a CA certificate in the security settings. If a
+browser still warns, import it in the browser's own certificate settings as a
+trusted authority.
+
+Anything this authority signs is trusted by those devices, so keep the file
+to your own machines. With Tailscale on, open `https://lab.tail1234.ts.net`
+(your server's name) and sign in.
 
 ### Updating
 
@@ -275,7 +316,7 @@ and listed in `vendor/VERSIONS.txt`). Run it again after changing a version.
 - Markdown is rendered with raw HTML escaped and unsafe link schemes removed.
 - Session cookie is `Secure`, `HttpOnly` and `SameSite=Strict`.
 - The app runs as a non-root user; only Caddy has a host port, bound to the
-  WireGuard address.
+  Tailscale address.
 
 ## Not built yet
 

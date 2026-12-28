@@ -54,7 +54,7 @@ services:
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
     ports:
-      # Bind to the WireGuard address so the app is only reachable over the VPN.
+      # Bind to the Tailscale address so the app is only reachable over Tailscale.
       - "${BIND_ADDRESS:?Set BIND_ADDRESS in .env}:443:443"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
