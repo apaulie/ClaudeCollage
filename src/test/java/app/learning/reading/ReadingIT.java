@@ -52,7 +52,7 @@ class ReadingIT extends IntegrationTest {
 
     @Test
     void passingTheQuizMarksTheLessonDone() throws Exception {
-        Quiz quiz = library.lesson("tools", 1).orElseThrow().quiz();
+        Quiz quiz = library.lesson("tools", 2).orElseThrow().quiz();
 
         String html = mvc.perform(answers(quiz, true).header("HX-Request", "true"))
                 .andExpect(status().isOk())
@@ -61,14 +61,14 @@ class ReadingIT extends IntegrationTest {
                 .getContentAsString();
 
         assertThat(html).contains("You passed");
-        assertThat(progress.of(curriculum.course("tools").orElseThrow()).isLessonDone(1))
+        assertThat(progress.of(curriculum.course("tools").orElseThrow()).isLessonDone(2))
                 .isTrue();
         assertThat(cardCount()).isZero();
     }
 
     @Test
     void missedQuestionsBecomeCardsOnlyOnce() throws Exception {
-        Quiz quiz = library.lesson("tools", 1).orElseThrow().quiz();
+        Quiz quiz = library.lesson("tools", 2).orElseThrow().quiz();
         int questionCount = quiz.questions().size();
 
         mvc.perform(answers(quiz, false))
@@ -77,7 +77,7 @@ class ReadingIT extends IntegrationTest {
         mvc.perform(answers(quiz, false)).andExpect(status().isOk());
 
         assertThat(cardCount()).isEqualTo(questionCount);
-        assertThat(progress.of(curriculum.course("tools").orElseThrow()).isLessonDone(1))
+        assertThat(progress.of(curriculum.course("tools").orElseThrow()).isLessonDone(2))
                 .isFalse();
 
         int attempts = jdbc.sql("select count(*) from quiz_attempt")
@@ -101,10 +101,18 @@ class ReadingIT extends IntegrationTest {
         mvc.perform(post("/courses/networking/lessons/1/quiz").with(csrf())).andExpect(status().isNotFound());
     }
 
+    @Test
+    void aCreditedLessonKeepsItsQuizAsACheck() throws Exception {
+        mvc.perform(get("/courses/tools/lessons/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("The quiz is still here")))
+                .andExpect(content().string(Matchers.containsString("name=\"q-")));
+    }
+
     /** A quiz form with every answer right, or every answer wrong. */
     private static MockHttpServletRequestBuilder answers(Quiz quiz, boolean allRight) {
         MockHttpServletRequestBuilder request =
-                post("/courses/tools/lessons/1/quiz").with(csrf());
+                post("/courses/tools/lessons/2/quiz").with(csrf());
 
         for (QuizQuestion question : quiz.questions()) {
             String field = "q-" + question.id();

@@ -1,15 +1,27 @@
 package app.learning.progress;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import app.learning.curriculum.Course;
 import app.learning.curriculum.Lesson;
 
-/** How far along one course is. */
+/**
+ * How far along one course is. Lessons and the project credited from earlier work (see
+ * {@code Credit}) count as done, on top of what was ticked or passed in the app.
+ */
 public record CourseProgress(Course course, Set<Integer> doneLessons, boolean projectDone) {
 
     public CourseProgress {
-        doneLessons = Set.copyOf(doneLessons);
+        Set<Integer> doneOrCredited = new HashSet<>(doneLessons);
+        for (Lesson lesson : course.lessons()) {
+            if (course.credit().coversLesson(lesson.index())) {
+                doneOrCredited.add(lesson.index());
+            }
+        }
+
+        doneLessons = Set.copyOf(doneOrCredited);
+        projectDone = projectDone || course.credit().coversProject();
     }
 
     public boolean isLessonDone(int index) {

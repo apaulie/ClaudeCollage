@@ -9,6 +9,10 @@
     <div class="spread">
         <h1 th:text="${course.label()}">Course</h1>
     </div>
+    <p th:if="${course.credit.coversEverything()}" class="credit-note">
+        <span class="badge">Credit</span>
+        <span th:text="${course.credit.everything}">Done before</span>
+    </p>
 
     <div th:fragment="progressBlock(p, oob)" id="course-progress" class="panel stack"
          th:hx-swap-oob="${oob} ? 'true' : null">
@@ -48,7 +52,17 @@
         <section class="panel" th:if="${course.hasProject()}">
             <h2 style="margin-top:0">Project</h2>
             <div th:fragment="projectItem(course, p)" id="project-item">
-                <form method="post" th:action="@{/courses/{id}/project/toggle(id=${course.id})}"
+                <div th:if="${course.credit.coversProject()}" class="credited">
+                    <span class="check done" aria-label="Done from earlier work">
+                        <span class="box" aria-hidden="true">✓</span>
+                        <span class="text" th:text="${course.project}">Project</span>
+                    </span>
+                    <p class="credit-note small">
+                        <span class="badge">Credit</span>
+                        <span th:text="${course.credit.projectNote()}">Done before</span>
+                    </p>
+                </div>
+                <form th:unless="${course.credit.coversProject()}" method="post" th:action="@{/courses/{id}/project/toggle(id=${course.id})}"
                       th:hx-post="@{/courses/{id}/project/toggle(id=${course.id})}"
                       hx-target="#project-item" hx-swap="outerHTML">
                     <button type="submit" class="check" th:classappend="${p.projectDone} ? 'done'"
@@ -57,6 +71,10 @@
                         <span class="text" th:text="${course.project}">Project</span>
                     </button>
                 </form>
+                <p th:if="${!course.credit.coversProject() and course.credit.hasProjectSoFar()}" class="credit-note small">
+                    <span class="badge partial">Partly done</span>
+                    <span th:text="${course.credit.projectSoFar}">Started</span>
+                </p>
             </div>
             <p class="small" style="margin-top:1rem">
                 <a class="button small" th:href="@{/courses/{id}/project(id=${course.id})}">Open the project space</a>
@@ -70,12 +88,23 @@
         <p class="muted small">
             One lesson a week. Open a lesson to read it and take its quiz; passing the quiz marks it done.
             You can also click a lesson to mark it done, or click again to undo.
+            Lessons marked Credit are done from your earlier work; their quizzes are still there as a check.
             <span th:text="${library.readingCount(course.id)} + ' of ' + ${#lists.size(course.lessons)} + ' readings written.'"></span>
         </p>
         <ul class="checklist lessons">
             <th:block th:each="lesson : ${course.lessons}">
             <li th:fragment="lessonItem(course, p, lesson)" th:id="'lesson-' + ${lesson.index}">
-                <form method="post"
+                <div th:if="${course.credit.coversLesson(lesson.index)}" class="credited">
+                    <span class="check done" aria-label="Done from earlier work">
+                        <span class="box" aria-hidden="true">✓</span>
+                        <span class="text" th:text="${lesson.title}">Week 1</span>
+                    </span>
+                    <p class="credit-note small">
+                        <span class="badge">Credit</span>
+                        <span th:text="${course.credit.lessonNote(lesson.index)}">Done before</span>
+                    </p>
+                </div>
+                <form th:unless="${course.credit.coversLesson(lesson.index)}" method="post"
                       th:action="@{/courses/{id}/lessons/{n}/toggle(id=${course.id}, n=${lesson.index})}"
                       th:hx-post="@{/courses/{id}/lessons/{n}/toggle(id=${course.id}, n=${lesson.index})}"
                       hx-target="closest li" hx-swap="outerHTML">

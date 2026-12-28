@@ -7,6 +7,14 @@
     <div th:replace="~{fragments/layout :: flash}"></div>
     <p class="small"><a th:href="@{/map}">Map</a> / <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.label()}">Course</a> / Project</p>
     <h1 th:text="${project.title}">Project</h1>
+    <p th:if="${course.credit.coversProject()}" class="credit-note">
+        <span class="badge">Credit</span>
+        <span th:text="${course.credit.projectNote()}">Done before</span>
+    </p>
+    <p th:if="${!course.credit.coversProject() and course.credit.hasProjectSoFar()}" class="credit-note">
+        <span class="badge partial">Partly done</span>
+        <span th:text="${course.credit.projectSoFar}">Started</span>
+    </p>
 
     <div class="project-layout">
         <div class="stack">

@@ -18,7 +18,7 @@ sites: the browser libraries are served by the app itself.
 | --- | --- |
 | **Today** | Three cards: the next lesson (with a "Mark lesson done" button), reviews due with a 7-day bar strip, and hours logged this week against the 6-hour goal. |
 | **Map** | All 15 core courses in 5 stage columns, plus 4 optional courses, with prerequisite arrows. Courses are colored by status (grey, amber, green) and have different border styles, so status doesn't depend on color alone. Click a course to open it. Hovering lights up its arrows. A plain table of the same courses is below the map. |
-| **Course** | Materials, length, what it needs, one checkbox per weekly lesson with a link to its reading, the course project, hours logged and its flashcards. Checking a lesson updates the progress bar in place (htmx). |
+| **Course** | Materials, length, what it needs, one checkbox per weekly lesson with a link to its reading, the course project, hours logged and its flashcards. Checking a lesson updates the progress bar in place (htmx). Lessons and projects done from earlier work show a Credit badge with the evidence. |
 | **Lesson** | The reading itself, written for this app, with Try it exercises, math and code. Below it: the sources it draws on, then a quiz graded in the app. Passing the quiz marks the lesson done, and every question you miss becomes a flashcard in Review. |
 | **Project** | Each course project's own space: the brief and milestones, the folder layout and setup commands for its language, how to open the folder in your IDE, and a Claude guide that stays on that project: a Claude Code launcher script, or a chat in the page (see [Project guide](#project-guide)). |
 | **Review** | One card at a time: question, *Show answer*, then *Again / Hard / Good / Easy*, each showing when the card comes back. Keys: Space shows the answer, 1 to 4 rate it. A 14-day strip shows upcoming reviews. |
@@ -333,6 +333,28 @@ by course id and lesson number, so keep ids stable once you've started.
 
 The prerequisite arrows in the file are a first draft and are meant to be
 edited.
+
+### Credit for earlier work
+
+A `credit` block marks what's already done from work outside the app, with the
+evidence. Credited lessons and projects count as done and show a **Credit**
+badge with the note; their quizzes stay open as a check. `projectSoFar` only
+notes what part of a project is done, with a **Partly done** badge, and the
+project stays open.
+
+```yaml
+    credit:
+      project: "Four repos on GitHub with READMEs merged, Dec 2026."
+      lessons:
+        1: "Daily Linux use; set up the HP 8300 over SSH."
+      # everything: "Credits the whole course, lessons and project."
+      # projectSoFar: "What's done so far, and what's left."
+```
+
+The app stops at startup if a credit names a lesson the course doesn't have,
+gives no note, or credits a project on a course without one. Credit lives in
+the file, so taking a line out takes the credit away; your own ticks and quiz
+passes are kept in the database either way.
 
 ### Readings, quizzes and projects
 

@@ -35,6 +35,49 @@ class CurriculumLoaderTest {
     }
 
     @Test
+    void theRealCurriculumCreditsEarlierWork() {
+        Curriculum curriculum =
+                loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
+
+        Credit tools = curriculum.course("tools").orElseThrow().credit();
+        assertThat(tools.coversProject()).isTrue();
+        assertThat(tools.lessons().keySet()).containsExactlyInAnyOrder(1, 4);
+        assertThat(curriculum.course("os").orElseThrow().credit().coversProject())
+                .isTrue();
+        assertThat(curriculum.course("databases").orElseThrow().credit().coversProject())
+                .isTrue();
+        assertThat(curriculum.course("capstone").orElseThrow().credit().coversEverything())
+                .isTrue();
+
+        Credit networking = curriculum.course("networking").orElseThrow().credit();
+        assertThat(networking.coversProject()).isFalse();
+        assertThat(networking.hasProjectSoFar()).isTrue();
+        assertThat(curriculum.course("dsa").orElseThrow().credit().isEmpty()).isTrue();
+    }
+
+    @Test
+    void creditMustPointAtRealLessonsAndSayWhy() {
+        assertThatThrownBy(() -> load("""
+                stages: [{number: 1, title: One}]
+                courses:
+                  - id: a
+                    number: 1
+                    stage: 1
+                    title: A
+                    weeks: 2
+                    credit:
+                      project: "Did it"
+                      lessons: {3: "Did it", 1: ""}
+                """))
+                .isInstanceOf(CurriculumException.class)
+                .satisfies(error -> assertThat(((CurriculumException) error).problems())
+                        .contains(
+                                "course 'a' credits lesson 3, which it doesn't have",
+                                "course 'a' credits lesson 1 without a note saying why",
+                                "course 'a' credits a project, but it has none"));
+    }
+
+    @Test
     void lessonsDefaultToOnePerWeek() {
         Curriculum curriculum =
                 loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");

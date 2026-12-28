@@ -10,6 +10,11 @@
         <span th:text="'Lesson ' + ${lesson.index}">Lesson 1</span>
     </p>
     <h1 th:text="${lesson.title}">Lesson</h1>
+    <p th:if="${course.credit.coversLesson(lesson.index)}" class="credit-note">
+        <span class="badge">Credit</span>
+        <span th:text="${course.credit.lessonNote(lesson.index)}">Done before</span>
+        <span class="muted">The quiz is still here if you want to check yourself.</span>
+    </p>
 
     <th:block th:if="${content != null}">
         <p class="lead" th:text="${content.summary}">Summary</p>
