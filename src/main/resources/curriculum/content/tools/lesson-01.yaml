@@ -1,0 +1,158 @@
+summary: How the shell finds files and programs, moves around the filesystem, controls permissions, and wires programs together with redirection and pipes.
+minutes: 60
+sources:
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 1: Course overview + the shell'
+    note: The same topics with a live terminal demo.
+  - name: GNU Bash Reference Manual, sections on Redirections and Shell Parameters
+    note: The exact rules for redirection, variables and expansion.
+quiz:
+  passPercent: 80
+  questions:
+    - id: relative-path-from-here
+      kind: choice
+      prompt: |
+        You are in `/home/apaulie/notes`. Which absolute path does `../projects/app` point to?
+      choices:
+        - /home/apaulie/notes/projects/app
+        - /projects/app
+        - /home/apaulie/projects/app
+        - /home/projects/app
+      answer: [2]
+      explain: |
+        `..` steps up one level from `/home/apaulie/notes` to `/home/apaulie`, then the path goes
+        down into `projects/app`. Choosing the second answer forgets that `..` moves up; choosing
+        `/projects/app` treats a relative path as if it started at the root.
+
+    - id: absolute-paths
+      kind: multi
+      prompt: Which of these are absolute paths?
+      choices:
+        - /etc/hosts
+        - ../notes/todo.txt
+        - /home/apaulie
+        - notes/todo.txt
+        - ./backup.sh
+      answer: [0, 2]
+      explain: |
+        An absolute path starts with `/`, the root. The others are measured from the current
+        directory. (`~/notes` would also end up absolute, because the shell swaps `~` for your
+        home path before running the command.)
+
+    - id: permission-string
+      kind: choice
+      prompt: |
+        `ls -l` shows `-rw-r-----` for `secrets.txt`, owned by user `apaulie` and group `crew`.
+        What can a member of `crew` do with it?
+      choices:
+        - Read and write it
+        - Read it, but not change it or run it
+        - Nothing at all
+        - Read, write and run it
+      answer: [1]
+      explain: |
+        After the leading `-` (a regular file), the three groups are owner `rw-`, group `r--`,
+        others `---`. So the group can only read. "Read and write" is the owner's set, not the group's.
+
+    - id: chmod-number
+      kind: choice
+      prompt: What permissions does `chmod 754 tool.sh` give?
+      choices:
+        - rwxrw-r--
+        - rw-r-xr--
+        - rwxr-x--x
+        - rwxr-xr--
+      answer: [3]
+      explain: |
+        Each digit adds read 4, write 2, execute 1. So 7 = rwx (owner), 5 = r-x (group),
+        4 = r-- (others).
+
+    - id: make-executable
+      kind: short
+      prompt: |
+        `./backup.sh` says "Permission denied". Type a command that lets you, the owner,
+        run it.
+      accept:
+        - chmod u+x backup.sh
+        - chmod +x backup.sh
+        - chmod a+x backup.sh
+        - chmod u+x ./backup.sh
+        - chmod +x ./backup.sh
+        - chmod 755 backup.sh
+        - chmod 700 backup.sh
+        - chmod 744 backup.sh
+      explain: |
+        The file is missing the execute bit. `chmod u+x backup.sh` adds it for the owner;
+        `chmod +x` adds it for everyone. Using `sudo` would not help, since the problem is
+        the file's mode, not who you are.
+
+    - id: overwrite-vs-append
+      kind: choice
+      prompt: |
+        `log.txt` holds 10 lines. You run `date > log.txt` and then `date >> log.txt`.
+        How many lines does `log.txt` hold now?
+      choices:
+        - "12"
+        - "11"
+        - "2"
+        - "1"
+      answer: [2]
+      explain: |
+        `>` empties the file first and writes one line. `>>` then adds a second line at the end.
+        The 10 old lines are gone after the first command.
+
+    - id: stderr-still-on-screen
+      kind: choice
+      prompt: |
+        You run `ls ~ /nope > out.txt`. What do you see on the screen?
+      choices:
+        - Nothing; both the listing and the error go into out.txt
+        - The error about /nope; the listing of ~ is in out.txt
+        - The listing of ~; the error goes into out.txt
+        - Both the listing and the error
+      answer: [1]
+      explain: |
+        `>` redirects only standard output (stream 1). The error goes to standard error (stream 2),
+        which is still the screen. To catch both, add `2>&1` after the file name.
+
+    - id: sort-same-file
+      kind: choice
+      prompt: What happens when you run `sort names.txt > names.txt`?
+      choices:
+        - names.txt is sorted in place
+        - The shell refuses because the file is in use
+        - The sorted lines are added after the old ones
+        - names.txt ends up empty
+      answer: [3]
+      explain: |
+        The shell sets up the redirection first, which empties `names.txt`, before `sort` starts
+        reading. So `sort` reads an empty file. Write to a new file, then `mv` it over the old one.
+
+    - id: why-dot-slash
+      kind: choice
+      prompt: |
+        Why does `hello.sh` say "command not found" while `./hello.sh` runs, from the same folder?
+      choices:
+        - The current directory is not in PATH, so the shell needs the path spelled out
+        - Scripts can only run with `./` in front of them
+        - The file is missing its execute permission
+        - "`./` runs the script as root"
+      answer: [0]
+      explain: |
+        A bare name is looked up in the directories listed in `PATH`. Your current directory isn't
+        one of them, on purpose. `./hello.sh` is a path, so no lookup is needed. A missing execute
+        bit would give "Permission denied", not "command not found".
+
+    - id: pipe-and-sudo
+      kind: multi
+      prompt: Which of these statements are true?
+      choices:
+        - A pipe sends one program's standard output to the next program's standard input
+        - A pipe also carries error messages to the next program
+        - In `sudo echo hi > /etc/motd`, the redirection is done by your own shell, not by root
+        - rm moves files to a trash folder you can restore from
+        - "`export NAME=value` makes the variable visible to programs you start from that shell"
+      answer: [0, 2, 4]
+      explain: |
+        Pipes carry stdout only; errors still go to the screen unless redirected. sudo raises only
+        the command, not your shell's redirection, which is why `| sudo tee /etc/motd` is used
+        instead. rm has no trash: deleted is deleted.

@@ -18,7 +18,9 @@ sites: the browser libraries are served by the app itself.
 | --- | --- |
 | **Today** | Three cards: the next lesson (with a "Mark lesson done" button), reviews due with a 7-day bar strip, and hours logged this week against the 6-hour goal. |
 | **Map** | All 15 core courses in 5 stage columns, plus 4 optional courses, with prerequisite arrows. Courses are colored by status (grey, amber, green) and have different border styles, so status doesn't depend on color alone. Click a course to open it. Hovering lights up its arrows. A plain table of the same courses is below the map. |
-| **Course** | Materials, length, what it needs, one checkbox per weekly lesson, the course project, hours logged and its flashcards. Checking a lesson updates the progress bar in place (htmx). |
+| **Course** | Materials, length, what it needs, one checkbox per weekly lesson with a link to its reading, the course project, hours logged and its flashcards. Checking a lesson updates the progress bar in place (htmx). |
+| **Lesson** | The reading itself, written for this app, with Try it exercises, math and code. Below it: the sources it draws on, then a quiz graded in the app. Passing the quiz marks the lesson done, and every question you miss becomes a flashcard in Review. |
+| **Project** | Each course project's own space: the brief and milestones, the folder layout and setup commands for its language, how to open the folder in your IDE, and a Claude guide that stays on that project (see [Project guide](#project-guide)). |
 | **Review** | One card at a time: question, *Show answer*, then *Again / Hard / Good / Easy*, each showing when the card comes back. Keys: Space shows the answer, 1 to 4 rate it. A 14-day strip shows upcoming reviews. |
 | **Cards** | Add, edit and delete flashcards. Markdown and math work on both sides. |
 | **Practice log** | Your written answer and the feedback on it, side by side, with live preview while you type. Minutes logged feed the Today view. |
@@ -57,9 +59,11 @@ flowchart LR
 - **Server-rendered pages.** Thymeleaf renders HTML; htmx swaps small pieces
   (a lesson row, the review card) without a page reload. The only JavaScript
   of our own is a little glue in `app.js` and the map in `map.js`.
-- **Curriculum as a file.** Stages and courses live in
-  `src/main/resources/curriculum/curriculum.yaml`. Progress, cards and practice
-  entries live in PostgreSQL, keyed by course id.
+- **Curriculum as files.** Stages and courses live in
+  `src/main/resources/curriculum/curriculum.yaml`; readings, quizzes, project
+  briefs and folder layouts live beside it in `content/` and `scaffolds/`.
+  Progress, cards, quiz scores, practice entries and guide conversations live in
+  PostgreSQL, keyed by course id.
 
 ### Code layout
 
@@ -70,6 +74,9 @@ One feature uses another only through its service. `ArchitectureTest` checks thi
 ```
 src/main/java/app/learning/
   curriculum/   YAML loader with validation (ids, stages, prerequisites, loops)
+  content/      readings, quizzes, project briefs and scaffolds: loader with validation
+  reading/      lesson pages and quiz grading; missed questions go to review
+  project/      project space: IDE steps and the Claude project guide
   progress/     course page, curriculum map, lesson and project completion, "what's next"
   review/       flashcards: review session, card editing, ReviewService, FlashcardRepository
   review/fsrs/  FSRS-6 scheduler (a port of py-fsrs), plain Java with no Spring
@@ -80,6 +87,8 @@ src/main/java/app/learning/
   web/          shared web pieces: values every page uses, 404 and 400 handling
 src/main/resources/
   curriculum/curriculum.yaml
+  curriculum/content/  one folder per course: lesson-NN.md, lesson-NN.yaml, project.yaml
+  curriculum/scaffolds/ folder layouts and setup steps for each kind of project
   db/migration/        Flyway migrations
   templates/           Thymeleaf pages and htmx fragments
   static/              CSS, JS, and vendored htmx, Cytoscape.js, KaTeX
@@ -237,6 +246,43 @@ scripts/backup-now.sh                                   # make one now
 scripts/restore.sh backups/learning-2027-01-04_0230.dump # put one back (asks first)
 ```
 
+## Project guide
+
+Each course project has a chat with Claude on its project page. It knows the
+project's brief, milestones, folder layout and your IDE, and its instructions keep
+it on that project: it gives the next step and hints instead of writing the project
+for you, and steers back when the talk drifts to something else. Each project keeps
+its own conversation; **Start over** clears it.
+
+**It needs your own Anthropic API key, and every message is paid API usage.** It is
+off until you add a key.
+
+1. Make an API key in the Claude Console (platform.claude.com). Set a monthly spend
+   limit for the key's workspace there too.
+2. Add it to `.env` on the server and restart:
+
+   ```bash
+   ANTHROPIC_API_KEY=sk-ant-...
+   docker compose up -d
+   ```
+
+Settings in `.env`:
+
+- `APP_CLAUDE_MODEL` (default `claude-opus-5-6`). This model needs the API
+  organization's data retention to be the standard 30 days, which is the default.
+- `APP_CLAUDE_DAILY_MESSAGES` (default 40): a cap on messages per day across all
+  projects, so spending stays predictable. Each message is limited to 6,000
+  characters, and only the last 40 messages of a conversation are sent with it.
+
+How it calls the API: one request per message from the server, with effort set to
+`medium`, prompt caching on (the project instructions are billed at the cached rate
+after the first message), and server-side fallbacks on, so a message that Claude's
+safety checks decline is retried on another model instead of failing. Messages you
+send and the project brief go to Anthropic's API; nothing else in the app does.
+
+The server needs to reach `api.anthropic.com` over HTTPS. The guide's instructions
+are in `project/GuidePrompt.java`.
+
 ## Editing the curriculum
 
 Edit `src/main/resources/curriculum/curriculum.yaml` and rebuild, or mount
@@ -266,6 +312,18 @@ by course id and lesson number, so keep ids stable once you've started.
 The prerequisite arrows in the file are a first draft and are meant to be
 edited.
 
+### Readings, quizzes and projects
+
+Readings, quizzes and project briefs are files under
+`src/main/resources/curriculum/content/`, one folder per course id. The format,
+the rules the app checks at startup, and how readings are written are in
+[docs/content-format.md](docs/content-format.md). Rebuild after editing them.
+
+Written so far: every lesson of Stage 1's first course (Tools of the trade) and
+the first four lessons of Discrete math and of Data structures and algorithms, plus
+project briefs for all three Stage 1 courses. Other lessons show the course
+materials and a note that the reading isn't written yet.
+
 ## Develop locally
 
 You need Java 21, Maven and Docker.
@@ -290,11 +348,13 @@ mvn verify           # formatter check, linter (Checkstyle), unit and integratio
 The code style rules are in `CLAUDE.md`; the ones a tool can check are in
 `config/checkstyle.xml`.
 
-- **Unit tests** (`*Test`): the FSRS scheduler, the curriculum loader, Markdown
-  and math rendering, and course status.
+- **Unit tests** (`*Test`): the FSRS scheduler, the curriculum and content
+  loaders (including every real reading and quiz), quiz grading, Markdown and math
+  rendering, and course status.
 - **Integration tests** (`*IT`): the whole app against PostgreSQL in Docker
   via Testcontainers, covering sign-in, lockout, CSRF, security headers, the
-  map data, lesson toggles, reviews and the practice log.
+  map data, lesson toggles, reviews, the practice log, quizzes and the project
+  page. The project guide tests use a stand-in for Claude, so they never call the API.
 
 The FSRS tests compare against values produced by the reference Python
 implementation; `scripts/fsrs-reference.py` prints them.
@@ -317,16 +377,21 @@ and listed in `vendor/VERSIONS.txt`). Run it again after changing a version.
 - Session cookie is `Secure`, `HttpOnly` and `SameSite=Strict`.
 - The app runs as a non-root user; only Caddy has a host port, bound to the
   Tailscale address.
+- The Anthropic API key, if you add one, lives only in `.env` on the server.
+  The browser never sees it: the server calls the API, so the Content Security
+  Policy still allows no outside requests from pages.
 
 ## Not built yet
 
-- Tutor chat (whether to use the Claude API for it is still open)
+- Readings for the rest of the curriculum (see "Readings, quizzes and projects")
+- Project briefs for Stages 2 to 5
 - Progress charts (hours per week, checkpoint scores)
 - Worked problems with step-by-step reveal
 - Screenshots in this README
 
 ## Credits
 
+- [anthropic-java](https://github.com/anthropics/anthropic-sdk-java) (MIT), for the project guide
 - FSRS scheduler ported from [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs) (MIT)
 - [htmx](https://htmx.org) (0BSD), [Cytoscape.js](https://js.cytoscape.org) (MIT),
   [KaTeX](https://katex.org) (MIT), [commonmark-java](https://github.com/commonmark/commonmark-java) (BSD-2-Clause)

@@ -38,8 +38,9 @@ class CurriculumLoaderTest {
     void lessonsDefaultToOnePerWeek() {
         Curriculum curriculum =
                 loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
-        Course tools = curriculum.course("tools").orElseThrow();
-        assertThat(tools.lessons()).extracting(Lesson::title).containsExactly("Week 1", "Week 2", "Week 3", "Week 4");
+        Course networking = curriculum.course("networking").orElseThrow();
+        assertThat(networking.lessons()).hasSize(13);
+        assertThat(networking.lessons()).extracting(Lesson::title).startsWith("Week 1", "Week 2");
     }
 
     @Test

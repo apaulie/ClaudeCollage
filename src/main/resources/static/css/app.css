@@ -279,3 +279,55 @@ dl.facts dd { margin: 0; }
 
 /* --- login --- */
 .login { max-width: 380px; margin: 12vh auto; }
+
+/* --- readings and quizzes --- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lead { font-size: 1.1rem; }
+.reading { line-height: 1.65; max-width: 48rem; }
+.reading h2 { margin-top: 2rem; }
+.reading > :first-child { margin-top: 0; }
+.reading blockquote { background: var(--accent-soft); color: var(--text); border-left-color: var(--accent); padding: .6rem 1rem; border-radius: 0 8px 8px 0; }
+.sources, #quiz { margin-top: 1rem; max-width: 48rem; }
+.lesson-nav { margin: 1.5rem 0; max-width: 48rem; }
+.lessons li { display: flex; align-items: center; gap: .5rem; }
+.lessons li form { flex: 1; }
+.lesson-link { white-space: nowrap; }
+.quiz .question { border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; margin: 0 0 1rem; }
+.quiz legend { font-weight: 600; float: left; width: 100%; padding: 0; margin-bottom: .5rem; }
+.quiz legend + * { clear: both; }
+.quiz .question p.muted { margin: 0 0 .3rem; }
+.quiz legend .rendered, .quiz legend .rendered p { display: inline; }
+.qnum { color: var(--muted); margin-right: .3rem; }
+.choice { display: flex; gap: .6rem; align-items: baseline; font-weight: 400; padding: .3rem 0; cursor: pointer; }
+.short-answer { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.quiz-score { padding: .8rem 1rem; border-radius: var(--radius); border: 2px solid var(--line-strong); margin-bottom: 1rem; }
+.quiz-score.passed { border-color: var(--status-done); }
+.results { padding-left: 1.2rem; }
+.results > li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.results > li.wrong { border-left: 3px solid var(--danger); padding-left: .8rem; margin-left: -.8rem; }
+.choices-graded { list-style: none; padding: 0; margin: .4rem 0; }
+.choices-graded li { display: flex; gap: .5rem; align-items: baseline; }
+.choices-graded li.answer { font-weight: 600; }
+.choices-graded .rendered p { margin: 0; }
+.choices-graded .mark { width: 1rem; text-align: center; }
+.explain { background: var(--bg); border-radius: 8px; padding: .5rem .8rem; margin-top: .4rem; font-size: .95rem; }
+
+/* --- project space --- */
+.project-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.guide { position: sticky; top: 1rem; }
+pre.tree, pre.commands { background: var(--bg); padding: .8rem; border-radius: 8px; overflow-x: auto; font-size: .88rem; }
+.setup-steps { padding-left: 1.2rem; }
+.setup-steps > li { margin-bottom: 1rem; }
+.milestones li { margin-bottom: .4rem; }
+.notice { border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: .6rem 1rem; }
+.messages { list-style: none; padding: 0; margin: 0 0 1rem; max-height: 60vh; overflow-y: auto; }
+.message { padding: .6rem .8rem; border-radius: var(--radius); margin-bottom: .6rem; }
+.message.user { background: var(--accent-soft); margin-left: 2rem; }
+.message.assistant { border: 1px solid var(--line); margin-right: 1rem; }
+.message .who { font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.message .rendered p:first-child { margin-top: .2rem; }
+.guide-form textarea { min-height: 6rem; font-family: inherit; }
+.start-over { margin-top: .6rem; }
+.htmx-indicator { display: none; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
+@media (max-width: 900px) { .project-layout { grid-template-columns: 1fr; } .guide { position: static; } }

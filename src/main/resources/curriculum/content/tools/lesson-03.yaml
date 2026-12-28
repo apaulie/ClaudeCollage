@@ -1,0 +1,160 @@
+summary: How to edit fast in Vim, set up your shell with dotfiles and aliases, work on other machines with SSH keys and tmux, control jobs with signals, and track down bugs with error messages, logs, a debugger and journalctl.
+minutes: 70
+sources:
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 3: Editors (Vim)'
+    note: A live tour of modal editing, motions and operators.
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 5: Command-line Environment'
+    note: Job control, tmux, dotfiles, aliases and SSH.
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 7: Debugging and Profiling'
+    note: printf debugging, logging, debuggers and system logs.
+  - name: vimtutor and Vim's built-in help (motion.txt, text-objects)
+    note: The hands-on way to build Vim habits.
+quiz:
+  passPercent: 80
+  questions:
+    - id: vim-typed-in-normal
+      kind: choice
+      prompt: |
+        You open a file in Vim and immediately type `hello`. Why doesn't "hello" appear in the file?
+      choices:
+        - Vim starts in Normal mode, where letters are commands, not text
+        - The file is read-only until you save it with :w
+        - Vim only accepts text after you press Ctrl-S
+        - You need to type `:hello` to insert text
+      answer: [0]
+      explain: |
+        Vim opens in Normal mode, so `h`, `e` and `l` were taken as motions (left, end of word,
+        right), and `o` opened a new line below. Press `i` to enter Insert mode first, and `Esc`
+        to leave it.
+
+    - id: vim-ci-quote
+      kind: choice
+      prompt: |
+        The cursor is on the `w` in `String label = "hello world";`. In Normal mode you press `ci"`.
+        What happens?
+      choices:
+        - The whole line is deleted
+        - "`hello world` is deleted and you are in Insert mode between the quotes"
+        - The quotes and everything between them are deleted, and you stay in Normal mode
+        - "Only `world` is deleted"
+      answer: [1]
+      explain: |
+        `c` is change (delete, then Insert mode), and `i"` is the text object "inside the quotes".
+        `ca"` would include the quotes themselves; `ciw` would change just the word.
+
+    - id: vim-quit-without-saving
+      kind: short
+      prompt: You've made a mess of a file in Vim. Type the command that quits and throws away your changes.
+      accept:
+        - ":q!"
+        - ":quit!"
+        - ":qa!"
+        - ":cq"
+      explain: |
+        `:q!` quits even with unsaved changes. Plain `:q` refuses when there are changes, and
+        `:wq` would save the mess.
+
+    - id: alias-not-working
+      kind: choice
+      prompt: |
+        You add `alias ll='ls -lh'` to `~/.bashrc` and save. In the same terminal, `ll` says
+        "command not found". What's the simplest fix?
+      choices:
+        - Run `chmod +x ~/.bashrc`
+        - Reboot the computer
+        - Run `source ~/.bashrc` or open a new terminal
+        - Move the line into `/etc/hosts`
+      answer: [2]
+      explain: |
+        `.bashrc` is read when a shell starts. The shell you already had open never read your new
+        line. `source` runs the file in the current shell. It doesn't need execute permission.
+
+    - id: ssh-key-roles
+      kind: multi
+      prompt: Which of these statements about SSH keys are true?
+      choices:
+        - The public key goes in the server's `~/.ssh/authorized_keys`
+        - The private key is sent to the server each time you log in
+        - The private key should be readable only by you
+        - If someone copies your public key, they can log in as you
+        - A passphrase protects the private key if your laptop is stolen
+      answer: [0, 2, 4]
+      explain: |
+        The server holds your public key and challenges you; only the private key can answer, and
+        it never leaves your machine. A public key is safe to share, like a padlock anyone can see.
+        SSH refuses a private key that other users can read.
+
+    - id: tmux-why
+      kind: choice
+      prompt: |
+        You start a two-hour import on your server over SSH, and your Wi-Fi drops after ten minutes.
+        Which setup would have kept the import running?
+      choices:
+        - Running it with sudo
+        - Starting it inside a tmux session on the server
+        - Adding the command to ~/.bashrc
+        - Pressing Ctrl-Z before the connection dropped
+      answer: [1]
+      explain: |
+        tmux keeps your shells running on the server, separate from your connection. Reconnect
+        and run `tmux attach`. Ctrl-Z only pauses a job; sudo changes who runs it, not how long it lives.
+
+    - id: ctrl-z-then
+      kind: choice
+      prompt: |
+        You start `npm run build`, then press `Ctrl-Z`. You run `bg`. What is the build doing now?
+      choices:
+        - It was stopped for good by Ctrl-Z
+        - It's paused until you type fg
+        - It's running in the background while you use the prompt
+        - It restarted from the beginning
+      answer: [2]
+      explain: |
+        Ctrl-Z pauses the job (SIGTSTP). `bg` resumes it in the background; `fg` would resume it
+        in the foreground. Ctrl-C is the one that interrupts it.
+
+    - id: signals-true
+      kind: multi
+      prompt: A program with PID 4812 has stopped responding. Which statements are true?
+      choices:
+        - "`kill 4812` sends SIGTERM, asking it to shut down cleanly"
+        - "`kill -9 4812` gives it a chance to save its work first"
+        - Ctrl-C in its terminal sends SIGINT, asking it to stop
+        - "`pgrep` with the program's name can find its PID"
+        - Ctrl-Z ends the program for good
+      answer: [0, 2, 3]
+      explain: |
+        Try plain `kill` (SIGTERM) first. `kill -9` (SIGKILL) stops it at once with no chance to
+        clean up, so it's the last resort. Ctrl-Z only pauses a job; `fg` or `bg` brings it back.
+
+    - id: stack-trace-where
+      kind: choice
+      prompt: |
+        A trace reads: `NullPointerException` ... `at InvoiceFormatter.formatHeader(InvoiceFormatter.java:42)`,
+        then `at InvoiceService.printInvoice(InvoiceService.java:18)`, then `at Main.main(Main.java:9)`.
+        All three files are yours. Where did the exception happen?
+      choices:
+        - Main.java line 9
+        - InvoiceService.java line 18
+        - InvoiceFormatter.java line 42
+        - Inside the Java library, so it isn't your bug
+      answer: [2]
+      explain: |
+        The first `at` line is where the exception was thrown. The lines below are the callers,
+        showing how the program got there. Main.java line 9 is where it all started.
+
+    - id: journalctl-service
+      kind: short
+      prompt: On your Debian server, type a command that shows the logs for the `ssh` service.
+      accept:
+        - journalctl -u ssh
+        - journalctl -u ssh.service
+        - sudo journalctl -u ssh
+        - sudo journalctl -u ssh.service
+        - journalctl --unit ssh
+        - journalctl --unit=ssh
+        - sudo journalctl --unit ssh
+        - sudo journalctl --unit=ssh
+      explain: |
+        `-u` picks one systemd unit. Add `-f` to follow new lines or `--since today` to cut it down.
+        On Arch the same service is called `sshd`.

@@ -1,0 +1,50 @@
+<!-- The project guide conversation and its message box. htmx swaps this whole block after each message. -->
+<th:block xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="conversation" id="guide-conversation">
+    <th:block th:if="${!guideOn}">
+        <div class="notice">
+            <p><strong>The guide is off.</strong> It needs your own Anthropic API key, and each message uses paid API usage.</p>
+            <p class="small">To turn it on, add <code>ANTHROPIC_API_KEY=...</code> to <code>.env</code> on the server and run
+                <code>docker compose up -d</code>. The README's "Project guide" section has the details.</p>
+        </div>
+    </th:block>
+
+    <th:block th:if="${guideOn}">
+        <ol class="messages" aria-live="polite">
+            <li th:if="${messages.isEmpty()}" class="message assistant">
+                <div class="who">Guide</div>
+                <div class="rendered">
+                    <p>Hi. I'm here for this project only. Tell me which milestone you're on, or say
+                        "start" and I'll walk you through setting up the folder.</p>
+                </div>
+            </li>
+            <li th:each="view : ${messages}" class="message"
+                th:classappend="${view.message.fromUser()} ? 'user' : 'assistant'">
+                <div class="who" th:text="${view.message.fromUser()} ? 'You' : 'Guide'">You</div>
+                <div class="rendered" th:utext="${view.html}">Message</div>
+            </li>
+        </ol>
+
+        <div class="flash" role="alert" th:if="${!#strings.isEmpty(problem)}" th:text="${problem}">Problem</div>
+
+        <form method="post" class="guide-form"
+              th:action="@{/courses/{id}/project/messages(id=${course.id})}"
+              th:hx-post="@{/courses/{id}/project/messages(id=${course.id})}"
+              hx-target="#guide-conversation" hx-swap="outerHTML" hx-disabled-elt="find button"
+              hx-indicator="#guide-thinking">
+            <label for="guide-text" class="sr-only">Message to the guide</label>
+            <textarea id="guide-text" name="text" required th:maxlength="${maxLength}"
+                      placeholder="Ask about this project, or paste an error message" th:text="${unsentText}"></textarea>
+            <div class="spread">
+                <span class="muted small" th:text="${messagesLeft} + ' of ' + ${dailyLimit} + ' messages left today'">40 left</span>
+                <span id="guide-thinking" class="htmx-indicator muted small">The guide is thinking…</span>
+                <button type="submit" class="button">Send</button>
+            </div>
+        </form>
+        <form method="post" class="start-over" th:action="@{/courses/{id}/project/messages/clear(id=${course.id})}"
+              th:if="${!messages.isEmpty()}" data-confirm="Clear this project's conversation and start over?">
+            <button type="submit" class="button secondary small">Start over</button>
+        </form>
+    </th:block>
+</div>
+</th:block>

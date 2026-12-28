@@ -50,6 +50,21 @@ public class MarkdownRenderer {
         return putMathBack(html, mathParts);
     }
 
+    /**
+     * Renders a short piece of Markdown, such as a quiz choice, without the paragraph around it,
+     * so it can sit inside a label or a list item.
+     */
+    public String renderInline(String markdown) {
+        String html = render(markdown).strip();
+
+        boolean isOneParagraph = html.startsWith("<p>") && html.endsWith("</p>") && html.indexOf("<p>", 1) < 0;
+        if (isOneParagraph) {
+            return html.substring("<p>".length(), html.length() - "</p>".length());
+        }
+
+        return html;
+    }
+
     /** Replaces each piece of math with a placeholder and collects the math into {@code mathParts}. */
     private static String cutOutMath(String markdown, List<MathPart> mathParts) {
         Matcher tokenMatcher = TOKENS.matcher(markdown);

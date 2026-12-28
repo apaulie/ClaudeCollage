@@ -1,0 +1,119 @@
+summary: How stacks (LIFO), queues (FIFO) and deques work, how a circular array makes every operation O(1), and where each one shows up in real code.
+minutes: 70
+sources:
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Section 1.2.1 (The Queue, Stack, and Deque Interfaces), Section 2.3 (ArrayQueue) and Section 2.4 (ArrayDeque)'
+    note: The same circular-array queue and deque, with the analysis.
+  - name: 'Tim Roughgarden, "Algorithms Illuminated, Part 2", Chapter 8 (Graph Search and Its Applications)'
+    note: Breadth-first search and the queue that drives it.
+  - name: 'Stanford Algorithms (Roughgarden), Part 2: graph search lectures'
+    note: Video version of breadth-first and depth-first search.
+quiz:
+  passPercent: 80
+  questions:
+    - id: stack-pop-order
+      kind: choice
+      prompt: 'Starting with an empty stack, you run `push(1)`, `push(2)`, `push(3)`, `pop()`, `push(4)`, `pop()`, `pop()`. What do the three pops return, in order?'
+      choices:
+        - 1, 2, 3
+        - 3, 4, 2
+        - 3, 2, 1
+        - 1, 4, 2
+      answer: [1]
+      explain: 'A stack pops the most recent item. The first pop takes 3. Then 4 goes on top and the next pop takes it. The last pop takes 2, leaving 1. "1, 2, 3" is what a queue would do with these first three items.'
+
+    - id: circular-slot
+      kind: choice
+      prompt: 'A `CircularQueue` with capacity 4 starts empty. You run `add("A")`, `add("B")`, `add("C")`, `remove()`, `add("D")`, `add("E")`. Which slot does E go into?'
+      choices:
+        - Slot 4
+        - Slot 1
+        - Slot 0
+        - Slot 3
+      answer: [2]
+      explain: 'After the remove, `front = 1` and `size = 2`. D goes to $(1 + 2) \bmod 4 = 3$, making `size = 3`. E goes to $(1 + 3) \bmod 4 = 0$: it wraps around. Slot 4 does not exist in a capacity-4 array; wrapping is the whole point.'
+
+    - id: negative-remainder
+      kind: short
+      prompt: What does the Java expression `(0 - 1) % 4` evaluate to?
+      accept: ["-1"]
+      explain: 'Java''s `%` keeps the sign of the left side, so `-1 % 4` is `-1`, not 3. That is why `addFirst` writes `(front - 1 + items.length) % items.length`, or uses `Math.floorMod`.'
+
+    - id: array-list-as-queue
+      kind: choice
+      prompt: Why is an `ArrayList` a poor queue, if you add with `add(x)` and remove with `remove(0)`?
+      choices:
+        - Adding at the end is $O(n)$
+        - It can't store more than a fixed number of items
+        - '`remove(0)` shifts every remaining item left, so each dequeue costs $O(n)$'
+        - It returns items in LIFO order
+      answer: [2]
+      explain: 'Adding at the end is amortized $O(1)$, and the order is FIFO, so it is a correct queue. It is just slow: each `remove(0)` moves all the other items. The circular array avoids that by moving `front` instead of the items.'
+
+    - id: stack-uses
+      kind: multi
+      prompt: Which of these jobs naturally use a stack (last in, first out)?
+      choices:
+        - Undo in a text editor
+        - Keeping track of which methods are running and where to return to
+        - Checking that brackets in code are properly matched
+        - Sending print jobs to a printer in the order they arrived
+        - Breadth-first search
+      answer: [0, 1, 2]
+      explain: 'Undo reverses the most recent change first; the call stack returns to the most recent caller first; bracket matching must close the most recently opened bracket first. A print line and BFS are first come, first served, which is a queue.'
+
+    - id: bracket-early-close
+      kind: choice
+      prompt: What does the lesson's `isBalanced("())(")` do?
+      choices:
+        - Returns `true`, because there are two of each bracket
+        - Returns `false` at the end, because one bracket is still open
+        - Throws an exception when it pops from an empty stack
+        - Returns `false` at the third character, because there is nothing open to close
+      answer: [3]
+      explain: 'The first `(` is pushed and the first `)` pops it. The second `)`, the third character, finds the stack empty, so the method returns `false` right there. Counting brackets is not enough; order matters. The method checks `isEmpty()` before popping, so there is no exception.'
+
+    - id: naive-resize-bug
+      kind: choice
+      prompt: |
+        A circular queue with capacity 4 holds `[E, F, C, D]` with `front = 2`, so the queue order is C, D, E, F. Someone writes `resize` as a plain copy, `biggerItems[slot] = items[slot]` for every slot, and keeps `front = 2`. What goes wrong after the resize to capacity 8?
+      choices:
+        - Nothing; the items are all still in the array
+        - '`remove()` returns C, then D, then `null` where E should be'
+        - The next `add` throws an `ArrayIndexOutOfBoundsException`
+        - The queue now returns items in LIFO order
+      answer: [1]
+      explain: 'The new array is `[E, F, C, D, _, _, _, _]`. From `front = 2` the queue now reads C, D, then slots 4 and 5, which are empty. E and F sat "after" D only because of wrapping at capacity 4. That is why `resize` walks the queue in order from `front` and resets `front` to 0.'
+
+    - id: arraydeque-push-end
+      kind: choice
+      prompt: 'With `Deque<Integer> deque = new ArrayDeque<>();` you call `push(1)`, `push(2)`, `push(3)`, then `pollLast()`. What does `pollLast()` return?'
+      choices:
+        - '3'
+        - '2'
+        - '`null`'
+        - '1'
+      answer: [3]
+      explain: '`ArrayDeque`''s `push` is `addFirst`, so the deque reads 3, 2, 1 from front to back. `pollLast` takes from the back: 1. If you expected 3, you were thinking of `pop()`, which takes from the front, where `push` adds.'
+
+    - id: arraydeque-facts
+      kind: multi
+      prompt: Which of these are true about `java.util.ArrayDeque`?
+      choices:
+        - It can serve as a stack or as a queue
+        - '`poll()` on an empty deque returns `null` instead of throwing'
+        - It refuses to store `null` items
+        - It is slower than `java.util.Stack`, so use `Stack` for stacks
+        - Removing from the front shifts all the other items
+      answer: [0, 1, 2]
+      explain: 'It is a circular-array deque, so both ends are $O(1)$ and nothing shifts. Because `poll` uses `null` to mean "empty", it won''t store `null`. The old `Stack` class pays for thread locking you rarely need; its own docs point you to `ArrayDeque`.'
+
+    - id: why-bfs-queue
+      kind: choice
+      prompt: Breadth-first search keeps the places it has discovered but not yet explored in a queue. Why a queue?
+      choices:
+        - Queues use less memory than stacks
+        - FIFO order explores places in the order they were found, so everything one step away is explored before anything two steps away
+        - A queue keeps the places sorted alphabetically
+        - A stack would make the search run forever
+      answer: [1]
+      explain: 'Places found earlier are nearer the start, and FIFO explores them first, giving the ring-by-ring order. With a stack you still finish (the `seen` set stops repeats), but you dive deep along one path first, which is depth-first search.'

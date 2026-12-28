@@ -23,6 +23,7 @@
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <checkstyle.version>14.5.0</checkstyle.version>
         <archunit.version>1.5.1</archunit.version>
+        <anthropic.version>3.27.0</anthropic.version>
     </properties>
 
     <dependencies>
@@ -62,6 +63,12 @@
         <dependency>
             <groupId>tools.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
+        </dependency>
+        <!-- Claude API client, for the project guide. Only used when APP_ANTHROPIC_API_KEY is set. -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>${anthropic.version}</version>
         </dependency>
         <dependency>
             <groupId>org.commonmark</groupId>

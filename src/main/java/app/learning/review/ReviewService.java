@@ -49,6 +49,17 @@ public class ReviewService {
         return cards.insert(courseIdOrNull(courseId), front.strip(), back.strip(), newCardSchedule);
     }
 
+    /**
+     * Adds a card made from something else in the app, such as a missed quiz question, unless a
+     * card with the same {@code sourceKey} already exists. Returns true when a card was added.
+     */
+    @Transactional
+    public boolean addCardOnce(String courseId, String sourceKey, String front, String back) {
+        Schedule newCardSchedule = Schedule.fresh(clock.instant());
+        return cards.insertIfNewSource(
+                courseIdOrNull(courseId), sourceKey, front.strip(), back.strip(), newCardSchedule);
+    }
+
     @Transactional
     public void update(long id, String courseId, String front, String back) {
         cards.updateContent(id, courseIdOrNull(courseId), front.strip(), back.strip());

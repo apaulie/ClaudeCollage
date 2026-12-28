@@ -1,0 +1,49 @@
+<!-- The graded quiz: score, then each question with what you picked and why the answer is right. -->
+<th:block xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="results" th:remove="tag">
+    <h2 id="quiz-title" style="margin-top:0">Your quiz results</h2>
+    <div class="quiz-score" th:classappend="${result.passed()} ? 'passed' : 'not-passed'" role="status">
+        <div class="big"><span th:text="${result.correctCount()}">8</span><span class="muted small"> of <span th:text="${result.questionCount()}">10</span></span></div>
+        <p th:if="${result.passed()}">You passed, so this lesson is marked done.</p>
+        <p th:if="${!result.passed()}">
+            <span th:text="${result.rightAnswersToPass()}">8</span> right answers pass. Read the explanations below, look back at those parts of the reading, and try again when you're ready.
+        </p>
+        <p class="muted small" th:if="${result.cardsAdded > 0}"
+           th:text="${result.cardsAdded} + ' new flashcard' + (${result.cardsAdded == 1} ? '' : 's') + ' added to Review from the questions you missed.'"></p>
+    </div>
+
+    <ol class="results">
+        <li th:each="questionResult, it : ${result.questions}" th:with="view=${questionViews[it.index]}"
+            th:classappend="${questionResult.correct} ? 'right' : 'wrong'">
+            <div class="spread">
+                <div class="rendered" th:utext="${view.promptHtml}">Prompt</div>
+                <span class="status" th:classappend="${questionResult.correct} ? 'done' : 'not-started'"
+                      th:text="${questionResult.correct} ? 'Right' : 'Missed'">Right</span>
+            </div>
+
+            <ul class="choices-graded" th:if="${view.question.kind.name() != 'SHORT'}">
+                <li th:each="choiceHtml, c : ${view.choicesHtml}"
+                    th:classappend="(${view.question.isChoiceCorrect(c.index)} ? 'answer ' : '') + (${questionResult.picked(c.index)} ? 'picked' : '')">
+                    <span class="mark" aria-hidden="true"
+                          th:text="${view.question.isChoiceCorrect(c.index)} ? '✓' : (${questionResult.picked(c.index)} ? '✗' : '·')">·</span>
+                    <span class="rendered" th:utext="${choiceHtml}">Choice</span>
+                    <span class="muted small" th:if="${questionResult.picked(c.index)}"> (your pick)</span>
+                    <span class="muted small" th:if="${view.question.isChoiceCorrect(c.index)}"> (right answer)</span>
+                </li>
+            </ul>
+
+            <p th:if="${view.question.kind.name() == 'SHORT'}" class="small">
+                You typed: <code th:text="${#strings.isEmpty(questionResult.typedAnswer())} ? '(nothing)' : ${questionResult.typedAnswer()}">answer</code>
+                <span th:if="${!questionResult.correct}"> · Accepted: <code th:text="${view.question.correctAnswerText()}">answer</code></span>
+            </p>
+
+            <div class="explain rendered" th:utext="${view.explainHtml}">Why</div>
+        </li>
+    </ol>
+
+    <div class="row">
+        <a class="button secondary" th:href="@{/courses/{id}/lessons/{n}(id=${course.id}, n=${lesson.index})} + '#quiz'">Take the quiz again</a>
+        <a class="button secondary" th:if="${result.cardsAdded > 0}" th:href="@{/review}">Review your new cards</a>
+    </div>
+</div>
+</th:block>

@@ -39,6 +39,10 @@ services:
       APP_WEEKLY_HOURS: ${APP_WEEKLY_HOURS:-6}
       APP_CURRICULUM: ${APP_CURRICULUM:-classpath:curriculum/curriculum.yaml}
       APP_SECURE_COOKIE: ${APP_SECURE_COOKIE:-true}
+      # The project guide. Empty key = guide off. See "Project guide" in the README.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      APP_CLAUDE_MODEL: ${APP_CLAUDE_MODEL:-claude-opus-5-6}
+      APP_CLAUDE_DAILY_MESSAGES: ${APP_CLAUDE_DAILY_MESSAGES:-40}
       TZ: ${APP_TIME_ZONE:-America/Chicago}
     # Uncomment to edit the curriculum without rebuilding, and set
     # APP_CURRICULUM=file:/config/curriculum.yaml in .env.

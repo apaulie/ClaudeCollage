@@ -1,0 +1,161 @@
+summary: How Git stores history as a graph of snapshots, how changes move from working tree to staging area to commit, how branches, merges and remotes work, and how to use GitHub, READMEs, .gitignore and safe undo commands.
+minutes: 70
+sources:
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 6: Version Control (Git)'
+    note: Builds Git from its data model up, the same way this reading does.
+  - name: Pro Git by Scott Chacon and Ben Straub, chapters 2 (Git Basics), 3 (Git Branching) and 7.7 (Reset Demystified)
+    note: The free standard book on Git, with diagrams of the three places and of branches.
+  - name: GitHub Docs, "About pull requests" and "About READMEs"
+    note: How GitHub presents pull requests and repository front pages.
+quiz:
+  passPercent: 80
+  questions:
+    - id: diff-after-add
+      kind: choice
+      prompt: |
+        You edit `README.md`, run `git add README.md`, and then run `git diff`. It prints nothing.
+        Why?
+      choices:
+        - The add failed, so there's nothing to show
+        - "`git diff` shows only unstaged changes, and your change is now staged"
+        - "`git diff` only shows committed changes"
+        - Git ignores Markdown files by default
+      answer: [1]
+      explain: |
+        Plain `git diff` compares the working tree with the staging area. After `git add`, they
+        match. `git diff --staged` shows what's staged, which is what the next commit will hold.
+
+    - id: three-places
+      kind: choice
+      prompt: |
+        You change two files, `git add` only `Quiz.java`, then run `git commit -m "Fix quiz"`.
+        What does the commit contain?
+      choices:
+        - Both changed files
+        - Neither file, because you didn't use -a
+        - Only the change to Quiz.java
+        - Only the file you changed last
+      answer: [2]
+      explain: |
+        A commit is made from the staging area. The other file's change stays in your working tree,
+        uncommitted, and `git status` still lists it.
+
+    - id: what-is-a-branch
+      kind: choice
+      prompt: What is a Git branch, underneath?
+      choices:
+        - A movable name that points at one commit
+        - A full copy of the project's files in another folder
+        - A separate repository on GitHub
+        - A list of the files you've changed
+      answer: [0]
+      explain: |
+        A branch is a lightweight label. Making one copies nothing; committing moves the label
+        forward. That's why branches are cheap and you can make one for every change.
+
+    - id: conflict-markers
+      kind: choice
+      prompt: |
+        You're on `main` and run `git merge add-quiz`. A file now contains:
+
+        ```
+        <<<<<<< HEAD
+        int passPercent = 80;
+        =======
+        int passPercent = 75;
+        >>>>>>> add-quiz
+        ```
+
+        Which line came from the add-quiz branch?
+      choices:
+        - "`int passPercent = 80;`"
+        - Neither; these are Git's suggestions
+        - Both lines came from main
+        - "`int passPercent = 75;`"
+      answer: [3]
+      explain: |
+        The part between `<<<<<<< HEAD` and `=======` is your current branch (main). The part between
+        `=======` and `>>>>>>> add-quiz` is what the incoming branch has.
+
+    - id: resolve-conflict-steps
+      kind: choice
+      prompt: You've edited the conflicted file into the version you want and removed the markers. What comes next?
+      choices:
+        - "`git add` the file, then `git commit`"
+        - "`git push --force`"
+        - "`git merge --abort`"
+        - "`git reset --hard HEAD`"
+      answer: [0]
+      explain: |
+        Staging the file tells Git the conflict is resolved, and committing finishes the merge.
+        `merge --abort` would throw the merge away; `reset --hard` would wipe your resolution.
+
+    - id: fetch-vs-pull
+      kind: multi
+      prompt: Which of these statements are true?
+      choices:
+        - "`git fetch` downloads new commits but doesn't change your working files"
+        - "`git pull` is a fetch followed by a merge into your current branch"
+        - "`git push` downloads your teammates' changes"
+        - "`git clone` copies the whole history, not just the latest files"
+        - "`git commit` uploads your work to GitHub"
+      answer: [0, 1, 3]
+      explain: |
+        Commits are local until you `git push`. Fetch only updates your view of the remote
+        (such as `origin/main`); pull also merges. A clone holds every commit.
+
+    - id: committed-secret
+      kind: choice
+      prompt: |
+        You pushed a commit that contained `.env` with a real API key. You then delete `.env` and push
+        a new commit. Is the key safe now?
+      choices:
+        - Yes, the file no longer exists in the repo
+        - Yes, as long as the repo is private
+        - No, but adding .env to .gitignore now fixes it
+        - No, the old commit still holds the key; rotate the key right away
+      answer: [3]
+      explain: |
+        Every earlier commit is still in history, and anyone who can clone the repo can check it out.
+        `.gitignore` only stops future tracking. Treat the key as leaked: replace it, then clean up.
+
+    - id: good-readme
+      kind: multi
+      prompt: You're writing the README for a portfolio repo. Which of these belong in it?
+      choices:
+        - What the project is and who it's for, in a sentence or two
+        - The exact commands to install and run it
+        - The contents of your .env file so others can run it
+        - A short note on the main tech and design
+        - A full list of every commit
+      answer: [0, 1, 3]
+      explain: |
+        A README is a front page for a stranger with two minutes: what it is, how to run it, how
+        it's built, its status. Never put secrets in it; history is what `git log` is for.
+
+    - id: undo-pushed-commit
+      kind: short
+      prompt: |
+        Commit `3f9a1c2` is already on GitHub and broke the build. Type the command that undoes it
+        safely, without rewriting shared history.
+      accept:
+        - git revert 3f9a1c2
+        - git revert --no-edit 3f9a1c2
+      explain: |
+        `git revert` adds a new commit that does the opposite of the old one, so anyone who already
+        pulled isn't affected. `git reset` would move the branch back and rewrite history others have.
+
+    - id: discard-file-edits
+      kind: short
+      prompt: |
+        You've made edits to `App.java` that you haven't staged, and you want to throw them away and
+        get back the last committed version. Type the command.
+      accept:
+        - git restore App.java
+        - git restore -- App.java
+        - git checkout -- App.java
+        - git checkout App.java
+      explain: |
+        `git restore FILE` replaces the working-tree file with the version from the staging area,
+        which matches the last commit when nothing is staged. The edits are gone for good, so check
+        `git diff` first. `git checkout -- FILE` is the older spelling.

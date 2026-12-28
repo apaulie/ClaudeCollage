@@ -1,0 +1,148 @@
+summary: How to measure an algorithm by counting steps as the input grows, and how Big-O, Big-Omega and Big-Theta describe that growth.
+minutes: 70
+sources:
+  - name: 'Tim Roughgarden, "Algorithms Illuminated, Part 1", Chapter 1 (Introduction) and Chapter 2 (Asymptotic Notation)'
+    note: Chapter 2 has more worked Big-O, Omega and Theta proofs.
+  - name: 'Stanford Algorithms (Roughgarden), Part 1: "Asymptotic Analysis" lectures'
+    note: The same definitions explained on video with examples.
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Sections 1.3 to 1.5'
+    note: Logarithms, asymptotic notation, the model of computation, and time and space complexity.
+quiz:
+  passPercent: 80
+  questions:
+    - id: why-count-steps
+      kind: choice
+      prompt: Why do we analyze algorithms by counting basic steps instead of timing them with a stopwatch?
+      choices:
+        - Timing is impossible to do accurately in Java
+        - A step count depends only on the algorithm and the input size, not on the machine or what else it is running
+        - Counting steps gives the exact number of seconds the code will take
+        - Step counts are always smaller numbers, so they are easier to compare
+      answer: [1]
+      explain: A stopwatch measures the CPU, the JVM and the other programs as much as your code. Counting basic steps gives an answer that holds on any machine. It does not give seconds; it gives a growth rate.
+
+    - id: nested-loop-running-time
+      kind: choice
+      prompt: |
+        What is the worst-case running time of this method, where `n` is `numbers.length`?
+
+        ```java
+        int count = 0;
+        for (int first = 0; first < numbers.length; first++) {
+            for (int second = first + 1; second < numbers.length; second++) {
+                if (numbers[first] + numbers[second] == 0) {
+                    count++;
+                }
+            }
+        }
+        ```
+      choices:
+        - $\Theta(n)$
+        - $\Theta(n \log n)$
+        - $\Theta(n^2)$
+        - $\Theta(n^2 / 2)$, which is a different class from $\Theta(n^2)$
+      answer: [2]
+      explain: The inner loop runs $(n-1) + (n-2) + \dots + 0 = n(n-1)/2$ times in total. Dropping the constant $\frac{1}{2}$ and the lower-order term gives $\Theta(n^2)$. Starting the inner loop at `first + 1` halves the work but does not change the growth class.
+
+    - id: constant-inner-loop
+      kind: short
+      prompt: |
+        Give the running time in Big-O of this method:
+
+        ```java
+        int count = 0;
+        for (int outer = 0; outer < n; outer++) {
+            for (int inner = 0; inner < 10; inner++) {
+                count++;
+            }
+        }
+        ```
+      accept: ["O(n)", "n", "Θ(n)", "theta(n)", "O( n )"]
+      explain: The inner loop always runs 10 times, no matter what `n` is, so the body runs $10n$ times. Constant factors drop, leaving $O(n)$. Two nested loops only mean $n^2$ when both depend on $n$.
+
+    - id: doubling-loop
+      kind: choice
+      prompt: |
+        How many times does the loop body run, roughly, as a function of `n`?
+
+        ```java
+        for (int value = 1; value < n; value *= 2) {
+            steps++;
+        }
+        ```
+      choices:
+        - About $n$ times
+        - About $n / 2$ times
+        - About $\log_2 n$ times
+        - About $\sqrt{n}$ times
+      answer: [2]
+      explain: '`value` goes 1, 2, 4, 8, ... and doubles each time, so it reaches `n` after about $\log_2 n$ rounds. Counting by twos (`value += 2`) would give $n/2$, but multiplying is much faster.'
+
+    - id: formal-big-o-constants
+      kind: choice
+      prompt: To show $4n + 12 = O(n)$ from the formal definition, which choice of constants works?
+      choices:
+        - $c = 4$, $n_0 = 1$
+        - $c = 16$, $n_0 = 1$
+        - $c = 1$, $n_0 = 12$
+        - No constants work, because of the $+12$
+      answer: [1]
+      explain: 'For $n \ge 1$, $12 \le 12n$, so $4n + 12 \le 16n$. With $c = 4$ you would need $4n + 12 \le 4n$, which is never true. With $c = 1$, $4n + 12 \le n$ is never true either. The $+12$ is a lower-order term; a big enough $c$ absorbs it.'
+
+    - id: which-statements-true
+      kind: multi
+      prompt: Let $f(n) = 3n^2 + 5n + 2$. Which of these statements are true?
+      choices:
+        - $f(n) = O(n^2)$
+        - $f(n) = O(n^3)$
+        - $f(n) = \Theta(n)$
+        - $f(n) = \Omega(n^2)$
+        - $f(n) = \Omega(n^3)$
+      answer: [0, 1, 3]
+      explain: '$f$ grows like $n^2$, so it is $O(n^2)$, $\Omega(n^2)$ and $\Theta(n^2)$. It is also $O(n^3)$: an upper bound may be loose. It is not $\Omega(n^3)$ (it grows slower than $n^3$), and not $\Theta(n)$ (it grows faster than $n$).'
+
+    - id: binary-search-trace
+      kind: choice
+      prompt: |
+        Using the lesson's `binarySearch`, search for 42 in `{4, 8, 15, 16, 23, 42, 50}` (indexes 0 to 6). Which indexes does it check as `middle`, in order?
+      choices:
+        - 0, 1, 2, 3, 4, 5
+        - 3, then 4, then 5
+        - 3, then 5
+        - 3, then 6, then 5
+      answer: [2]
+      explain: 'First `middle = 3` (value 16 < 42), so `low = 4`. Then `middle = 4 + (6 - 4) / 2 = 5`, value 42: found. Checking every index in order is linear search, not binary search.'
+
+    - id: binary-search-needs
+      kind: multi
+      prompt: Which of these are true about binary search on an array of $n$ items?
+      choices:
+        - The array must already be sorted
+        - It runs in $O(\log n)$ time in the worst case
+        - On an unsorted array it throws an exception
+        - Writing `low + (high - low) / 2` avoids `int` overflow that `(low + high) / 2` can hit
+        - It is faster than linear search on every possible input
+      answer: [0, 1, 3]
+      explain: 'Binary search needs sorted data, halves the range each round for $O(\log n)$, and the safer middle formula avoids overflow. On unsorted data it quietly returns wrong answers, with no exception. And linear search can win sometimes, for example when the target is the first item.'
+
+    - id: log-of-million
+      kind: choice
+      prompt: About how many comparisons does binary search need in the worst case on a sorted array of one million items?
+      choices:
+        - About 1,000
+        - About 20
+        - About 500,000
+        - About 6, because $\log_{10} 10^6 = 6$
+      answer: [1]
+      explain: '$2^{20}$ is about a million, so you can halve a million about 20 times. Big-O ignores the log base, but counting actual halvings uses base 2. 500,000 is the average for linear search.'
+
+    - id: quadratic-vs-linearithmic
+      kind: choice
+      prompt: Algorithm A is $\Theta(n^2)$ and algorithm B is $\Theta(n \log n)$. On a large input, A takes 17 minutes. What is the best way to make it fast?
+      choices:
+        - Nothing; both grow at the same rate once constants are dropped
+        - Buy a computer twice as fast and keep A
+        - Rewrite A with fewer statements inside its loops
+        - Switch to algorithm B
+      answer: [3]
+      explain: For $n = 10^6$, $n^2$ is $10^{12}$ steps but $n \log n$ is about $2 \times 10^7$. A twice-as-fast computer or tighter loops only shrink the constant factor, which turns 17 minutes into maybe 8. Changing the growth rate turns it into milliseconds.

@@ -1,0 +1,28 @@
+title: Proof notebook
+summary: |
+  A Git repository of proofs written out in Markdown and LaTeX, one page per lesson.
+  Writing a proof in full sentences is the skill this course builds, and a clean
+  notebook shows it.
+language: Markdown with LaTeX math
+scaffold: markdown-notebook
+folder: proof-notebook
+goals:
+  - At least one complete, correct proof for each lesson you finish
+  - Every proof names its method and checks the claim on small examples
+  - The README links every page, so the notebook reads as one document
+milestones:
+  - title: Set up the notebook repository
+    detail: Folder, template, README and first commit.
+  - title: Write a direct proof
+    detail: For example, that the sum of two odd numbers is even.
+  - title: Write a proof by contrapositive and one by contradiction
+    detail: Say why that method fits the claim.
+  - title: Write two induction proofs
+    detail: One ordinary induction and one strong induction, with the base case and inductive step labelled.
+  - title: Keep going one page per lesson
+    detail: Number theory, graphs and counting each get a page.
+  - title: Push to GitHub and read it there
+    detail: Check that the math draws correctly on GitHub.
+outOfScope:
+  - Writing the proofs for him; the guide checks reasoning and points at the gap
+  - Topics from other courses

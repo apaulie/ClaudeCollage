@@ -57,6 +57,17 @@ public class ProgressService {
         return of(course);
     }
 
+    /** Marks a lesson done, leaving it done if it already was. Used when a quiz is passed. */
+    @Transactional
+    public CourseProgress markLessonDone(Course course, int index) {
+        if (!course.hasLesson(index)) {
+            throw new IllegalArgumentException("Course " + course.id() + " has no lesson " + index);
+        }
+
+        completions.markDone(course.id(), ItemType.LESSON, index);
+        return of(course);
+    }
+
     @Transactional
     public CourseProgress toggleProject(Course course) {
         if (!course.hasProject()) {

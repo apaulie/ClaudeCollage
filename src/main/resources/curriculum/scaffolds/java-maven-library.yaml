@@ -1,0 +1,86 @@
+title: Java library with Maven and JUnit
+tree: |
+  ~/projects/{{folder}}/
+    pom.xml                      what Maven needs to build and test it
+    README.md                    what's in the library and how to run the tests
+    .gitignore                   keeps build output (target/) out of Git
+    src/
+      main/java/{{packagePath}}/
+        ArrayStack.java          one file per data structure
+        ...
+      test/java/{{packagePath}}/
+        ArrayStackTest.java      one test file per data structure
+        ...
+steps:
+  - title: Check Java and Maven
+    explain: |
+      The library is plain Java 21, built with Maven, the same tools this app uses.
+      Both commands should print a version. If `mvn` isn't found, install it with your
+      package manager (on Omarchy or another Arch system, `sudo pacman -S maven`).
+    commands: |
+      java -version
+      mvn -version
+  - title: Make the folder and the standard layout
+    explain: |
+      Maven expects code in `src/main/java` and tests in `src/test/java`, each under
+      folders that match the Java **package** name. Following the layout means Maven
+      and your IDE find everything without extra settings.
+    commands: |
+      mkdir -p ~/projects/{{folder}}/src/main/java/{{packagePath}}
+      mkdir -p ~/projects/{{folder}}/src/test/java/{{packagePath}}
+      cd ~/projects/{{folder}}
+  - title: Add the pom.xml
+    explain: |
+      `pom.xml` is the project's recipe: its name, the Java version, and the one library
+      it needs for tests (JUnit 5). This writes a minimal one.
+    commands: |
+      cat > pom.xml <<'POM'
+      <project xmlns="http://maven.apache.org/POM/4.0.0">
+          <modelVersion>4.0.0</modelVersion>
+          <groupId>io.github.apaulie</groupId>
+          <artifactId>{{folder}}</artifactId>
+          <version>0.1.0</version>
+
+          <properties>
+              <maven.compiler.release>21</maven.compiler.release>
+              <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+          </properties>
+
+          <dependencies>
+              <dependency>
+                  <groupId>org.junit.jupiter</groupId>
+                  <artifactId>junit-jupiter</artifactId>
+                  <version>5.11.4</version>
+                  <scope>test</scope>
+              </dependency>
+          </dependencies>
+
+          <build>
+              <plugins>
+                  <plugin>
+                      <artifactId>maven-surefire-plugin</artifactId>
+                      <version>3.5.2</version>
+                  </plugin>
+              </plugins>
+          </build>
+      </project>
+      POM
+  - title: Add .gitignore and a README
+    explain: |
+      `target/` is where Maven puts compiled classes. It's rebuilt every time, so it
+      stays out of Git. The README starts as one line; it grows as you add structures.
+    commands: |
+      printf 'target/\n.idea/\n.vscode/\n*.iml\n' > .gitignore
+      printf '# {{folder}}\n\nCore data structures in Java, with tests and Big-O notes.\n' > README.md
+  - title: Run the empty build
+    explain: |
+      With no code yet this should end in BUILD SUCCESS. It proves Maven, Java and the
+      layout work before you write anything.
+    commands: |
+      mvn -q test && echo "Build works"
+  - title: Start Git
+    explain: Commit the empty skeleton so every later step is a small, readable change.
+    commands: |
+      git init
+      git add .
+      git commit -m "Project skeleton: Maven layout, JUnit 5, README"

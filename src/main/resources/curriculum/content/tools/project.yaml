@@ -1,0 +1,28 @@
+title: Portfolio READMEs on GitHub
+summary: |
+  Put MadManager, the cert-to-form demo and MadFlows on GitHub, each with a README that
+  a hiring manager can read in two minutes. It uses everything from this course: the
+  shell, SSH keys, Git branches and pull requests.
+language: Markdown and Git
+scaffold: readme-portfolio
+folder: portfolio-repos
+goals:
+  - Each repository has a README with the same sections, a screenshot and run steps that work on a fresh machine
+  - Each change goes in through a branch and a pull request, with a clear commit history
+  - No secrets, build output or personal data in any repository
+milestones:
+  - title: Clone the three repositories into one workspace
+    detail: Over SSH, with a key, and check each one's branch and status.
+  - title: Write a README outline
+    detail: Decide the sections once (what it is, screenshot, how to run, how it's built, what you learned) and use them in all three.
+  - title: Fill in MadManager's README on a branch
+    detail: Include run steps you've tested yourself, and open a pull request.
+  - title: Do the same for cert-to-form and madflows-site
+    detail: Leave out anything copied from an employer's or customer's material.
+  - title: Check for secrets and tidy .gitignore
+    detail: Search each repository, and make sure .env files and build folders are ignored.
+  - title: Merge and review on GitHub
+    detail: Read each README on GitHub as a stranger would, and fix what's unclear.
+outOfScope:
+  - Rewriting the projects' code; this project is about presenting them
+  - Other courses' topics beyond what a README needs

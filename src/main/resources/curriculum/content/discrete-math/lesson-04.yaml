@@ -1,0 +1,116 @@
+summary: The well ordering principle and ordinary induction, with worked proofs of sums and a divisibility claim, a bogus proof that shows where induction breaks, and how induction explains loops and recursion.
+minutes: 75
+sources:
+  - name: 'Lehman, Leighton and Meyer, "Mathematics for Computer Science" (MIT), Chapter 2: The Well Ordering Principle'
+    note: Covers the principle, the smallest-counterexample proof template and factoring into primes.
+  - name: 'Lehman, Leighton and Meyer, "Mathematics for Computer Science" (MIT), Chapter 5, section 5.1: Ordinary Induction'
+    note: Covers the induction rule, its template, worked sums and a bogus induction proof.
+  - name: 'MIT OpenCourseWare 6.042J / 6.1200J, "Mathematics for Computer Science", lectures on well ordering and induction'
+    note: The lecture videos work through more induction examples.
+quiz:
+  passPercent: 80
+  questions:
+    - id: well-ordering-sets
+      kind: multi
+      prompt: Which of these sets have a smallest element?
+      choices:
+        - The set of even natural numbers greater than 50
+        - The set of all integers
+        - The set of positive real numbers
+        - The set of prime numbers
+      answer: [0, 3]
+      explain: 'Both the evens above 50 (smallest: 52) and the primes (smallest: 2) are nonempty sets of natural numbers, so well ordering gives them a smallest element. The integers go down forever, and for any positive real $x$, $x / 2$ is smaller.'
+
+    - id: base-case-sum
+      kind: choice
+      prompt: 'You prove $1 + 3 + 5 + \cdots + (2n - 1) = n^2$ for every $n \geq 1$. What is the base case?'
+      choices:
+        - 'Show the formula for $n = 0$: $0 = 0$'
+        - 'Show the formula for $n = 1$: $1 = 1^2$'
+        - Assume the formula holds for $n$
+        - 'Show the formula for $n = 2$: $1 + 3 = 4$'
+      answer: [1]
+      explain: 'The base case is the first value the claim covers, here $n = 1$, checked directly. Assuming the formula for $n$ is the inductive hypothesis, which belongs in the inductive step.'
+
+    - id: inductive-step-goal
+      kind: choice
+      prompt: In the inductive step of an ordinary induction proof, what do you do?
+      choices:
+        - Prove $P(n)$ directly for every $n$
+        - Assume $P(n + 1)$ and show $P(n)$
+        - Assume $P(n)$ for some $n$ and show $P(n + 1)$
+        - Check $P(n)$ for several values of $n$
+      answer: [2]
+      explain: 'The inductive step proves the implication $P(n) \implies P(n + 1)$ for every $n$ from the base up. Going from $P(n + 1)$ back to $P(n)$ is the wrong direction: it does not push the dominoes forward.'
+
+    - id: hypothesis-use
+      kind: choice
+      prompt: 'In the inductive step for $0 + 1 + \cdots + n = \frac{n(n+1)}{2}$, you write $0 + 1 + \cdots + n + (n + 1)$. Which step uses the inductive hypothesis?'
+      choices:
+        - 'Replacing $0 + 1 + \cdots + n$ with $\frac{n(n + 1)}{2}$'
+        - 'Checking that $0 = \frac{0 \cdot 1}{2}$'
+        - 'Factoring $\frac{n(n+1)}{2} + (n+1)$ into $\frac{(n+1)(n+2)}{2}$'
+        - Concluding that the formula holds for all $n$
+      answer: [0]
+      explain: 'The hypothesis is exactly the claim for $n$, so it lets you swap the sum up to $n$ for $\frac{n(n+1)}{2}$. Checking $n = 0$ is the base case, and the factoring is plain algebra.'
+
+    - id: only-step
+      kind: choice
+      prompt: 'Someone proves "if $P(n)$ then $P(n + 1)$" for every $n \geq 0$, but never checks any base case. What has been proved?'
+      choices:
+        - $P(n)$ for every $n \geq 0$
+        - $P(n)$ for every $n \geq 1$
+        - Nothing about whether any particular $P(n)$ is true
+        - $P(0)$ only
+      answer: [2]
+      explain: 'Without a base case, no domino is knocked over. For example, "if $n = n + 1$ then $n + 1 = n + 2$" is a valid step, yet $P(n)$ is false for every $n$.'
+
+    - id: horses-break
+      kind: choice
+      prompt: 'In the bogus proof that all horses are the same color, where does the argument fail?'
+      choices:
+        - 'The base case: one horse could be two colors'
+        - 'The inductive step from $n = 1$ to $n = 2$: the two groups of one horse do not overlap'
+        - 'The inductive step for large $n$: there are not that many horses'
+        - Induction cannot be used on horses, only on numbers
+      answer: [1]
+      explain: 'The step must work for every $n \geq 1$. With $n + 1 = 2$ horses, the groups $\{h_1\}$ and $\{h_2\}$ share no horse, so "they overlap, so they share a color" fails. For $n \geq 2$ the step is fine, but the chain is already broken.'
+
+    - id: divisibility-step
+      kind: choice
+      prompt: 'Proving that 3 divides $n^3 - n$, you expand $(n + 1)^3 - (n + 1)$. Which form lets you use the inductive hypothesis?'
+      choices:
+        - '$n^3 + 3n^2 + 3n$'
+        - '$(n^3 - n) + 3n^2 + 3n$'
+        - '$(n + 1)(n^2 + 2n)$'
+        - '$n^3 + 1$'
+      answer: [1]
+      explain: 'Grouping out $n^3 - n$, which is $3k$ by the hypothesis, leaves $3n^2 + 3n$, also a multiple of 3. The third choice is equal but hides the piece you need. The first forgets the $-n$, and the last is wrong algebra.'
+
+    - id: geometric-value
+      kind: short
+      prompt: 'Using the geometric sum formula, what is $1 + 2 + 4 + 8 + \cdots + 2^{9}$?'
+      accept: ["1023", "1,023", "2^10 - 1", "2^10-1"]
+      explain: 'With $r = 2$ and $n = 9$, the sum is $\frac{2^{10} - 1}{2 - 1} = 1023$.'
+
+    - id: recursion-link
+      kind: multi
+      prompt: 'Thinking of `sumUpTo(n)`, which returns 0 when `n == 0` and otherwise `sumUpTo(n - 1) + n`, which of these match up with parts of an induction proof?'
+      choices:
+        - The `n == 0` branch matches the base case
+        - Trusting that `sumUpTo(n - 1)` is correct matches the inductive hypothesis
+        - Running the method for `n` from 0 to 100 matches the inductive step
+        - A missing base case in the code matches a missing base case in the proof
+      answer: [0, 1, 3]
+      explain: 'Recursion is induction in code: the base case stops the chain, and the recursive call is trusted the same way the hypothesis is. Running the method on test values is testing, not the inductive step. With no base case, the recursion never stops and you get a `StackOverflowError`.'
+
+    - id: wop-proof-move
+      kind: choice
+      prompt: 'In the well ordering proof that every integer $n \geq 2$ is a product of primes, the smallest counterexample $m$ is written as $a \cdot b$. Why can $a$ and $b$ be factored into primes?'
+      choices:
+        - Because $a$ and $b$ are prime
+        - Because they are smaller than $m$, and $m$ is the smallest number that cannot be factored
+        - Because every number can be factored, which is what we are proving
+        - Because $a$ and $b$ are even
+      answer: [1]
+      explain: 'Being the smallest counterexample means everything between 2 and $m - 1$ works. Saying "every number can be factored" would be assuming what you want to prove.'
