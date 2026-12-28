@@ -30,6 +30,11 @@ public final class ContentLoader {
     private static final Pattern SCAFFOLD_FILE = Pattern.compile("scaffolds/([a-z0-9-]+)\\.yaml");
     private static final Pattern QUESTION_ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
     private static final Pattern FOLDER_NAME = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+
+    /** A relative path of plain names: letters, digits, dots, dashes and underscores, no "..". */
+    private static final Pattern RELATIVE_FOLDER =
+            Pattern.compile("[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*");
+
     private static final String PROJECT_FILE = "project.yaml";
     private static final int MIN_QUESTIONS = 5;
     private static final int MAX_QUESTIONS = 12;
@@ -379,8 +384,22 @@ public final class ContentLoader {
             steps.add(step);
         }
 
+        List<String> folders = new ArrayList<>();
+        for (String rawFolder : listOrEmpty(raw.folders())) {
+            String relativeFolder =
+                    replacePlaceholders(rawFolder, folder, javaPackage).strip();
+
+            boolean safe = RELATIVE_FOLDER.matcher(relativeFolder).matches() && !relativeFolder.contains("..");
+            if (safe) {
+                folders.add(relativeFolder);
+            } else {
+                problems.add("scaffolds/" + name + ".yaml: folder '" + rawFolder
+                        + "' must be a relative path of plain names, with no .. or spaces");
+            }
+        }
+
         String tree = replacePlaceholders(raw.tree(), folder, javaPackage);
-        return new Scaffold(name, raw.title(), tree, steps);
+        return new Scaffold(name, raw.title(), tree, folders, steps);
     }
 
     /** "proof-notebook" becomes "io.github.apaulie.proofnotebook". */
@@ -493,7 +512,7 @@ public final class ContentLoader {
 
     record RawMilestone(String title, String detail) {}
 
-    record RawScaffold(String title, String tree, List<RawStep> steps) {}
+    record RawScaffold(String title, String tree, List<String> folders, List<RawStep> steps) {}
 
     record RawStep(String title, String explain, String commands) {}
 }

@@ -20,7 +20,7 @@ sites: the browser libraries are served by the app itself.
 | **Map** | All 15 core courses in 5 stage columns, plus 4 optional courses, with prerequisite arrows. Courses are colored by status (grey, amber, green) and have different border styles, so status doesn't depend on color alone. Click a course to open it. Hovering lights up its arrows. A plain table of the same courses is below the map. |
 | **Course** | Materials, length, what it needs, one checkbox per weekly lesson with a link to its reading, the course project, hours logged and its flashcards. Checking a lesson updates the progress bar in place (htmx). |
 | **Lesson** | The reading itself, written for this app, with Try it exercises, math and code. Below it: the sources it draws on, then a quiz graded in the app. Passing the quiz marks the lesson done, and every question you miss becomes a flashcard in Review. |
-| **Project** | Each course project's own space: the brief and milestones, the folder layout and setup commands for its language, how to open the folder in your IDE, and a Claude guide that stays on that project (see [Project guide](#project-guide)). |
+| **Project** | Each course project's own space: the brief and milestones, the folder layout and setup commands for its language, how to open the folder in your IDE, and a Claude guide that stays on that project: a Claude Code launcher script, or a chat in the page (see [Project guide](#project-guide)). |
 | **Review** | One card at a time: question, *Show answer*, then *Again / Hard / Good / Easy*, each showing when the card comes back. Keys: Space shows the answer, 1 to 4 rate it. A 14-day strip shows upcoming reviews. |
 | **Cards** | Add, edit and delete flashcards. Markdown and math work on both sides. |
 | **Practice log** | Your written answer and the feedback on it, side by side, with live preview while you type. Minutes logged feed the Today view. |
@@ -76,7 +76,7 @@ src/main/java/app/learning/
   curriculum/   YAML loader with validation (ids, stages, prerequisites, loops)
   content/      readings, quizzes, project briefs and scaffolds: loader with validation
   reading/      lesson pages and quiz grading; missed questions go to review
-  project/      project space: IDE steps and the Claude project guide
+  project/      project space: IDE steps, the Claude Code launcher and the API guide chat
   progress/     course page, curriculum map, lesson and project completion, "what's next"
   review/       flashcards: review session, card editing, ReviewService, FlashcardRepository
   review/fsrs/  FSRS-6 scheduler (a port of py-fsrs), plain Java with no Spring
@@ -248,7 +248,29 @@ scripts/restore.sh backups/learning-2027-01-04_0230.dump # put one back (asks fi
 
 ## Project guide
 
-Each course project has a chat with Claude on its project page. It knows the
+Each project page offers the same guide two ways.
+
+### With Claude Code (no API key)
+
+**Download the launcher** on a project page and run it on your own computer:
+
+```bash
+bash ~/Downloads/dsa-library-guide.sh
+```
+
+It makes `~/projects/<folder>` and the project's empty folder layout, writes the
+guide's instructions to `.claude/guide.md` (loaded from the folder's `CLAUDE.md`),
+turns off file editing for Claude Code in that folder (`.claude/settings.local.json`
+denies Edit, Write and NotebookEdit), opens your IDE, and starts Claude Code with an
+opening prompt. Claude Code signs in with your Claude plan, so it uses the plan's
+usage, not API billing. It still reads your files, and it asks before running
+commands. Running the script again updates the guide and leaves your own
+`CLAUDE.md` and settings alone. It needs Claude Code installed and signed in once.
+The script is built in `project/LauncherScript.java`.
+
+### In the page (Claude API)
+
+Each course project also has a chat with Claude on its project page. It knows the
 project's brief, milestones, folder layout and your IDE, and its instructions keep
 it on that project: it gives the next step and hints instead of writing the project
 for you, and steers back when the talk drifts to something else. Each project keeps

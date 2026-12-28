@@ -121,11 +121,17 @@ outOfScope:                 # what Claude should steer away from
 ## Scaffolds (`curriculum/scaffolds/NAME.yaml`)
 
 A scaffold is a folder layout and the steps to make it, for one kind of project.
-`{{folder}}` in any text is replaced with the project's folder name and `{{package}}`
-with a Java package made from it.
+`{{folder}}` in any text is replaced with the project's folder name, `{{package}}`
+with a Java package made from it (`io.github.apaulie.dsalibrary`) and `{{packagePath}}`
+with that package as folders (`io/github/apaulie/dsalibrary`). `folders` must be
+relative paths of plain names, with no `..`; the launcher script makes them, empty,
+inside the project folder.
 
 ```yaml
 title: Java library with Maven
+folders:                     # empty directories the launcher script makes
+  - src/main/java/{{packagePath}}
+  - src/test/java/{{packagePath}}
 tree: |
   {{folder}}/
     pom.xml

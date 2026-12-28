@@ -119,13 +119,25 @@ public class ProjectService {
 
         Instant sentAt = clock.instant();
         List<GuideMessage> conversation = conversationToSend(course.id(), message, sentAt);
-        String systemPrompt = GuidePrompt.build(course, stageLabel(course), project, ide());
+        String systemPrompt = GuidePrompt.build(course, stageLabel(course), project, ide(), GuideSurface.WEB_CHAT);
 
         GuideReply reply = guideModel.reply(systemPrompt, conversation);
 
         messages.insert(course.id(), GuideRole.USER, message, sentAt);
         messages.insert(course.id(), GuideRole.ASSISTANT, reply.text(), clock.instant());
         return reply;
+    }
+
+    /**
+     * The launcher script for a project: run on your own computer, it sets up the folder for
+     * Claude Code with the guide's instructions and starts it, on your Claude plan, no API key.
+     */
+    @Transactional(readOnly = true)
+    public String launcherScript(Course course, ProjectBrief project) {
+        Ide ide = ide();
+        String guideInstructions =
+                GuidePrompt.build(course, stageLabel(course), project, ide, GuideSurface.CLAUDE_CODE);
+        return LauncherScript.build(project, ide, guideInstructions);
     }
 
     @Transactional

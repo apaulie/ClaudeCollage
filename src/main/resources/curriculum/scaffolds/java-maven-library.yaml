@@ -11,6 +11,10 @@ tree: |
       test/java/{{packagePath}}/
         ArrayStackTest.java      one test file per data structure
         ...
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - src/main/java/{{packagePath}}
+  - src/test/java/{{packagePath}}
 steps:
   - title: Check Java and Maven
     explain: |

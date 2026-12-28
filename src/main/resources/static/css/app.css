@@ -314,7 +314,8 @@ dl.facts dd { margin: 0; }
 
 /* --- project space --- */
 .project-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
-.guide { position: sticky; top: 1rem; }
+
+#claude-code p { margin: .5rem 0; }
 pre.tree, pre.commands { background: var(--bg); padding: .8rem; border-radius: 8px; overflow-x: auto; font-size: .88rem; }
 .setup-steps { padding-left: 1.2rem; }
 .setup-steps > li { margin-bottom: 1rem; }
@@ -330,4 +331,4 @@ pre.tree, pre.commands { background: var(--bg); padding: .8rem; border-radius: 8
 .start-over { margin-top: .6rem; }
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
-@media (max-width: 900px) { .project-layout { grid-template-columns: 1fr; } .guide { position: static; } }
+@media (max-width: 900px) { .project-layout { grid-template-columns: 1fr; } }
