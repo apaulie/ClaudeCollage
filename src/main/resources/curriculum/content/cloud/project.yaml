@@ -1,0 +1,33 @@
+title: CribTrack in the cloud
+summary: |
+  Terraform builds a small home for CribTrack on AWS: one EC2 server, a security group, an
+  IAM role and an S3 bucket for backups. cloud-init installs Docker and starts your
+  Compose file with the pipeline's images, monitoring watches it over Tailscale, a budget
+  alarm guards the cost, and terraform destroy tears it all down when you're done.
+language: Terraform (HCL), AWS, cloud-init and Bash
+scaffold: terraform-aws
+folder: cribtrack-infra
+goals:
+  - Terraform files for an EC2 instance, a security group with no open inbound ports, an IAM role and an S3 bucket
+  - cloud-init that installs Docker and Tailscale and starts the Compose stack with images from ghcr.io
+  - Nightly backups pushed to S3, with a lifecycle rule that deletes old copies
+  - The Module 9 dashboard showing the cloud copy over Tailscale
+  - An AWS budget alarm, and the cost of a month written in the README
+  - terraform destroy removing everything, and the README showing how to bring it back
+milestones:
+  - title: Account safety first
+    detail: A user for Terraform with only the access it needs, MFA on the root account, and the budget alarm.
+  - title: Set up Terraform
+    detail: The provider, variables, outputs and a state file kept out of Git.
+  - title: The server and its network rules
+    detail: EC2 and a security group with nothing open to the internet, then terraform plan and apply.
+  - title: cloud-init
+    detail: Install Docker and Tailscale and start the stack, then reach it from your desktop.
+  - title: Backups to S3
+    detail: The bucket, its lifecycle rule, the IAM role, and the Lab ops backup writing there.
+  - title: Watch it and tear it down
+    detail: Add it to the dashboard, then destroy it and rebuild it from scratch to prove the files are complete.
+outOfScope:
+  - Managed services that cost more, such as RDS or EKS
+  - Other clouds
+  - The guide writing any code; it asks, hints and explains, and you write every line

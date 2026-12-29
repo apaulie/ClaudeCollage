@@ -1,0 +1,41 @@
+title: Kubernetes manifests for k3s
+tree: |
+  ~/projects/{{folder}}/
+    README.md                    how to install k3s, apply the manifests and roll back
+    manifests/
+      namespace.yaml
+      database.yaml              StatefulSet, Service and volume claim
+      api.yaml                   Deployment and Service
+      web.yaml
+      ingress.yaml
+      cronjobs.yaml              the bot and the backup
+    secrets.example.yaml         the Secret's shape, with no real values
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - manifests
+steps:
+  - title: Free up the 8300
+    explain: |
+      The 8300 has about 7.6 GB of memory. Stop the pentest lab from its control panel
+      before installing k3s, and start it again only after k3s is stopped.
+    commands: |
+      ssh apaulie@lab free -h
+  - title: Install k3s on the 8300
+    explain: |
+      This is the k3s project's official install script. Read it first if you like
+      (`curl -sfL https://get.k3s.io | less`). It installs one service, k3s, which you can
+      stop with `sudo systemctl stop k3s`.
+    commands: |
+      ssh apaulie@lab
+      curl -sfL https://get.k3s.io | sh -
+      sudo k3s kubectl get nodes
+  - title: Make the folder and start Git
+    explain: Real secret values never go in Git; only the example file does.
+    commands: |
+      mkdir -p ~/projects/{{folder}}/manifests
+      cd ~/projects/{{folder}}
+      git init
+      printf 'secrets.yaml\n' > .gitignore
+      printf '# {{folder}}\n\nCribTrack on Kubernetes (k3s).\n' > README.md
+      git add .gitignore README.md
+      git commit -m "Start the CribTrack Kubernetes manifests"

@@ -1,0 +1,33 @@
+title: Watch CribTrack, then break it on purpose
+summary: |
+  Add metrics, a dashboard and alerts to CribTrack, then run a drill: stop the database,
+  get the alert, restore from last night's backup and write a short postmortem. This is
+  the keeping-systems-running side of the job, built from everything before it.
+language: Prometheus, Grafana, Alertmanager, Spring Boot Actuator and Python
+scaffold: cribtrack-repos
+folder: cribtrack-deploy
+goals:
+  - Spring Boot Actuator and Micrometer metrics from the API, scraped by Prometheus
+  - A small Python exporter that publishes how many tools are overdue
+  - A Grafana dashboard with request rate, errors, response time, database health and tools overdue
+  - Two or three alerts that matter, sent to your phone, with no alert that fires all the time
+  - A runbook in the deploy repo for each alert
+  - A drill - stop PostgreSQL, get the alert, restore from the backup - written up as a postmortem
+  - All of it shipped through the Module 8 pipeline
+milestones:
+  - title: Metrics from the API
+    detail: Actuator and the Prometheus endpoint, through a pull request in the API repo.
+  - title: Prometheus and Grafana in Compose
+    detail: Add both to compose.yaml, scrape the API, and build the first dashboard panels.
+  - title: The overdue tools exporter
+    detail: A Python exporter that runs one Module 2 query, through a pull request in the bot repo.
+  - title: Alerts and runbooks
+    detail: Alertmanager rules, notifications to your phone, and a runbook for each alert.
+  - title: The drill
+    detail: Break it on purpose, follow your runbook, restore from the backup, and time each step.
+  - title: The postmortem
+    detail: What happened, how you noticed, how you fixed it and what you'd change, with no blame.
+outOfScope:
+  - Paid monitoring services
+  - Tracing across services, beyond reading about it
+  - The guide writing any code; it asks, hints and explains, and you write every line

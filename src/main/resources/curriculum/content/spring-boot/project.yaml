@@ -1,0 +1,36 @@
+title: CribTrack API
+summary: |
+  A Spring Boot REST API on the CribTrack database. Your Module 2 migrations become Flyway
+  migrations, and the API covers tools, checkout and return, and the calibration due list,
+  with validation and one consistent error format. The due list is ordered with a heap,
+  as in your Interview kit, and a Bash script smoke-tests a running copy with curl.
+language: Java 21, Spring Boot 3, PostgreSQL
+scaffold: spring-boot-api
+folder: cribtrack-api
+goals:
+  - The Module 2 schema running as Flyway migrations
+  - Endpoints to list, find, add and retire tools, check a tool out and return it, and list calibrations due
+  - Input validation and one error format for every endpoint, with the right HTTP status codes
+  - A calibration due list ordered with a PriorityQueue
+  - Unit tests with JUnit, controller tests with MockMvc and database tests with Testcontainers
+  - A smoke-test script in Bash that calls each endpoint with curl and fails loudly
+  - A README with the endpoints, example requests and how to run it
+milestones:
+  - title: Generate the project and connect the database
+    detail: Spring Initializr, your Module 2 migrations moved into Flyway, and the app starting against PostgreSQL.
+  - title: Tools endpoints
+    detail: List, find by id, add and retire, with a repository, a service and a controller.
+  - title: Checkout and return
+    detail: The rules live in the service, and the database constraint backs them up.
+  - title: Validation and errors
+    detail: Bean Validation on requests, and one exception handler that shapes every error the same way.
+  - title: The calibration due list
+    detail: Read due records, order them with a PriorityQueue, and test the order.
+  - title: Tests
+    detail: MockMvc for each endpoint and Testcontainers for the database queries.
+  - title: Smoke test and README
+    detail: The curl script, plus the endpoint table in the README.
+outOfScope:
+  - Logins and roles, which come in Module 6
+  - A web front end, which comes in Module 5
+  - The guide writing any code; it asks, hints and explains, and you write every line

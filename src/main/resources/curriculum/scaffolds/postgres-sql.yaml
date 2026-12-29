@@ -1,0 +1,45 @@
+title: PostgreSQL schema, migrations and report queries
+tree: |
+  ~/projects/{{folder}}/
+    README.md                    the tables, how to reset and seed, and what each report answers
+    .gitignore
+    migrations/                  numbered so they run in order
+      001-tools-and-employees.sql
+      002-checkouts.sql
+      ...
+    seed/                        CSV files of sample data
+      tools.csv
+      employees.csv
+    reports/                     one query per question
+      01-overdue-checkouts.sql
+      ...
+    bin/
+      reset-and-seed.sh          drops, migrates and loads the CSVs
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - migrations
+  - seed
+  - reports
+  - bin
+steps:
+  - title: Start PostgreSQL
+    explain: |
+      This runs PostgreSQL 17 in a container you can throw away, with its data on a named
+      volume so it survives a restart. Docker is just a tool here; you learn it properly in
+      Module 7. Pick your own password and keep it out of Git.
+    commands: |
+      docker run -d --name cribtrack-db -e POSTGRES_PASSWORD=pick-your-own -e POSTGRES_DB=cribtrack -p 127.0.0.1:5432:5432 -v cribtrack-db-data:/var/lib/postgresql/data postgres:17
+      docker exec -it cribtrack-db psql -U postgres -d cribtrack -c 'select version();'
+  - title: Make the folder
+    explain: Migrations, seed data, reports and scripts each get a folder, so each file's job is obvious.
+    commands: |
+      mkdir -p ~/projects/{{folder}}/migrations ~/projects/{{folder}}/seed ~/projects/{{folder}}/reports ~/projects/{{folder}}/bin
+      cd ~/projects/{{folder}}
+  - title: Start Git
+    explain: Keep any file that holds a password out of Git from the first commit.
+    commands: |
+      git init
+      printf '.env\n*.local\n' > .gitignore
+      printf '# {{folder}}\n\nThe PostgreSQL database for CribTrack, a tool crib and calibration tracker.\n' > README.md
+      git add .gitignore README.md
+      git commit -m "Start the CribTrack database"

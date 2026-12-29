@@ -34,17 +34,19 @@ class CourseIT extends IntegrationTest {
         mvc.perform(get("/map/data"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.groups.length()").value(6))
-                .andExpect(jsonPath("$.nodes.length()").value(19))
+                .andExpect(
+                        jsonPath("$.nodes.length()").value(curriculum.courses().size()))
                 .andExpect(jsonPath("$.edges.length()").value((int) arrows))
-                .andExpect(jsonPath("$.nodes[0].id").value("tools"))
-                .andExpect(jsonPath("$.nodes[0].status").value("in-progress"));
+                .andExpect(jsonPath("$.nodes[0].id").value("dsa"))
+                .andExpect(jsonPath("$.nodes[1].id").value("tools"))
+                .andExpect(jsonPath("$.nodes[1].status").value("in-progress"));
     }
 
     @Test
     void mapPageListsCourses() throws Exception {
         mvc.perform(get("/map"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Data structures and algorithms")))
+                .andExpect(content().string(Matchers.containsString("Interview core")))
                 .andExpect(content().string(Matchers.containsString("Theory of computation")));
     }
 
@@ -74,7 +76,7 @@ class CourseIT extends IntegrationTest {
     @Test
     void creditedItemsCountAsDoneAndShowTheirEvidence() throws Exception {
         var tools = curriculum.course("tools").orElseThrow();
-        assertThat(progress.of(tools).done()).isEqualTo(3);
+        assertThat(progress.of(tools).done()).isEqualTo(2);
         assertThat(progress.of(tools).status()).isEqualTo(CourseStatus.IN_PROGRESS);
 
         mvc.perform(get("/courses/tools"))
@@ -84,33 +86,38 @@ class CourseIT extends IntegrationTest {
 
         mvc.perform(get("/courses/networking")).andExpect(content().string(Matchers.containsString("Partly done")));
 
-        mvc.perform(get("/courses/capstone"))
-                .andExpect(content().string(Matchers.containsString("self-hosted on the HP 8300")));
-        assertThat(progress.of(curriculum.course("capstone").orElseThrow()).status())
-                .isEqualTo(CourseStatus.DONE);
+        mvc.perform(get("/courses/os"))
+                .andExpect(content().string(Matchers.containsString("Debian 13 on the HP 8300")));
     }
 
     @Test
     void finishingTheRestOfACourseMarksItDone() throws Exception {
-        for (int lesson : new int[] {2, 3}) {
+        for (int lesson : new int[] {2, 3, 5, 6}) {
             mvc.perform(post("/courses/tools/lessons/" + lesson + "/toggle").with(csrf()))
                     .andExpect(redirectedUrl("/courses/tools"));
         }
 
+        mvc.perform(post("/courses/tools/project/toggle").with(csrf()));
+
         assertThat(progress.of(curriculum.course("tools").orElseThrow()).status())
                 .isEqualTo(CourseStatus.DONE);
-        mvc.perform(get("/map/data")).andExpect(jsonPath("$.nodes[0].status").value("done"));
+        mvc.perform(get("/map/data")).andExpect(jsonPath("$.nodes[1].status").value("done"));
         mvc.perform(post("/courses/discrete-math/project/toggle").with(csrf()).param("from", "today"))
                 .andExpect(redirectedUrl("/"));
     }
 
     @Test
     void todayShowsTheNextLesson() throws Exception {
-        mvc.perform(post("/courses/tools/lessons/1/toggle").with(csrf()));
+        // Linux, networking and Git is started through credit, but it waits for Module 0.
+        mvc.perform(get("/"))
+                .andExpect(content().string(Matchers.containsString("0. Interview core")))
+                .andExpect(content().string(Matchers.containsString("Analyzing algorithms and Big-O")));
+
+        mvc.perform(post("/courses/dsa/lessons/1/toggle").with(csrf()));
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("1. Tools of the trade")))
-                .andExpect(content().string(Matchers.containsString("Shell scripting and data wrangling")));
+                .andExpect(content().string(Matchers.containsString("0. Interview core")))
+                .andExpect(content().string(Matchers.containsString("Arrays and array-backed lists")));
     }
 
     @Test
@@ -124,7 +131,9 @@ class CourseIT extends IntegrationTest {
     void coursePageShowsLessonsAndPrerequisites() throws Exception {
         mvc.perform(get("/courses/dsa"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("NP-completeness and what to do about it")))
-                .andExpect(content().string(Matchers.containsString("2. Discrete math")));
+                .andExpect(content().string(Matchers.containsString("Interview day: talking through a problem")));
+        mvc.perform(get("/courses/sql"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("1. Linux, networking and Git")));
     }
 }

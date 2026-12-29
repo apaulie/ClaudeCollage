@@ -1,0 +1,47 @@
+title: Spring Boot API with Maven
+tree: |
+  ~/projects/{{folder}}/
+    pom.xml                      made by Spring Initializr
+    README.md                    endpoints, example requests, how to run it
+    bin/
+      smoke-test.sh              calls each endpoint with curl
+    src/
+      main/java/{{packagePath}}/
+        tool/                    one folder per feature: controller, service, repository
+        checkout/
+        calibration/
+      main/resources/
+        application.yml
+        db/migration/            your Module 2 migrations, renamed V1__..., V2__...
+      test/java/{{packagePath}}/
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - bin
+steps:
+  - title: Check Java and Maven
+    explain: Both should print a version. The API uses Java 21, like your other projects.
+    commands: |
+      java -version
+      mvn -version
+  - title: Generate the project with Spring Initializr
+    explain: |
+      Spring Initializr is the official project generator that most Spring developers
+      start from. It writes the pom.xml and an empty application class, not your code.
+      This asks for Spring Web, Validation, Spring Data JDBC, Flyway, the PostgreSQL
+      driver, Testcontainers and Actuator.
+    commands: |
+      cd ~/projects
+      curl -sSf https://start.spring.io/starter.zip -d type=maven-project -d javaVersion=21 -d groupId=io.github.apaulie -d artifactId={{folder}} -d packageName={{package}} -d dependencies=web,validation,data-jdbc,flyway,postgresql,testcontainers,actuator -o {{folder}}.zip
+      unzip -o {{folder}}.zip -d {{folder}}
+      rm {{folder}}.zip
+      cd ~/projects/{{folder}}
+  - title: Run the empty build
+    explain: It should end in BUILD SUCCESS before you write anything.
+    commands: |
+      mvn -q verify -DskipTests
+  - title: Start Git
+    explain: Commit what Initializr made, so your own work starts as its own commits.
+    commands: |
+      git init
+      git add .
+      git commit -m "Project skeleton from Spring Initializr"

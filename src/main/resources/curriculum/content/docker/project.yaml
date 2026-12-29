@@ -1,0 +1,36 @@
+title: CribTrack in containers
+summary: |
+  Put every part of CribTrack in a container and run it all with one Compose file on the
+  HP 8300 over Tailscale. Each repo gets its own Dockerfile, and a new repo holds the
+  Compose file, the .env template and the backup changes. No container runs as root.
+language: Docker and Docker Compose
+scaffold: compose-deploy
+folder: cribtrack-deploy
+goals:
+  - A multi-stage Dockerfile for the API that builds with Maven and runs on a small JRE image
+  - A Dockerfile for the web app that builds it and serves the files with nginx
+  - A Dockerfile for the bot, run on a schedule
+  - PostgreSQL on a named volume, with Flyway applying the migrations at startup
+  - One compose.yaml with health checks, depends_on conditions and an .env.example
+  - Every container runs as a non-root user, with no secrets in any image
+  - The Lab ops backup running pg_dump through docker compose exec
+  - The stack running on the 8300 and reachable only over Tailscale
+milestones:
+  - title: Set up the deploy repository
+    detail: The folder, a README and an .env.example, and .env in .gitignore.
+  - title: The API's Dockerfile
+    detail: A build stage and a run stage, through a pull request in the API repo.
+  - title: The web app's and the bot's Dockerfiles
+    detail: One pull request in each repo.
+  - title: compose.yaml
+    detail: PostgreSQL with a volume, then the API, the web app and the bot, with health checks.
+  - title: Non-root and image size
+    detail: Check each image's user and size, and shrink the biggest.
+  - title: Backups through Docker
+    detail: Change the Lab ops backup to dump from the container, through a pull request.
+  - title: Run it on the 8300
+    detail: Pull the repos on the 8300, start the stack, and reach it from your desktop over Tailscale.
+outOfScope:
+  - Kubernetes, which comes in Module 11
+  - Pipelines, which come in Module 8
+  - The guide writing any code; it asks, hints and explains, and you write every line

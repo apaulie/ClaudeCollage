@@ -20,6 +20,8 @@ public class MapController {
     static final int COLUMN_WIDTH = 270;
     static final int ROW_HEIGHT = 120;
 
+    private static final int MIN_OPTIONAL_ROWS = 4;
+
     private final Curriculum curriculum;
     private final ProgressService progress;
 
@@ -52,10 +54,12 @@ public class MapController {
             column++;
         }
 
-        // Optional courses go in one extra column after the last stage.
+        // Optional courses go after the last stage, wrapped into columns no taller than the
+        // tallest stage (and at least MIN_OPTIONAL_ROWS), so a long list doesn't shrink the map.
         if (!curriculum.optionalCourses().isEmpty()) {
             groups.add(new Group("optional", "Optional"));
-            addColumn(nodes, curriculum.optionalCourses(), "optional", column, progressById);
+            int rowsPerColumn = Math.max(MIN_OPTIONAL_ROWS, tallestStage());
+            addWrappedColumns(nodes, curriculum.optionalCourses(), "optional", column, rowsPerColumn, progressById);
         }
 
         List<Edge> edges = new ArrayList<>();
@@ -75,23 +79,55 @@ public class MapController {
             String groupId,
             int column,
             Map<String, CourseProgress> progressById) {
-        int columnX = column * COLUMN_WIDTH;
-
         for (int row = 0; row < courses.size(); row++) {
-            Course course = courses.get(row);
-            CourseProgress courseProgress = progressById.get(course.id());
-
-            nodes.add(new Node(
-                    course.id(),
-                    course.label(),
-                    groupId,
-                    courseProgress.status().css(),
-                    courseProgress.percent(),
-                    course.optional(),
-                    columnX,
-                    row * ROW_HEIGHT,
-                    "/courses/" + course.id()));
+            addNode(nodes, courses.get(row), groupId, column, row, progressById);
         }
+    }
+
+    private static void addWrappedColumns(
+            List<Node> nodes,
+            List<Course> courses,
+            String groupId,
+            int firstColumn,
+            int rowsPerColumn,
+            Map<String, CourseProgress> progressById) {
+        for (int index = 0; index < courses.size(); index++) {
+            int column = firstColumn + index / rowsPerColumn;
+            int row = index % rowsPerColumn;
+            addNode(nodes, courses.get(index), groupId, column, row, progressById);
+        }
+    }
+
+    private static void addNode(
+            List<Node> nodes,
+            Course course,
+            String groupId,
+            int column,
+            int row,
+            Map<String, CourseProgress> progressById) {
+        CourseProgress courseProgress = progressById.get(course.id());
+
+        nodes.add(new Node(
+                course.id(),
+                course.label(),
+                groupId,
+                courseProgress.status().css(),
+                courseProgress.percent(),
+                course.optional(),
+                column * COLUMN_WIDTH,
+                row * ROW_HEIGHT,
+                "/courses/" + course.id()));
+    }
+
+    private int tallestStage() {
+        int tallest = 0;
+
+        for (Stage stage : curriculum.stages()) {
+            int courseCount = curriculum.coursesInStage(stage.number()).size();
+            tallest = Math.max(tallest, courseCount);
+        }
+
+        return tallest;
     }
 
     public record Group(String id, String label) {}

@@ -1,0 +1,35 @@
+title: Terraform for AWS
+tree: |
+  ~/projects/{{folder}}/
+    main.tf                      the provider and the resources
+    variables.tf
+    outputs.tf
+    cloud-init.yaml              what the server does on its first boot
+    README.md                    what it builds, what it costs, how to destroy and rebuild it
+    .gitignore                   keeps state files and secrets out of Git
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders: []
+steps:
+  - title: Check Terraform and the AWS CLI
+    explain: |
+      If either is missing, install it from your package manager or the vendor's page.
+      Opening an AWS account and anything you spend there are your call; set the budget
+      alarm before you build anything.
+    commands: |
+      terraform -version
+      aws --version
+  - title: Make the folder
+    explain: One folder, with state kept locally for this project.
+    commands: |
+      mkdir -p ~/projects/{{folder}}
+      cd ~/projects/{{folder}}
+  - title: Start Git, with state kept out
+    explain: |
+      Terraform's state file can hold secrets, so it never goes in Git. Neither do
+      `.tfvars` files with real values.
+    commands: |
+      git init
+      printf '.terraform/\n*.tfstate\n*.tfstate.*\n*.tfvars\n.env\n' > .gitignore
+      printf '# {{folder}}\n\nTerraform for running CribTrack on AWS.\n' > README.md
+      git add .gitignore README.md
+      git commit -m "Start the CribTrack infrastructure"
