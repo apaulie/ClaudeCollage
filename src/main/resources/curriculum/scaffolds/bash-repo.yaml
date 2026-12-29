@@ -1,0 +1,41 @@
+title: Bash scripts in a Git repository
+tree: |
+  ~/projects/{{folder}}/
+    README.md                    what each script does and how to install the timer
+    .gitignore
+    bin/                         one script per job, each starting with set -euo pipefail
+      health-check.sh
+      backup.sh
+      check-interview-kit.sh
+    systemd/                     the service and timer files you install on the 8300
+      lab-ops.service
+      lab-ops.timer
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - bin
+  - systemd
+steps:
+  - title: Check the tools
+    explain: |
+      `shellcheck` reads a script and points out the mistakes that bite later, such as a
+      missing quote. If it isn't installed, `sudo pacman -S shellcheck` on Omarchy, or
+      `sudo apt install shellcheck` on the 8300.
+    commands: |
+      bash --version
+      shellcheck --version
+  - title: Make the folder
+    explain: |
+      Scripts go in `bin/` and the systemd files in `systemd/`, so it's clear which files
+      run and which get installed.
+    commands: |
+      mkdir -p ~/projects/{{folder}}/bin ~/projects/{{folder}}/systemd
+      cd ~/projects/{{folder}}
+  - title: Start Git
+    explain: |
+      Start with a README of one line. On GitHub, make an empty repository with the same
+      name, then add it as the remote so every later change can go in through a pull request.
+    commands: |
+      git init
+      printf '# {{folder}}\n\nHealth checks and backups for my home lab server.\n' > README.md
+      git add README.md
+      git commit -m "Start the lab ops toolkit"

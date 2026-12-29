@@ -14,6 +14,8 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import app.learning.content.ContentFiles;
 import app.learning.content.ContentLoader;
@@ -65,29 +67,66 @@ class LauncherScriptTest {
                 .contains("running in Claude Code")
                 .doesNotContain("Start over");
         assertThat(Files.readString(projectFolder.resolve("CLAUDE.md"))).contains("@.claude/guide.md");
-        assertThat(Files.readString(projectFolder.resolve(".claude/settings.local.json")))
-                .contains("\"deny\": [\"Edit\", \"Write\", \"NotebookEdit\"]");
+        assertThat(Files.readString(projectFolder.resolve(".claude/guide.md"))).contains("never write code");
+
+        String settings = Files.readString(projectFolder.resolve(".claude/settings.json"));
+        assertThat(settings)
+                .contains("\"deny\": [\"Edit\", \"Write\", \"NotebookEdit\"]")
+                .contains("\"disableBypassPermissionsMode\": \"disable\"")
+                .contains("\"outputStyle\": \"Project tutor\"")
+                .contains("no-code-shell.sh")
+                .contains("no-code-reply.sh")
+                .contains("\"matcher\": \"mcp__.*\"");
+        assertThat(projectFolder.resolve(".claude/hooks/no-code-shell.sh")).isExecutable();
+        assertThat(projectFolder.resolve(".claude/hooks/no-code-reply.sh")).isExecutable();
+        assertThat(Files.readString(projectFolder.resolve(".claude/output-styles/project-tutor.md")))
+                .contains("name: Project tutor");
+        assertThat(run.output()).contains("No-code guard on").contains("trust this folder");
         assertThat(Files.readString(home.resolve("claude-args.txt"))).contains(LauncherScript.OPENING_PROMPT);
     }
 
     @Test
-    void runningAgainKeepsTheOwnersFiles() throws Exception {
+    void theSettingsAreValidJson() throws Exception {
+        JsonNode settings = JsonMapper.builder().build().readTree(LauncherScript.settingsJson());
+
+        assertThat(settings.at("/permissions/deny").size()).isEqualTo(3);
+        assertThat(settings.at("/hooks/PreToolUse/0/hooks/0/command").asString())
+                .isEqualTo("\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-code-shell.sh");
+        assertThat(settings.at("/hooks/Stop/0/hooks/0/command").asString()).endsWith("no-code-reply.sh");
+    }
+
+    @Test
+    void runningAgainKeepsTheOwnersFilesAndRefreshesTheGuard() throws Exception {
         String script = scriptFor(Ide.NEOVIM);
         Path projectFolder = home.resolve("projects/dsa-library");
         Files.createDirectories(projectFolder.resolve(".claude"));
         Files.writeString(projectFolder.resolve("CLAUDE.md"), "# My notes\n");
-        Files.writeString(projectFolder.resolve(".claude/settings.local.json"), "{\"mine\": true}\n");
 
         runScript(script);
+        Files.writeString(projectFolder.resolve(".claude/hooks/no-code-shell.sh"), "edited\n");
         RunResult secondRun = runScript(script);
 
         assertThat(secondRun.exitCode()).as(secondRun.output()).isZero();
         String claudeMd = Files.readString(projectFolder.resolve("CLAUDE.md"));
         assertThat(claudeMd).startsWith("# My notes");
         assertThat(claudeMd.split("@\\.claude/guide\\.md", -1)).hasSize(2);
-        assertThat(Files.readString(projectFolder.resolve(".claude/settings.local.json")))
+        assertThat(Files.readString(projectFolder.resolve(".claude/hooks/no-code-shell.sh")))
+                .contains("No-code guard from ClaudeCollage");
+        assertThat(secondRun.output()).contains("No-code guard on");
+    }
+
+    @Test
+    void aSettingsFileTheOwnerWroteIsKeptWithAWarning() throws Exception {
+        Path projectFolder = home.resolve("projects/dsa-library");
+        Files.createDirectories(projectFolder.resolve(".claude"));
+        Files.writeString(projectFolder.resolve(".claude/settings.json"), "{\"mine\": true}\n");
+
+        RunResult run = runScript(scriptFor(Ide.NEOVIM));
+
+        assertThat(run.exitCode()).as(run.output()).isZero();
+        assertThat(Files.readString(projectFolder.resolve(".claude/settings.json")))
                 .contains("mine");
-        assertThat(secondRun.output()).contains("Kept your own .claude/settings.local.json");
+        assertThat(run.output()).contains("the no-code guard is NOT on");
     }
 
     @Test

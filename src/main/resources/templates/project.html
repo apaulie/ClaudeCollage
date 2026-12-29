@@ -79,9 +79,24 @@
                 </p>
                 <p class="muted small">
                     Claude Code signs in with your Claude plan, so it uses your plan's usage and needs no API key.
-                    File editing is turned off for it in this folder, so it shows you what to write instead of
-                    writing the project for you. It can still read your files and run your tests.
                 </p>
+                <div class="no-code-guard" aria-labelledby="guard-title">
+                    <h3 id="guard-title">Built by hand: the no-code guard</h3>
+                    <p class="small">The guide teaches and reviews; you write every line.</p>
+                    <ul class="small">
+                        <li><strong>Locked:</strong> file editing is off for Claude Code in this folder, it can run
+                            only read-only and test commands, outside tools are off, and the mode that skips
+                            permission checks is disabled.</li>
+                        <li><strong>Strongly steered:</strong> a tutor style and the guide's rules say never to write
+                            code, only to ask, hint and explain, and to give the answer in plain words when you're
+                            really stuck.</li>
+                        <li><strong>Logged:</strong> any reply that slips a code block in is saved to
+                            <code>.claude/guide-slips.log</code> and taken back. It can't unshow what you saw, so an
+                            empty log, your commits and explaining your own code are the proof.</li>
+                    </ul>
+                    <p class="small">When Claude Code asks whether you trust the folder, say yes. It runs a folder's
+                        hooks only after that, so the command check and the slip log stay off until you do.</p>
+                </div>
                 <p><a class="button" th:href="@{/courses/{id}/project/launcher.sh(id=${course.id})}" download>Download the launcher</a></p>
                 <p class="small">Then run it in a terminal (read it first if you like; it's plain bash):</p>
                 <pre class="commands"><code th:text="'bash ~/Downloads/' + ${launcherFileName}">bash ~/Downloads/x-guide.sh</code></pre>
@@ -95,8 +110,8 @@
                 <h2 id="guide-title" style="margin-top:0">Or chat here</h2>
                 <p class="muted small">
                     The same guide in this page, through the Claude API. It only helps with this project,
-                    gives the next step and hints rather than writing the project for you, and steers back
-                    if the talk wanders off.
+                    asks, hints and explains rather than writing code, and steers back if the talk wanders off.
+                    This page removes any block of code from its replies before you see them.
                 </p>
                 <div th:replace="~{fragments/guide :: conversation}"></div>
             </section>

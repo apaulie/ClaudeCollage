@@ -40,11 +40,11 @@ class ProjectIT extends IntegrationTest {
     void theProjectPageShowsTheBriefSetupAndGuide() throws Exception {
         mvc.perform(get("/courses/dsa/project"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Data structures library")))
-                .andExpect(content().string(Matchers.containsString("mkdir -p ~/projects/dsa-library")))
+                .andExpect(content().string(Matchers.containsString("Interview kit")))
+                .andExpect(content().string(Matchers.containsString("mkdir -p ~/projects/interview-kit")))
                 .andExpect(content().string(Matchers.containsString("code .")))
                 .andExpect(content().string(Matchers.containsString("Download the launcher")))
-                .andExpect(content().string(Matchers.containsString("bash ~/Downloads/dsa-library-guide.sh")))
+                .andExpect(content().string(Matchers.containsString("bash ~/Downloads/interview-kit-guide.sh")))
                 .andExpect(content().string(Matchers.containsString("Or chat here")));
     }
 
@@ -54,14 +54,14 @@ class ProjectIT extends IntegrationTest {
 
         String script = mvc.perform(get("/courses/dsa/project/launcher.sh"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Disposition", Matchers.containsString("dsa-library-guide.sh")))
+                .andExpect(header().string("Content-Disposition", Matchers.containsString("interview-kit-guide.sh")))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
 
         assertThat(script)
                 .startsWith("#!/usr/bin/env bash")
-                .contains("mkdir -p \"$project_folder/src/main/java/io/github/apaulie/dsalibrary\"")
+                .contains("mkdir -p \"$project_folder/src/main/java/io/github/apaulie/interviewkit\"")
                 .contains("nohup zed .")
                 .contains("exec claude");
     }
@@ -90,8 +90,9 @@ class ProjectIT extends IntegrationTest {
 
         GuideCall call = guide.calls.get(0);
         assertThat(call.systemPrompt())
-                .contains("Data structures library")
-                .contains("ArrayStack with resizing")
+                .contains("Interview kit")
+                .contains("The LRU cache")
+                .contains("never write code")
                 .contains("When AP drifts off topic");
         assertThat(call.conversation()).extracting(GuideMessage::body).containsExactly("Where do I start?");
 
@@ -138,6 +139,28 @@ class ProjectIT extends IntegrationTest {
     }
 
     @Test
+    void aCodeBlockInTheGuidesReplyNeverReachesThePageOrTheHistory() throws Exception {
+        String html = mvc.perform(post("/courses/dsa/project/messages")
+                        .with(csrf())
+                        .header("HX-Request", "true")
+                        .param("text", "Can you just write it?"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertThat(html)
+                .doesNotContain("class LruCache")
+                .contains("took it out")
+                .contains("Good luck.");
+
+        String saved = jdbc.sql("select body from guide_message where course_id = 'dsa' and role = 'ASSISTANT'")
+                .query(String.class)
+                .single();
+        assertThat(saved).doesNotContain("class LruCache");
+    }
+
+    @Test
     void aProjectWithoutABriefSaysSo() throws Exception {
         mvc.perform(get("/courses/networking/project"))
                 .andExpect(status().isOk())
@@ -160,6 +183,12 @@ class ProjectIT extends IntegrationTest {
         @Override
         public GuideReply reply(String systemPrompt, List<GuideMessage> conversation) {
             calls.add(new GuideCall(systemPrompt, List.copyOf(conversation)));
+
+            String lastMessage = conversation.get(conversation.size() - 1).body();
+            if (lastMessage.contains("just write it")) {
+                return new GuideReply("Here it is:\n\n```java\nclass LruCache {}\n```\n\nGood luck.", false);
+            }
+
             return new GuideReply("Start with the Maven layout.", false);
         }
     }

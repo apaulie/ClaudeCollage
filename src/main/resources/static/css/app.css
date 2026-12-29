@@ -402,3 +402,22 @@ input.short { max-width: 9rem; }
 .writeup-card:hover { border-color: var(--accent); }
 .writeup-card h2 { margin: 0 0 .3rem; color: var(--accent); font-size: 1.2rem; }
 .before-posting { margin-top: 1.2rem; }
+
+/* The no-code guard on project pages */
+.no-code-guard {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent-soft);
+}
+
+.no-code-guard h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.no-code-guard ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}

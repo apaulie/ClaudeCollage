@@ -86,7 +86,7 @@
     <section class="panel" style="margin-top:1rem">
         <h2 style="margin-top:0">Lessons</h2>
         <p class="muted small">
-            One lesson a week. Open a lesson to read it and take its quiz; passing the quiz marks it done.
+            Open a lesson to read it and take its quiz; passing the quiz marks it done.
             You can also click a lesson to mark it done, or click again to undo.
             Lessons marked Credit are done from your earlier work; their quizzes are still there as a check.
             <span th:text="${library.readingCount(course.id)} + ' of ' + ${#lists.size(course.lessons)} + ' readings written.'"></span>

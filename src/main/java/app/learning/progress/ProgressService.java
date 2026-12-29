@@ -81,7 +81,9 @@ public class ProgressService {
 
     /**
      * Picks the next thing to study in the core path: carry on with a course already
-     * started, otherwise start the first course whose prerequisites are all done.
+     * started, otherwise start the first course whose prerequisites are all done. A course
+     * that's only started through credit for earlier work waits until its prerequisites are
+     * done, so the plan's order holds.
      */
     @Transactional(readOnly = true)
     public Optional<NextStep> nextStep() {
@@ -93,6 +95,7 @@ public class ProgressService {
 
         Optional<CourseProgress> started = coreProgress.stream()
                 .filter(progress -> progress.status() == CourseStatus.IN_PROGRESS)
+                .filter(progress -> allPrerequisitesDone(progress.course(), progressById))
                 .findFirst();
 
         Optional<CourseProgress> chosen = started.or(() -> firstReadyToStart(coreProgress, progressById));

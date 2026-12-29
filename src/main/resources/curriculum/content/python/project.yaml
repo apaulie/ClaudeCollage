@@ -1,0 +1,36 @@
+title: Crib bot
+summary: |
+  A Python command-line tool that asks the CribTrack API what's overdue and which
+  calibrations are due this week, writes a CSV report, and sends a notification to your
+  phone. pytest covers it with a fake API, the Lab ops timer runs it every morning, and a
+  read-only mode runs one of your Module 2 report queries straight against the database.
+language: Python 3 with requests, argparse and pytest
+scaffold: python-cli
+folder: cribtrack-bot
+goals:
+  - A command-line tool with subcommands for overdue tools and calibrations due, built with argparse
+  - API calls with requests, with timeouts and clear messages when the API is down
+  - A CSV report written with the csv module, sorted the way a crib attendant would read it
+  - A phone notification through a self-hosted ntfy topic on the 8300, or email if you prefer
+  - pytest tests that fake the API, so they run without a server
+  - A read-only database mode that runs a Module 2 report query
+  - A systemd timer, added to Lab ops, that runs it every morning
+milestones:
+  - title: Set up the project
+    detail: A virtual environment, the src layout, pytest passing on an empty test, and a first commit.
+  - title: Read from the API
+    detail: A small client module with timeouts and errors handled, tested against a fake.
+  - title: The overdue and due-soon commands
+    detail: argparse subcommands that print a readable table.
+  - title: The CSV report
+    detail: Dictionaries and sorting from Module 0, written out with the csv module.
+  - title: The notification
+    detail: Send the summary to your phone, and log what was sent.
+  - title: The read-only database mode
+    detail: Run one report query with a read-only database user, and compare it to the API's answer.
+  - title: Schedule it
+    detail: A service and timer through a pull request in Lab ops, then check the first run in the journal.
+outOfScope:
+  - Web frameworks such as Flask or Django
+  - Changing data through the API; the bot only reads
+  - The guide writing any code; it asks, hints and explains, and you write every line

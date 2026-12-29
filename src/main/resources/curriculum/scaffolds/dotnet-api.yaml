@@ -1,0 +1,33 @@
+title: ASP.NET Core API with xUnit
+tree: |
+  ~/projects/{{folder}}/
+    CribTrack.sln
+    README.md
+    src/CribTrack.Api/           made by dotnet new webapi
+    tests/CribTrack.Api.Tests/   made by dotnet new xunit
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders: []
+steps:
+  - title: Check the .NET SDK
+    explain: If `dotnet` isn't found, install the .NET SDK from your package manager (`sudo pacman -S dotnet-sdk` on Omarchy).
+    commands: |
+      dotnet --version
+  - title: Generate the projects
+    explain: |
+      `dotnet new` is the official generator, like Spring Initializr. It writes the
+      project files and a sample endpoint, not your API. Delete the sample once it builds.
+    commands: |
+      mkdir -p ~/projects/{{folder}}
+      cd ~/projects/{{folder}}
+      dotnet new sln -n CribTrack
+      dotnet new webapi -n CribTrack.Api -o src/CribTrack.Api
+      dotnet new xunit -n CribTrack.Api.Tests -o tests/CribTrack.Api.Tests
+      dotnet sln add src/CribTrack.Api tests/CribTrack.Api.Tests
+      dotnet build
+  - title: Start Git
+    explain: Commit what the generator made, so your own work starts as its own commits.
+    commands: |
+      git init
+      dotnet new gitignore
+      git add .
+      git commit -m "Project skeleton from dotnet new"

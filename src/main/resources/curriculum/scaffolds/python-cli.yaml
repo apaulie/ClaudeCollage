@@ -1,0 +1,42 @@
+title: Python command-line tool with pytest
+tree: |
+  ~/projects/{{folder}}/
+    pyproject.toml               the project's name, its dependencies and its command
+    README.md
+    .gitignore
+    src/
+      cribtrack_bot/
+        __init__.py
+        cli.py                   argparse and the subcommands
+        api.py                   the calls to the CribTrack API
+        report.py                the CSV report
+    tests/
+      test_api.py
+      test_report.py
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - src/cribtrack_bot
+  - tests
+steps:
+  - title: Check Python
+    explain: You need Python 3.11 or newer.
+    commands: |
+      python3 --version
+  - title: Make the folder and a virtual environment
+    explain: |
+      A **virtual environment** keeps this project's packages apart from the system's, so
+      installing requests here can't break anything else.
+    commands: |
+      mkdir -p ~/projects/{{folder}}/src/cribtrack_bot ~/projects/{{folder}}/tests
+      cd ~/projects/{{folder}}
+      python3 -m venv .venv
+      source .venv/bin/activate
+      python -m pip install requests pytest
+  - title: Start Git
+    explain: The virtual environment is rebuilt from pyproject.toml, so it stays out of Git.
+    commands: |
+      git init
+      printf '.venv/\n__pycache__/\n*.egg-info/\n.env\n' > .gitignore
+      printf '# {{folder}}\n\nDaily overdue and calibration reports from the CribTrack API.\n' > README.md
+      git add .gitignore README.md
+      git commit -m "Start the crib bot"

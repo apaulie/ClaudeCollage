@@ -11,6 +11,7 @@ import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 
+import app.learning.curriculum.Course;
 import app.learning.curriculum.Curriculum;
 import app.learning.curriculum.CurriculumLoader;
 
@@ -41,8 +42,15 @@ class ContentLoaderTest {
         assertThat(library.readingCount("tools")).isEqualTo(4);
         assertThat(library.lesson("tools", 1).orElseThrow().quiz().questions()).hasSizeBetween(5, 12);
         assertThat(library.project("dsa").orElseThrow().scaffold().tree())
-                .contains("main/java/io/github/apaulie/dsalibrary/")
+                .contains("main/java/io/github/apaulie/interviewkit/")
                 .doesNotContain("{{");
+
+        // Every core module and the elective end in a weekend project with a brief.
+        for (Course course : curriculum.coreCourses()) {
+            assertThat(library.project(course.id())).as(course.id()).isPresent();
+        }
+
+        assertThat(library.project("dotnet")).isPresent();
     }
 
     @Test

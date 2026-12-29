@@ -1,0 +1,31 @@
+title: CribTrack API in .NET
+summary: |
+  Port the CribTrack API to C# and ASP.NET Core on the same database schema and the same
+  JSON contract, so the React app works with it unchanged. It shows an employer who uses
+  .NET that your Spring Boot skills carry over.
+language: C#, ASP.NET Core, Entity Framework Core and xUnit
+scaffold: dotnet-api
+folder: cribtrack-api-dotnet
+goals:
+  - Every endpoint of the Spring Boot API, with the same paths, JSON and error format
+  - Entity Framework Core mapped onto the existing schema, with the Flyway migrations left in charge
+  - The same roles as Module 6, with ASP.NET Core authentication
+  - xUnit tests for the services and the endpoints
+  - A Dockerfile, a job in the pipeline, and the React app working against it unchanged
+milestones:
+  - title: Generate the project
+    detail: dotnet new webapi and an xUnit test project, a passing build and a first commit.
+  - title: Map the schema
+    detail: Entity Framework Core models for the existing tables, without letting it change the schema.
+  - title: The endpoints
+    detail: Tools, checkout and return, and the calibration due list, matching the Spring API's contract.
+  - title: Errors and auth
+    detail: The same error format and the same three roles.
+  - title: Tests
+    detail: xUnit for the services and integration tests for the endpoints.
+  - title: Container and pipeline
+    detail: A Dockerfile, a pipeline job, and the React app pointed at it.
+outOfScope:
+  - Rewriting the database or the web app
+  - Blazor or other .NET front ends
+  - The guide writing any code; it asks, hints and explains, and you write every line

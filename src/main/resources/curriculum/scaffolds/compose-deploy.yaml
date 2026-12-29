@@ -1,0 +1,35 @@
+title: A deploy repository with Docker Compose
+tree: |
+  ~/projects/{{folder}}/
+    compose.yaml                 the whole stack: database, API, web app, bot
+    .env.example                 every setting the stack needs, with no real values
+    README.md                    how to start, stop, update and back up the stack
+    docs/
+      runbooks/                  Module 9 adds one per alert
+  ~/projects/cribtrack-api/Dockerfile
+  ~/projects/cribtrack-web/Dockerfile
+  ~/projects/cribtrack-bot/Dockerfile
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders:
+  - docs/runbooks
+steps:
+  - title: Check Docker
+    explain: Both commands should print a version, and the second should list no errors.
+    commands: |
+      docker --version
+      docker compose version
+  - title: Make the folder
+    explain: The deploy repository holds what runs the stack. Each app's Dockerfile stays in that app's own repository.
+    commands: |
+      mkdir -p ~/projects/{{folder}}/docs/runbooks
+      cd ~/projects/{{folder}}
+  - title: Start Git, with .env kept out
+    explain: |
+      `.env` holds the real passwords and stays on each machine. `.env.example` is the
+      template that goes in Git.
+    commands: |
+      git init
+      printf '.env\n' > .gitignore
+      printf '# {{folder}}\n\nRuns CribTrack with Docker Compose.\n' > README.md
+      git add .gitignore README.md
+      git commit -m "Start the CribTrack deploy repository"

@@ -1,9 +1,17 @@
 # Learning app
 
-A private, self-hosted study app for working through a personal computer
-science curriculum. It shows the whole plan as a map, tracks lessons and
-projects, schedules flashcard reviews with the FSRS algorithm, and keeps a
-practice log with Markdown and math.
+A private, self-hosted study app for working through a personal curriculum
+built around what junior software, web and DevOps job postings ask for. It
+shows the whole plan as a map, tracks lessons and projects, schedules
+flashcard reviews with the FSRS algorithm, and keeps a practice log with
+Markdown and math.
+
+The curriculum is a short interview-prep module, then 11 modules of hireable
+skills (Linux and Git, SQL, Java and Spring Boot, Python, React, web security,
+Docker, CI/CD, monitoring, AWS and Kubernetes), plus a C# and .NET elective.
+Each module ends in a weekend project built by hand, and the projects grow one
+system: CribTrack, a tool crib and calibration tracker for a manufacturing shop.
+The project guide teaches without writing code (see [Built by hand](#built-by-hand-the-no-code-guard)).
 
 It runs on a home server (an HP Elite 8300) and is reached only over
 Tailscale, a private network built on WireGuard. Nothing is loaded from other
@@ -13,16 +21,18 @@ sites: the browser libraries are served by the app itself.
 
 | Curriculum map | A lesson |
 | --- | --- |
-| ![Curriculum map with 15 courses in 5 stages and prerequisite arrows](docs/screenshots/map.png) | ![A reading written for the app](docs/screenshots/lesson.png) |
+| ![Curriculum map with 12 modules in 5 stages, the optional courses and prerequisite arrows](docs/screenshots/map.png) | ![A reading written for the app](docs/screenshots/lesson.png) |
 
-The screenshots show sample data from a local run, not real study history.
+![A project page: the CribTrack API brief, the setup steps and the no-code guard](docs/screenshots/project.png)
+
+The screenshots come from a fresh local run, not real study history.
 
 ## What it does
 
 | Page | What you see |
 | --- | --- |
 | **Today** | Three cards: the next lesson (with a "Mark lesson done" button), reviews due with a 7-day bar strip, and hours logged this week against the 6-hour goal. |
-| **Map** | All 15 core courses in 5 stage columns, plus 4 optional courses, with prerequisite arrows. Courses are colored by status (grey, amber, green) and have different border styles, so status doesn't depend on color alone. Click a course to open it. Hovering lights up its arrows. A plain table of the same courses is below the map. |
+| **Map** | All 12 core modules in 5 stage columns, plus the elective and the optional deep dives, with prerequisite arrows. Courses are colored by status (grey, amber, green) and have different border styles, so status doesn't depend on color alone. Click a course to open it. Hovering lights up its arrows. A plain table of the same courses is below the map. |
 | **Course** | Materials, length, what it needs, one checkbox per weekly lesson with a link to its reading, the course project, hours logged and its flashcards. Checking a lesson updates the progress bar in place (htmx). Lessons and projects done from earlier work show a Credit badge with the evidence. |
 | **Lesson** | The reading itself, written for this app, with Try it exercises, math and code. Below it: the sources it draws on, then a quiz graded in the app. Passing the quiz marks the lesson done, and every question you miss becomes a flashcard in Review. |
 | **Project** | Each course project's own space: the brief and milestones, the folder layout and setup commands for its language, how to open the folder in your IDE, and a Claude guide that stays on that project: a Claude Code launcher script, or a chat in the page (see [Project guide](#project-guide)). |
@@ -265,26 +275,53 @@ Each project page offers the same guide two ways.
 **Download the launcher** on a project page and run it on your own computer:
 
 ```bash
-bash ~/Downloads/dsa-library-guide.sh
+bash ~/Downloads/interview-kit-guide.sh
 ```
 
 It makes `~/projects/<folder>` and the project's empty folder layout, writes the
 guide's instructions to `.claude/guide.md` (loaded from the folder's `CLAUDE.md`),
-turns off file editing for Claude Code in that folder (`.claude/settings.local.json`
-denies Edit, Write and NotebookEdit), opens your IDE, and starts Claude Code with an
+turns on the no-code guard below, opens your IDE, and starts Claude Code with an
 opening prompt. Claude Code signs in with your Claude plan, so it uses the plan's
-usage, not API billing. It still reads your files, and it asks before running
-commands. Running the script again updates the guide and leaves your own
-`CLAUDE.md` and settings alone. It needs Claude Code installed and signed in once.
-The script is built in `project/LauncherScript.java`.
+usage, not API billing. Running the script again updates the guide and the guard
+and leaves your own `CLAUDE.md` alone. It needs Claude Code and `jq` installed,
+and Claude Code signed in once. The script is built in `project/LauncherScript.java`.
+
+### Built by hand: the no-code guard
+
+The projects are meant to be advertised as built by hand, with AI used only as a
+tutor. The guard has hard locks and a softer layer, and it's worth knowing which
+is which.
+
+| Guard | What it does | How strong |
+| --- | --- | --- |
+| File editing off | `.claude/settings.json` denies Claude Code's Edit, Write and NotebookEdit tools in the folder. | Hard lock |
+| Shell allow-list | A `PreToolUse` hook (`.claude/hooks/no-code-shell.sh`) lets through only one plain read-only or test command at a time, such as `git status`, `ls`, `mvn test` or `pytest`. Pipes, redirects, chaining, `sed -i` and anything not on the list are blocked. Secret files such as `.env` stay unread. | Hard lock |
+| Outside tools off | Another hook blocks every MCP tool in the folder. | Hard lock |
+| No bypass mode | `permissions.disableBypassPermissionsMode` is `disable`, so `--dangerously-skip-permissions` doesn't switch the checks off. | Hard lock |
+| Tutor rules | The guide's instructions and a "Project tutor" output style say never to write code: ask, hint, explain, and only when you're really stuck give the answer in plain words. | Strong steering, not a guarantee |
+| Slip log | A `Stop` hook (`.claude/hooks/no-code-reply.sh`) checks each reply for a fenced code block. If it finds one, it writes the reply to `.claude/guide-slips.log` and asks the guide to take it back. | Catches slips, can't unshow one |
+| In-page chat | The app removes every fenced code block from the API guide's replies before they're shown or saved (`project/CodeBlockFilter.java`). | Hard lock for code blocks |
+
+What it can't promise: a reply can still slip a line of code in before the log
+catches it, and nothing stops a separate Claude chat. Claude Code runs a folder's
+hooks only after you trust the folder, so say yes when it asks. What backs up the
+claim for an employer: small commits through the weekend, an empty slip log
+(commit the `.claude` folder so anyone can see the guard was on), and explaining
+any line in an interview. Official generators such as Spring Initializr, Vite's
+templates and `dotnet new` are fine, as for any developer: they write the skeleton,
+not your code.
+
+The hook scripts and the output style are in `src/main/resources/launcher/`, and
+`NoCodeGuardTest` runs them with bash and jq.
 
 ### In the page (Claude API)
 
 Each course project also has a chat with Claude on its project page. It knows the
 project's brief, milestones, folder layout and your IDE, and its instructions keep
-it on that project: it gives the next step and hints instead of writing the project
-for you, and steers back when the talk drifts to something else. Each project keeps
-its own conversation; **Start over** clears it.
+it on that project: it asks, hints and explains instead of writing code, and
+steers back when the talk drifts to something else. Any fenced code block in its
+replies is removed before you see it. Each project keeps its own conversation;
+**Start over** clears it.
 
 **It needs your own Anthropic API key, and every message is paid API usage.** It is
 off until you add a key.

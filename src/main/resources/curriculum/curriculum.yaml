@@ -1,54 +1,261 @@
-# AP's knowledge-path curriculum.
+# AP's hireable-skills curriculum.
 #
-# Course picks, weeks (planned at 6 hours a week) and projects come from the
-# plan "AP's personal CS degree plan". The prerequisite arrows are a first
-# draft: edit them freely.
+# The plan is "Hireable skills plan" in the doc "AP's personal CS degree plan" (Dec 29, 2026).
+# A short interview section comes first, then modules picked from what junior job postings ask
+# for. Every module ends in a weekend project built by hand, and the projects grow one system:
+# CribTrack, a tool crib and calibration tracker for a manufacturing shop.
 #
-# Each course gets one lesson per week ("Week 1", "Week 2", ...) unless you
-# list your own lesson titles under "lessons".
+# Weeks are planned at 6 hours a week: Module 0 gets all 6, and every later module gets 5,
+# with 1 hour a week kept for interview practice (the weekly timed challenge and Review).
 #
-# "credit" marks what's already done from earlier work, with the evidence:
-# "project", "lessons" (by number) or "everything" count as done; "projectSoFar"
-# only notes what part of a project is done. Quizzes stay open as a check.
+# "credit" marks what's already done from earlier work, with the evidence: "project",
+# "lessons" (by number) or "everything" count as done; "projectSoFar" only notes what part of
+# a project is done. Quizzes stay open as a check. Credit shortens lessons, never projects:
+# every weekend project here is new and done by hand.
+#
+# Course numbers are the module numbers in the plan, so the first one is 0. The ids "dsa" and
+# "tools" are kept from the first plan so your progress and readings carry over.
 
 hoursPerWeek: 6
 
 stages:
   - number: 1
-    title: Foundations
+    title: Interview prep
   - number: 2
-    title: Systems and the home lab
+    title: Core skills
   - number: 3
-    title: Security track
+    title: Building the full stack
   - number: 4
-    title: Software craft
+    title: Shipping it
   - number: 5
-    title: Capstone
+    title: Running it
 
 courses:
-  # Stage 1: Foundations (44 weeks)
+  # Stage 1: Interview prep (7 weeks)
+  - id: dsa
+    number: 0
+    stage: 1
+    title: Interview core
+    materials: Tech Interview Handbook (algorithms pages); the NeetCode 150 problem list; Open Data Structures, Java edition
+    weeks: 7
+    project: "Interview kit: an LRU cache, a heap and a grid search in Java, with tests"
+    prerequisites: []
+    lessons:
+      - Analyzing algorithms and Big-O
+      - Arrays and array-backed lists
+      - Stacks, queues and deques
+      - Linked lists
+      - Hash maps and sets
+      - Strings, two pointers and sliding windows
+      - Recursion, sorting and binary search
+      - Trees, binary search trees and traversals
+      - "Graphs: breadth-first and depth-first search"
+      - Heaps and top-k problems
+      - A first look at dynamic programming
+      - "Interview day: talking through a problem, object-oriented design and STAR stories"
+
+  # Stage 2: Core skills (21 weeks)
   - id: tools
     number: 1
-    stage: 1
-    title: Tools of the trade
-    materials: MIT "The Missing Semester" (shell, Git, editors, debugging)
-    weeks: 4
-    project: Put MadManager, the cert-to-form demo and MadFlows on GitHub with READMEs
-    prerequisites: []
+    stage: 2
+    title: Linux, networking and Git
+    materials: MIT "The Missing Semester"; the Arch Wiki and Debian docs; Pro Git
+    weeks: 5
+    project: "Lab ops toolkit: health checks and backups for the HP 8300"
+    prerequisites: [dsa]
     lessons:
       - The shell and the filesystem
       - Shell scripting and data wrangling
       - Editors, debugging and your environment
       - Git and GitHub
+      - Processes, services and systemd timers
+      - "Networking basics: IP, ports, DNS and HTTP"
     credit:
-      project: "Done Dec 26, 2026: MadManager, cert-to-form, madflows-site and CanWeTalk are on GitHub, each with a README merged through a pull request."
       lessons:
         1: "You use Linux every day (an Omarchy desktop and a Debian server) and set up the HP 8300 over SSH in Dec 2026."
         4: "Ten pull requests reviewed and merged across five repos in Dec 2026, plus branches and a read-only deploy key on the 8300."
 
-  - id: discrete-math
+  - id: sql
     number: 2
-    stage: 1
+    stage: 2
+    title: SQL and PostgreSQL
+    materials: The PostgreSQL documentation and tutorial; SQLBolt; Select Star SQL
+    weeks: 6
+    project: CribTrack database
+    prerequisites: [tools]
+    lessons:
+      - Modeling tables and keys
+      - Joins and GROUP BY
+      - Subqueries, CTEs and window functions
+      - Indexes and EXPLAIN
+      - Transactions and constraints
+      - Common SQL interview questions
+    credit:
+      lessons:
+        1: "MadManager (7 migrations, multi-tenant tables) and CanWeTalk both have PostgreSQL schemas you designed in Dec 2026."
+        5: "MadManager and CanWeTalk use row-level security, constraints and server-side functions, with pgTAP tests."
+
+  - id: spring-boot
+    number: 3
+    stage: 2
+    title: Java and Spring Boot
+    materials: The spring.io guides; the Spring Boot reference documentation; Baeldung
+    weeks: 10
+    project: CribTrack API
+    prerequisites: [sql]
+    lessons:
+      - Spring Boot and dependency injection
+      - REST and HTTP design
+      - Controllers, validation and error handling
+      - Data access with Spring Data and Flyway
+      - Testing with JUnit, MockMvc and Testcontainers
+      - Configuration, profiles and logging
+
+  # Stage 3: Building the full stack (24 weeks)
+  - id: python
+    number: 4
+    stage: 3
+    title: Python automation
+    materials: Automate the Boring Stuff with Python (free online); the official Python tutorial and docs
+    weeks: 7
+    project: "Crib bot: overdue and calibration reports"
+    prerequisites: [spring-boot]
+    lessons:
+      - Python for a Java programmer
+      - Files, CSV and JSON
+      - Calling HTTP APIs with requests
+      - Command-line tools with argparse and logging
+      - Testing with pytest
+      - Virtual environments and packaging
+
+  - id: web-frontend
+    number: 5
+    stage: 3
+    title: "Web front end: JavaScript, TypeScript and React"
+    materials: MDN Web Docs; The Odin Project; react.dev; the TypeScript Handbook
+    weeks: 10
+    project: CribTrack web
+    prerequisites: [spring-boot]
+    lessons:
+      - HTML and CSS layout
+      - Modern JavaScript and the DOM
+      - Fetch, promises and async
+      - TypeScript basics
+      - React components, state and effects
+      - Forms, routing and tests with Vitest
+
+  - id: app-security
+    number: 6
+    stage: 3
+    title: Web app security
+    materials: The OWASP Top 10; PortSwigger Web Security Academy (free labs); the Spring Security reference
+    weeks: 7
+    project: Lock down CribTrack, then attack it
+    prerequisites: [python, web-frontend]
+    lessons:
+      - The OWASP Top 10 in plain terms
+      - Logins, sessions, password hashing and tokens
+      - Roles and authorization
+      - Injection, XSS and CSRF
+      - Handling secrets
+      - Testing your own app with Burp or ZAP
+
+  # Stage 4: Shipping it (12 weeks)
+  - id: docker
+    number: 7
+    stage: 4
+    title: Docker
+    materials: The Docker documentation (get-started guide and reference)
+    weeks: 6
+    project: CribTrack in containers
+    prerequisites: [app-security]
+    lessons:
+      - Images, containers and layers
+      - Dockerfiles and multi-stage builds
+      - Compose, networks and volumes
+      - Health checks, non-root users and image size
+      - Registries and tags
+
+  - id: ci-cd
+    number: 8
+    stage: 4
+    title: CI/CD with GitHub Actions
+    materials: The GitHub Actions documentation
+    weeks: 6
+    project: CribTrack pipeline
+    prerequisites: [docker]
+    lessons:
+      - CI ideas and branch protection
+      - Workflows, jobs and caching
+      - Service containers for tests
+      - Building and pushing images to GitHub's container registry
+      - Safe deploys with secrets and rollbacks
+
+  # Stage 5: Running it (24 weeks)
+  - id: monitoring
+    number: 9
+    stage: 5
+    title: Monitoring and incident response
+    materials: The Prometheus and Grafana documentation; Google's "Site Reliability Engineering" book (free online)
+    weeks: 6
+    project: Watch CribTrack, then break it on purpose
+    prerequisites: [ci-cd]
+    lessons:
+      - Logs, metrics and traces
+      - Prometheus and exporters
+      - Grafana dashboards
+      - Alerts that aren't noisy
+      - Incident response, runbooks and postmortems
+
+  - id: cloud
+    number: 10
+    stage: 5
+    title: Cloud and Terraform on AWS
+    materials: AWS Skill Builder (free courses); HashiCorp's Terraform tutorials
+    weeks: 9
+    project: CribTrack in the cloud
+    prerequisites: [monitoring]
+    lessons:
+      - "Cloud basics: regions, IAM, VPCs and cost"
+      - EC2, S3 and security groups
+      - "Terraform: state, plan and apply"
+      - Cloud-init and secrets
+      - Cost control and teardown
+
+  - id: kubernetes
+    number: 11
+    stage: 5
+    title: Kubernetes
+    materials: The Kubernetes documentation's tutorials; the k3s documentation
+    weeks: 9
+    project: CribTrack on Kubernetes
+    prerequisites: [monitoring]
+    lessons:
+      - Why Kubernetes
+      - Pods, deployments and services
+      - Config, secrets and storage
+      - Ingress and health probes
+      - Jobs, CronJobs and rolling updates
+      - Helm basics
+
+  # Elective: picked because Madison listings ask for C# and .NET often.
+  - id: dotnet
+    optional: true
+    title: "Elective: C# and ASP.NET Core"
+    materials: Microsoft Learn's C# and ASP.NET Core learning paths
+    weeks: 9
+    project: CribTrack API in .NET
+    prerequisites: [spring-boot, docker, ci-cd]
+    lessons:
+      - C# for a Java programmer
+      - ASP.NET Core minimal APIs and controllers
+      - Entity Framework Core
+      - Testing with xUnit
+      - Authentication in ASP.NET Core
+
+  # Optional deep dives from the first plan, off the core path.
+  - id: discrete-math
+    optional: true
     title: Discrete math
     materials: MIT Mathematics for Computer Science (OCW lectures + free textbook)
     weeks: 19
@@ -75,164 +282,78 @@ courses:
       - "Probability: sample spaces and events"
       - Conditional probability, independence and expectation
 
-  - id: dsa
-    number: 3
-    stage: 1
-    title: Data structures and algorithms
-    materials: Stanford Algorithms Parts 1-2 (Roughgarden); Open Data Structures, Java edition
-    weeks: 21
-    project: A Java library of the core structures with tests and Big-O notes
-    prerequisites: [tools, discrete-math]
-    lessons:
-      - Analyzing algorithms and Big-O
-      - Arrays and array-backed lists
-      - Stacks, queues and deques
-      - Linked lists
-      - "Divide and conquer: merge sort and recurrences"
-      - The master method
-      - Quicksort and randomized algorithms
-      - Selection and the sorting lower bound
-      - Hash tables
-      - Binary search trees
-      - Balanced search trees
-      - Heaps and priority queues
-      - "Graphs: representations and breadth-first search"
-      - Depth-first search, topological sort and strong components
-      - "Dijkstra's shortest paths"
-      - "Greedy algorithms: scheduling and Huffman codes"
-      - Minimum spanning trees and union-find
-      - "Dynamic programming: knapsack and independent sets"
-      - "Dynamic programming: sequence alignment and optimal BSTs"
-      - "Shortest paths again: Bellman-Ford and Floyd-Warshall"
-      - NP-completeness and what to do about it
-
-  # Stage 2: Systems and the home lab (59 weeks)
   - id: architecture
-    number: 4
-    stage: 2
+    optional: true
     title: Computer architecture
     materials: Nand2Tetris Parts I and II (build a computer from logic gates up)
     weeks: 19
     project: Your Nand2Tetris computer and assembler on GitHub
-    prerequisites: [tools]
+    prerequisites: []
 
   - id: os
-    number: 5
-    stage: 2
+    optional: true
     title: Operating systems
     materials: "Operating Systems: Three Easy Pieces (free book + homework)"
     weeks: 16
     project: "Turn the HP Elite 8300 into a Linux server: users, services, cron, backups"
-    prerequisites: [architecture]
+    prerequisites: []
     credit:
       project: "Done Dec 27, 2026: Debian 13 on the HP 8300 with key-only SSH, no root password, ufw, Tailscale, Docker services that come back after a reboot, and nightly database backups."
 
   - id: networking
-    number: 6
-    stage: 2
-    title: Networking
+    optional: true
+    title: Networking in depth
     materials: "Kurose & Ross, Computer Networking: A Top-Down Approach (lectures + Wireshark labs)"
     weeks: 13
     project: Split the home lab into its own network segment; annotated packet captures
-    prerequisites: [tools]
+    prerequisites: []
     credit:
       projectSoFar: "Started Dec 27, 2026: the pentest lab runs on its own Docker networks, reachable only through a Tailscale gateway that lets in just the ThinkPad. Still to do: annotated packet captures."
 
-  - id: databases
-    number: 7
-    stage: 2
-    title: Databases
-    materials: "Stanford Databases (edX: modeling, SQL, semistructured data)"
-    weeks: 11
-    project: Design the learning app's PostgreSQL schema
-    prerequisites: [dsa]
-    credit:
-      project: "Covered by your own apps instead of the learning app's schema: MadManager (7 migrations, multi-tenant row-level security, 77 pgTAP tests) and CanWeTalk (row-level security on every table, server-side functions, pgTAP tests)."
-
-  # Stage 3: Security track (56 weeks)
   - id: security-foundations
-    number: 8
-    stage: 3
-    title: Security foundations
+    optional: true
+    title: Security foundations and Security+
     materials: RIT Cybersecurity Fundamentals (edX); Security+ SY0-701 objectives; Professor Messer's free Security+ videos
     weeks: 13
     project: Harden the home server; central logging; a written threat model
-    prerequisites: [os, networking]
+    prerequisites: []
     credit:
       projectSoFar: "Started Dec 27, 2026: the 8300 has key-only SSH, no root password, ufw allowing only SSH, and its apps are reachable only over Tailscale. Still to do: central logging and a written threat model."
 
-  - id: web-security
-    number: 9
-    stage: 3
-    title: Web security
-    materials: PortSwigger Web Security Academy (free labs)
-    weeks: 13
-    project: Lab writeups; run OWASP Juice Shop on the server and attack it from the ThinkPad
-    prerequisites: [security-foundations, databases]
-    credit:
-      projectSoFar: "Started Dec 27, 2026: 11 target containers run on the 8300 and you attack them from the ThinkPad. Still to do: Juice Shop and the lab writeups."
-
   - id: pentesting
-    number: 10
-    stage: 3
+    optional: true
     title: Penetration testing
     materials: HTB Academy free Information Security Foundations path, then the Penetration Tester path
     weeks: 21
     project: Full pentest of your own lab, written up as a professional report
-    prerequisites: [web-security]
+    prerequisites: [security-foundations]
+    credit:
+      projectSoFar: "Started Dec 27, 2026: 11 target containers run on the 8300 and you attack them from the ThinkPad. Still to do: the full pentest and the report."
 
   - id: cryptography
-    number: 11
-    stage: 3
+    optional: true
     title: Cryptography
     materials: Dan Boneh, Cryptography I (Coursera, free to audit)
     weeks: 9
     project: Implement and then break a toy cipher in a notebook
-    prerequisites: [discrete-math, security-foundations]
-
-  # Stage 4: Software craft (44 weeks)
-  - id: software-engineering
-    number: 12
-    stage: 4
-    title: Software engineering and full stack
-    materials: "UBC Software Engineering: Introduction (edX); Full Stack Open"
-    weeks: 24
-    project: Tests, CI and code review on the learning app repo
-    prerequisites: [dsa, databases]
-    credit:
-      projectSoFar: "Started Dec 2026: the learning app repo has unit and integration tests and CI on every pull request, and you review and merge its pull requests. Still to do: writing tests and reviewing code yourself."
+    prerequisites: [discrete-math]
 
   - id: programming-languages
-    number: 13
-    stage: 4
+    optional: true
     title: Programming languages
     materials: University of Washington Programming Languages (Grossman)
     weeks: 15
     project: A tiny interpreter
-    prerequisites: [dsa]
+    prerequisites: []
 
   - id: ethics
-    number: 14
-    stage: 4
+    optional: true
     title: Ethics and privacy
     materials: "OSSU's ethics set: Ethics, Technology and Engineering; Intro to IP; Data Privacy Fundamentals"
     weeks: 5
     project: Short written reflections
     prerequisites: []
 
-  # Stage 5: Capstone (16 weeks)
-  - id: capstone
-    number: 15
-    stage: 5
-    title: Capstone
-    materials: Your own notes and the earlier stages
-    weeks: 16
-    project: Build the learning app and self-host it on the home server
-    prerequisites: [pentesting, software-engineering]
-    credit:
-      everything: "Done Dec 26 to 27, 2026: the learning app is built (with Claude) and self-hosted on the HP 8300 behind Tailscale, with HTTPS, nightly backups and CI."
-
-  # Optional courses, left out of the knowledge path.
   - id: calculus
     optional: true
     title: Calculus I-II

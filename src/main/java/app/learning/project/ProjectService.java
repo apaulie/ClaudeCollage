@@ -121,7 +121,11 @@ public class ProjectService {
         List<GuideMessage> conversation = conversationToSend(course.id(), message, sentAt);
         String systemPrompt = GuidePrompt.build(course, stageLabel(course), project, ide(), GuideSurface.WEB_CHAT);
 
-        GuideReply reply = guideModel.reply(systemPrompt, conversation);
+        GuideReply modelReply = guideModel.reply(systemPrompt, conversation);
+
+        // The guide never writes code: any code block is taken out before it's shown or saved.
+        String replyText = CodeBlockFilter.removeCodeBlocks(modelReply.text());
+        GuideReply reply = new GuideReply(replyText, modelReply.declined());
 
         messages.insert(course.id(), GuideRole.USER, message, sentAt);
         messages.insert(course.id(), GuideRole.ASSISTANT, reply.text(), clock.instant());
