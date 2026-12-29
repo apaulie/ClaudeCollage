@@ -1,0 +1,37 @@
+title: CribTrack database
+summary: |
+  The PostgreSQL database for CribTrack, a tool crib and calibration tracker for a
+  manufacturing shop. It holds tools, employees, checkouts and calibration records, with
+  constraints that keep the data honest, numbered migration files, a seed script, and 15
+  report queries that answer the questions a crib attendant really asks. Every later
+  CribTrack project builds on this schema.
+language: PostgreSQL and Bash
+scaffold: postgres-sql
+folder: cribtrack-db
+goals:
+  - Tables for tools, employees, checkouts and calibration records, with primary and foreign keys
+  - Constraints that stop bad data, such as a partial unique index so a tool can't be checked out twice at once
+  - Numbered migration files that build the schema from empty, in order
+  - A Bash script that resets the database and seeds it from CSV files
+  - Fifteen report queries, including overdue checkouts, calibrations due in 30 days and top borrowers with a window function
+  - An EXPLAIN note on at least two queries, before and after adding an index
+  - pg_dump added to the Lab ops nightly backup
+milestones:
+  - title: Run PostgreSQL and set up the repository
+    detail: A local PostgreSQL, the folder layout and a first commit.
+  - title: Model the tables
+    detail: Draw the four tables and how they connect on paper first, then write the first migration.
+  - title: Constraints
+    detail: Checks, foreign keys and the partial unique index, each tested by trying to insert bad data.
+  - title: Seed data
+    detail: CSV files for about 50 tools and 10 employees, and the reset-and-seed script.
+  - title: The 15 report queries
+    detail: One file per question, each starting with a comment that says what it answers.
+  - title: Indexes and EXPLAIN
+    detail: Pick two slow-looking queries, read their plans, add an index, and write down what changed.
+  - title: The nightly backup
+    detail: Add a pg_dump step to the Lab ops backup script through a pull request in that repo.
+outOfScope:
+  - An application or API, which comes in Module 3
+  - ORMs; this project is plain SQL
+  - The guide writing any code; it asks, hints and explains, and you write every line

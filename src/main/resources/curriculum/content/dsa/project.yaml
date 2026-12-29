@@ -1,29 +1,34 @@
-title: Data structures library
+title: Interview kit
 summary: |
-  A Java library of the core data structures from this course, each with unit tests
-  and a short note on its running times. Building them yourself is how the Big-O
-  numbers stop being facts to memorize.
+  A Java library of the structures that interviews ask about most, each built by hand,
+  tested, and explained in a Big-O note: an LRU cache, a binary min-heap, and a grid graph
+  that finds the shortest path across a shop floor. It also holds 10 practice problems
+  you solved, with your own notes on the pattern each one uses. The later CribTrack
+  projects reuse these ideas, starting with the heap behind the calibration due list.
 language: Java 21 with Maven and JUnit 5
 scaffold: java-maven-library
-folder: dsa-library
+folder: interview-kit
 goals:
-  - An array-backed list, a circular queue, a linked list, a binary search tree, a hash table and a heap, each in its own class
-  - Tests for normal use, empty structures and edge cases such as resizing
-  - A Big-O table in the README for every operation, with a sentence on why
+  - An LRU cache built from a hash map and a doubly linked list, with get and put in O(1)
+  - A binary min-heap on an array, with add, peek and poll in O(log n) or better
+  - A grid graph that finds the shortest path between two cells with breadth-first search, going around blocked cells
+  - Tests for normal use, empty structures and edge cases, all passing with mvn test
+  - A README with a Big-O table for every operation and a sentence on why each bound holds
+  - Ten solved practice problems in a problems/ folder, each with the pattern it uses and its Big-O
 milestones:
   - title: Set up the Maven project
     detail: Standard layout, JUnit 5, a passing empty build and a first commit.
-  - title: ArrayStack with resizing
-    detail: get, set, add and remove at an index, doubling when full. Tests first.
-  - title: ArrayQueue as a circular array
-    detail: add and remove with modular index arithmetic, plus resizing.
-  - title: A doubly linked list with a dummy node
-    detail: add and remove at both ends, and an iterator.
-  - title: Hash table, binary search tree and heap
-    detail: One at a time, as the matching lessons come up.
-  - title: The README's Big-O table
-    detail: One row per operation, with the reason for each bound.
+  - title: The LRU cache
+    detail: A hash map from key to node, plus a doubly linked list in use order. Write the tests first.
+  - title: The binary min-heap
+    detail: An array-backed heap with sift-up and sift-down, plus tests for duplicates and an empty heap.
+  - title: Shortest path on a shop-floor grid
+    detail: A grid of open and blocked cells, breadth-first search from start to goal, and the path it found.
+  - title: Ten practice problems
+    detail: Two pointers, sliding window, hash map, stack, binary search, tree, graph, heap, dynamic programming and one of your choice.
+  - title: The README
+    detail: What's in the kit, how to run the tests, and the Big-O table with reasons.
 outOfScope:
   - Using java.util collections in place of writing the structure (they're fine in tests)
   - Frameworks, web servers or databases
-  - Writing whole classes for him; the guide gives the next step and a hint
+  - The guide writing any code; it asks, hints and explains, and you write every line

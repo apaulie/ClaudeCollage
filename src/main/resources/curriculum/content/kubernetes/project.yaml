@@ -1,0 +1,35 @@
+title: CribTrack on Kubernetes
+summary: |
+  Run CribTrack on k3s, a small Kubernetes, on the HP 8300. The API and the web app become
+  Deployments, PostgreSQL a StatefulSet with its own volume, and the bot and the backups
+  CronJobs. Health probes use the Actuator endpoints from Module 9, Prometheus scrapes
+  it, the pipeline deploys it, and you show a rolling update with no downtime.
+language: Kubernetes YAML, k3s, kubectl and Helm
+scaffold: kubernetes-k3s
+folder: cribtrack-k8s
+goals:
+  - k3s running on the 8300, with the pentest lab turned off while it runs
+  - Deployments and Services for the API and the web app, with resource requests and limits
+  - PostgreSQL as a StatefulSet with a persistent volume
+  - A Secret and a ConfigMap, with no secret values in Git
+  - An Ingress that serves the web app and the API on one host name
+  - Liveness and readiness probes on the API's Actuator health endpoints
+  - CronJobs for the bot and the nightly backup
+  - The Module 8 pipeline deploying with kubectl, and a rolling update with no failed requests
+milestones:
+  - title: Install k3s
+    detail: Stop the pentest lab, install k3s, and check the node with kubectl.
+  - title: PostgreSQL as a StatefulSet
+    detail: A volume claim, a Secret for the password, and a check that data survives a pod restart.
+  - title: The API and the web app
+    detail: Deployments, Services and probes, using the images from ghcr.io.
+  - title: Ingress
+    detail: One host name, with paths for the web app and the API.
+  - title: CronJobs
+    detail: The bot each morning and the backup each night.
+  - title: Deploy from the pipeline
+    detail: A deploy job that applies the manifests, then a rolling update while a loop of curl requests runs.
+outOfScope:
+  - Managed Kubernetes in the cloud
+  - Service meshes and operators
+  - The guide writing any code; it asks, hints and explains, and you write every line

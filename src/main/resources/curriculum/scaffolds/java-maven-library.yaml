@@ -2,17 +2,19 @@ title: Java library with Maven and JUnit
 tree: |
   ~/projects/{{folder}}/
     pom.xml                      what Maven needs to build and test it
-    README.md                    what's in the library and how to run the tests
+    README.md                    what's in the library, how to run the tests, the Big-O table
     .gitignore                   keeps build output (target/) out of Git
+    problems/                    one Markdown file per practice problem, with your notes
     src/
       main/java/{{packagePath}}/
-        ArrayStack.java          one file per data structure
+        LruCache.java            one file per data structure
         ...
       test/java/{{packagePath}}/
-        ArrayStackTest.java      one test file per data structure
+        LruCacheTest.java        one test file per data structure
         ...
 # Empty directories the launcher script makes inside ~/projects/{{folder}}.
 folders:
+  - problems
   - src/main/java/{{packagePath}}
   - src/test/java/{{packagePath}}
 steps:

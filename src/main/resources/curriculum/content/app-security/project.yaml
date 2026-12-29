@@ -1,0 +1,37 @@
+title: Lock down CribTrack, then attack it
+summary: |
+  Add real logins and roles to CribTrack, then attack it yourself from the ThinkPad in
+  your pentest lab. The API gets Spring Security with three roles, the web app gets a
+  login page and protected routes, and the bot gets its own API token. Tests prove the
+  roles hold, and a short write-up records two findings from your own attack and how you
+  fixed them.
+language: Spring Security, React, Python, Burp Suite or OWASP ZAP
+scaffold: cribtrack-repos
+folder: cribtrack-api
+goals:
+  - A users migration with hashed passwords and three roles - attendant, technician and admin
+  - Spring Security on the API with a login, sessions or tokens, and rules per role
+  - Tests proving a technician can't retire a tool and an attendant can't manage users
+  - A login page and protected routes in the web app
+  - An API token for the bot, kept out of Git
+  - A scan and manual tests with Burp or ZAP from the ThinkPad, against a copy on the lab network
+  - A write-up of two findings, how you found them and the fix for each
+milestones:
+  - title: Users and roles in the database
+    detail: A new migration in the API, and seed users for each role.
+  - title: Spring Security in the API
+    detail: Password hashing, the login, and the rules for each endpoint.
+  - title: Tests for the roles
+    detail: One test per rule, for both an allowed and a refused user.
+  - title: The web app's login
+    detail: A login page, protected routes and logging out, through a pull request in the web repo.
+  - title: The bot's token
+    detail: A token for the bot read from the environment, through a pull request in the bot repo.
+  - title: Attack it
+    detail: Run a copy on the lab network, scan it with ZAP or Burp from the ThinkPad, and try the OWASP Top 10 by hand.
+  - title: Fix and write up
+    detail: Fix two findings with tests that would have caught them, and write them up in the API repo.
+outOfScope:
+  - Attacking anything except your own copy on the lab network
+  - Outside login providers such as Google or Okta
+  - The guide writing any code; it asks, hints and explains, and you write every line

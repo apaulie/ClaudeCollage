@@ -1,0 +1,44 @@
+title: The CribTrack repositories side by side
+tree: |
+  ~/projects/
+    cribtrack-db/                Module 2
+    cribtrack-api/               Module 3
+    cribtrack-bot/               Module 4
+    cribtrack-web/               Module 5
+    cribtrack-deploy/            Module 7 on: Compose, monitoring, runbooks
+    lab-ops/                     Module 1
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders: []
+steps:
+  - title: Check every repository is here and clean
+    explain: |
+      This project changes several of your earlier repositories. Each one should be on
+      main with nothing uncommitted before you start, so every change goes in as its own
+      pull request.
+    commands: |
+      cd ~/projects
+      for repository in lab-ops cribtrack-db cribtrack-api cribtrack-bot cribtrack-web cribtrack-deploy; do
+          if [ -d "$repository" ]; then
+              echo "== $repository"
+              git -C "$repository" status --short --branch
+          else
+              echo "== $repository: not here yet"
+          fi
+      done
+  - title: Bring main up to date in each one
+    explain: Pull before you branch, so your pull requests don't start from an old main.
+    commands: |
+      cd ~/projects
+      for repository in lab-ops cribtrack-db cribtrack-api cribtrack-bot cribtrack-web cribtrack-deploy; do
+          if [ -d "$repository" ]; then
+              git -C "$repository" switch main
+              git -C "$repository" pull --ff-only
+          fi
+      done
+  - title: Make a branch where you start
+    explain: |
+      Name branches for what they do, such as `add-roles` or `add-ci`. The guide starts
+      in ~/projects/{{folder}}, and it can read the other repositories beside it.
+    commands: |
+      cd ~/projects/{{folder}}
+      git switch -c your-branch-name

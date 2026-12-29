@@ -18,19 +18,34 @@ class CurriculumLoaderTest {
                 loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
 
         assertThat(curriculum.stages()).hasSize(5);
-        assertThat(curriculum.coreCourses()).hasSize(15);
+        assertThat(curriculum.coreCourses())
+                .extracting(Course::id)
+                .containsExactly(
+                        "dsa",
+                        "tools",
+                        "sql",
+                        "spring-boot",
+                        "python",
+                        "web-frontend",
+                        "app-security",
+                        "docker",
+                        "ci-cd",
+                        "monitoring",
+                        "cloud",
+                        "kubernetes");
         assertThat(curriculum.optionalCourses())
                 .extracting(Course::id)
-                .containsExactly("calculus", "linear-algebra", "probability", "theory");
-        assertThat(curriculum.coreWeeks()).isEqualTo(219);
-        assertThat(curriculum.stageWeeks(1)).isEqualTo(44);
-        assertThat(curriculum.stageWeeks(2)).isEqualTo(59);
-        assertThat(curriculum.stageWeeks(3)).isEqualTo(56);
-        assertThat(curriculum.stageWeeks(4)).isEqualTo(44);
-        assertThat(curriculum.stageWeeks(5)).isEqualTo(16);
+                .startsWith("dotnet", "discrete-math")
+                .contains("pentesting", "calculus", "theory");
+        assertThat(curriculum.coreWeeks()).isEqualTo(88);
+        assertThat(curriculum.stageWeeks(1)).isEqualTo(7);
+        assertThat(curriculum.stageWeeks(2)).isEqualTo(21);
+        assertThat(curriculum.stageWeeks(3)).isEqualTo(24);
+        assertThat(curriculum.stageWeeks(4)).isEqualTo(12);
+        assertThat(curriculum.stageWeeks(5)).isEqualTo(24);
         assertThat(curriculum.coreCourses())
                 .extracting(Course::number)
-                .containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+                .containsExactly(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
         assertThat(curriculum.coreCourses()).allMatch(Course::hasProject);
     }
 
@@ -40,14 +55,14 @@ class CurriculumLoaderTest {
                 loader.load(getClass().getResourceAsStream("/curriculum/curriculum.yaml"), "curriculum.yaml");
 
         Credit tools = curriculum.course("tools").orElseThrow().credit();
-        assertThat(tools.coversProject()).isTrue();
         assertThat(tools.lessons().keySet()).containsExactlyInAnyOrder(1, 4);
+        assertThat(curriculum.course("sql").orElseThrow().credit().lessons().keySet())
+                .containsExactlyInAnyOrder(1, 5);
         assertThat(curriculum.course("os").orElseThrow().credit().coversProject())
                 .isTrue();
-        assertThat(curriculum.course("databases").orElseThrow().credit().coversProject())
-                .isTrue();
-        assertThat(curriculum.course("capstone").orElseThrow().credit().coversEverything())
-                .isTrue();
+
+        // Credit shortens lessons, never projects: every weekend project is new and done by hand.
+        assertThat(curriculum.coreCourses()).noneMatch(course -> course.credit().coversProject());
 
         Credit networking = curriculum.course("networking").orElseThrow().credit();
         assertThat(networking.coversProject()).isFalse();

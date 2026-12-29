@@ -1,0 +1,35 @@
+title: CribTrack web
+summary: |
+  A React and TypeScript app for the crib counter: a searchable tool list, checkout and
+  return forms with validation, and a calibration due page. It talks to the CribTrack
+  API, and you add paging and CORS to the API so it can.
+language: TypeScript, React and Vite
+scaffold: react-vite
+folder: cribtrack-web
+goals:
+  - A tool list with search and paging, fed by the API
+  - Checkout and return forms that validate input and show the API's errors in plain words
+  - A calibration due page sorted by due date, with overdue items marked
+  - Routing between the pages, and loading and error states on each
+  - TypeScript types for every API response, with no any
+  - Component tests with Vitest and Testing Library
+  - Paging and CORS added to the API through a pull request in that repo
+milestones:
+  - title: Generate the project
+    detail: Vite's React and TypeScript template, a passing build and a first commit.
+  - title: Types and an API client
+    detail: Types that match the API's JSON, and one module that does every fetch.
+  - title: The tool list
+    detail: Search with a short debounce, paging, and loading and error states.
+  - title: Checkout and return
+    detail: Controlled forms, validation, and the API's error format shown to the user.
+  - title: The calibration due page
+    detail: Sorted by due date, with overdue items marked.
+  - title: Paging and CORS in the API
+    detail: A small pull request in the API repo, with tests.
+  - title: Tests and README
+    detail: Vitest tests for the forms, and how to run it against a local API.
+outOfScope:
+  - Logins, which come in Module 6
+  - Component libraries that hide the HTML and CSS; plain CSS or one small stylesheet
+  - The guide writing any code; it asks, hints and explains, and you write every line

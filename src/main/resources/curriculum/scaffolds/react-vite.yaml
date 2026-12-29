@@ -1,0 +1,39 @@
+title: React and TypeScript app with Vite
+tree: |
+  ~/projects/{{folder}}/
+    package.json                 made by Vite's template
+    index.html
+    README.md
+    src/
+      main.tsx
+      api/                       types for the API's JSON and the one client module
+      pages/                     tool list, checkout and return, calibration due
+      components/
+    tests/
+# Empty directories the launcher script makes inside ~/projects/{{folder}}.
+folders: []
+steps:
+  - title: Check Node.js
+    explain: Vite needs a current Node.js. If `node` isn't found, `sudo pacman -S nodejs npm` on Omarchy.
+    commands: |
+      node --version
+      npm --version
+  - title: Generate the project with Vite
+    explain: |
+      Vite's official React and TypeScript template writes the build setup and a sample
+      page, not your app. Delete the sample once the build works.
+    commands: |
+      cd ~/projects
+      npm create vite@latest {{folder}} -- --template react-ts
+      cd ~/projects/{{folder}}
+      npm install
+  - title: Run the empty build
+    explain: It should finish without errors before you change anything.
+    commands: |
+      npm run build
+  - title: Start Git
+    explain: Commit the template as it came, so your own work starts as its own commits.
+    commands: |
+      git init
+      git add .
+      git commit -m "Project skeleton from Vite's React and TypeScript template"

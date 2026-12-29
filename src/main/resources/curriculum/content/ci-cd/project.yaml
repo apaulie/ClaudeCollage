@@ -1,0 +1,33 @@
+title: CribTrack pipeline
+summary: |
+  GitHub Actions workflows that test every pull request in every CribTrack repo and, on
+  each merge, build the images, push them to GitHub's container registry, deploy to the
+  HP 8300 over Tailscale, run the smoke test and roll back if it fails.
+language: GitHub Actions (YAML), Docker and Bash
+scaffold: cribtrack-repos
+folder: cribtrack-deploy
+goals:
+  - A workflow in the API repo that runs the JUnit and Testcontainers tests on every pull request
+  - Workflows for the bot (pytest) and the web app (type check, tests and build)
+  - An image scan, such as Trivy, that fails the build on critical problems
+  - On merge to main, images built and pushed to ghcr.io with a tag per commit
+  - A deploy job that reaches the 8300 over Tailscale, pulls the new images, restarts the stack and runs the smoke test
+  - A rollback to the last good tag when the smoke test fails
+  - Branch protection so main only changes through a passing pull request
+milestones:
+  - title: CI for the API
+    detail: Checkout, Java, the Maven cache and mvn verify, with Testcontainers.
+  - title: CI for the bot and the web app
+    detail: One workflow in each repo, each through a pull request.
+  - title: Image builds and the scan
+    detail: Build on every pull request, push only from main, and scan before pushing.
+  - title: Deploy over Tailscale
+    detail: An auth key stored as a secret, then compose pull and up on the 8300.
+  - title: Smoke test and rollback
+    detail: Run the Module 3 smoke test after deploying, and go back to the last good tag if it fails.
+  - title: Branch protection and README
+    detail: Required checks on main, and a diagram of the pipeline in the deploy README.
+outOfScope:
+  - Self-hosted runners on the 8300
+  - Other CI services such as Jenkins
+  - The guide writing any code; it asks, hints and explains, and you write every line
