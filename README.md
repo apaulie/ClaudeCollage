@@ -29,6 +29,7 @@ The screenshots show sample data from a local run, not real study history.
 | **Review** | One card at a time: question, *Show answer*, then *Again / Hard / Good / Easy*, each showing when the card comes back. Keys: Space shows the answer, 1 to 4 rate it. A 14-day strip shows upcoming reviews. |
 | **Cards** | Add, edit and delete flashcards. Markdown and math work on both sides. |
 | **Practice log** | Your written answer and the feedback on it, side by side, with live preview while you type. Minutes logged feed the Today view. |
+| **Write-ups** | Three forms for each finished project: a README write-up, a post-project review and a portfolio blurb. One question per box, each with a short example and a word target. Answers save on their own as you type. The bottom of each page puts your answers together into finished text with a Copy button: Markdown for the README and review, and HTML shaped like the cards on samsonhq.net for the blurb. The wording stays yours: the app only adds capital letters, full stops and a few linking words like "Also,". |
 
 Math is written as `$x^2$` (inline) or `$$\sum_{i=1}^n i$$` (display) and
 drawn with KaTeX. Type `\$` for a plain dollar sign.
