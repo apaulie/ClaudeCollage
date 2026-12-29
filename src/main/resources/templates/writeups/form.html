@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${kind.title()} + ': ' + ${writeup.projectName})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main" class="wide">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="small">
+        <a th:href="@{/writeups}">Write-ups</a> /
+        <a th:href="@{/writeups/{id}(id=${writeup.id})}" th:text="${writeup.projectName}">Project</a> /
+        <span th:text="${kind.title()}">README write-up</span>
+    </p>
+    <h1 th:text="${kind.title()}">README write-up</h1>
+
+    <nav class="tabs" aria-label="Write-ups for this project">
+        <a th:each="k : ${kinds}" th:href="@{/writeups/{id}/{kind}(id=${writeup.id}, kind=${k.slug()})}"
+           th:text="${k.title()}" th:classappend="${k == kind} ? 'active'"
+           th:attr="aria-current=${k == kind} ? 'page' : null">README write-up</a>
+    </nav>
+
+    <p class="muted" th:text="${form.introduction()}">Introduction</p>
+    <p class="muted small">Your answers save on their own a moment after you stop typing.</p>
+
+    <form method="post" class="writeup-form"
+          th:action="@{/writeups/{id}/{kind}(id=${writeup.id}, kind=${kind.slug()})}"
+          th:hx-post="@{/writeups/{id}/{kind}(id=${writeup.id}, kind=${kind.slug()})}"
+          hx-trigger="input delay:800ms" hx-target="#assembled" hx-swap="outerHTML">
+
+        <section class="panel" th:each="section, sectionIt : ${form.sections()}">
+            <h2 style="margin-top:0" th:text="${sectionIt.count} + '. ' + ${section.title}">1. Summary</h2>
+
+            <div class="field question" th:each="q : ${section.questions}" th:switch="${q.shape.name()}">
+                <th:block th:case="'CHOICE'">
+                    <fieldset class="choices">
+                        <legend th:text="${q.prompt}">Did you finish?</legend>
+                        <label class="choice" th:each="choice, choiceIt : ${q.choices}">
+                            <input type="radio" th:name="${q.fieldName()}" th:value="${choice}"
+                                   th:checked="${answers[q.key] == choice}">
+                            <span th:text="${choice}">Yes</span>
+                        </label>
+                    </fieldset>
+                </th:block>
+
+                <th:block th:case="*">
+                    <label th:for="${q.fieldId()}" th:text="${q.prompt}">Question</label>
+                    <p class="example" th:if="${!q.example.isEmpty()}">
+                        <span class="example-label">Example</span>
+                        <span th:text="${q.example}">An example answer</span>
+                    </p>
+
+                    <textarea th:if="${q.isMultiLine()}" th:id="${q.fieldId()}" th:name="${q.fieldName()}"
+                              th:rows="${q.rows}" th:classappend="${q.key == 'run_steps'} ? 'code' : 'prose'"
+                              th:text="${answers[q.key]}" th:attr="data-word-target=${q.countsWords()} ? 'yes' : null"></textarea>
+
+                    <input th:if="${q.shape.name() == 'LINE'}" type="text" th:id="${q.fieldId()}"
+                           th:name="${q.fieldName()}" th:value="${answers[q.key]}"
+                           th:attr="data-word-target=${q.countsWords()} ? 'yes' : null">
+
+                    <input th:if="${q.shape.name() == 'NUMBER'}" type="number" min="0" step="any" class="short"
+                           th:id="${q.fieldId()}" th:name="${q.fieldName()}" th:value="${answers[q.key]}">
+
+                    <p class="word-count" th:if="${q.countsWords()}">
+                        <span th:attr="data-word-count-for=${q.fieldId()}">0 words</span>
+                        <span class="muted"> · aim for <span th:text="${q.wordTarget}">15 to 25 words</span></span>
+                    </p>
+                </th:block>
+            </div>
+        </section>
+
+        <noscript>
+            <button class="button" type="submit">Save</button>
+        </noscript>
+    </form>
+
+    <section id="assembled" th:fragment="assembled" class="panel assembled" aria-live="polite">
+        <div class="spread">
+            <h2 style="margin:0">Your finished text</h2>
+            <span class="muted small" th:text="${savedAt}"></span>
+        </div>
+        <p class="muted small">Built only from your answers: a capital letter at the start, a full stop at the end,
+            and a few linking words like "Also," between them. To change the wording, change your answer above.</p>
+
+        <div class="assembled-block" th:each="block, blockIt : ${assembled}">
+            <div class="spread">
+                <h3 th:text="${block.title}">README.md</h3>
+                <button type="button" class="button small" th:attr="data-copy-target='assembled-' + ${blockIt.index}">Copy</button>
+            </div>
+            <p class="muted small" th:text="${block.whereItGoes}">Where it goes</p>
+            <textarea readonly class="code" th:id="'assembled-' + ${blockIt.index}" th:rows="${block.rows()}"
+                      th:text="${block.text}" th:attr="aria-label=${block.title}"></textarea>
+        </div>
+
+        <div th:if="${kind.name() == 'PORTFOLIO'}" class="before-posting">
+            <h3>Before you post</h3>
+            <ul>
+                <li>The screenshots use made-up demo data only.</li>
+                <li>Nothing from work: no company names, customers or part numbers.</li>
+                <li>The repo is public and its README is up to date.</li>
+                <li>Phone screenshots on your site use width 420 and height 877. Change those two numbers if yours is a
+                    phone shot.</li>
+            </ul>
+        </div>
+    </section>
+</main>
+</body>
+</html>

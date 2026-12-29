@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${writeup.projectName})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="small">
+        <a th:href="@{/writeups}">Write-ups</a> / <span th:text="${writeup.projectName}">Project</span>
+    </p>
+    <h1 th:text="${writeup.projectName}">Project</h1>
+    <p class="muted small" th:if="${course != null}">
+        For <a th:href="@{/courses/{id}(id=${course.id})}" th:text="${course.label()}">Course</a>
+    </p>
+
+    <div class="cards3">
+        <a class="panel writeup-card" th:each="p : ${progress}"
+           th:href="@{/writeups/{id}/{kind}(id=${writeup.id}, kind=${p.kind.slug()})}">
+            <h2 th:text="${p.kind.title()}">README write-up</h2>
+            <p class="muted small" th:text="${p.kind.purpose()}">What it's for</p>
+            <div th:replace="~{fragments/layout :: bar(${p.percent()}, ${p.isDone()})}"></div>
+            <p class="small" th:text="${p.answered} + ' of ' + ${p.total} + ' questions answered'">0 of 9</p>
+        </a>
+    </div>
+
+    <section class="panel" style="margin-top:1rem">
+        <form method="post" class="row" th:action="@{/writeups/{id}/rename(id=${writeup.id})}">
+            <label for="projectName" style="margin:0">Project name</label>
+            <input type="text" id="projectName" name="projectName" maxlength="120" style="max-width:22rem"
+                   th:value="${writeup.projectName}">
+            <button class="button secondary small" type="submit">Rename</button>
+        </form>
+        <form method="post" style="margin-top:1rem" th:action="@{/writeups/{id}/delete(id=${writeup.id})}"
+              data-confirm="Delete this write-up and every answer in it?">
+            <button class="button danger small" type="submit">Delete write-up</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -26,6 +26,7 @@
         <a th:href="@{/review}" th:classappend="${#strings.startsWith(currentPath, '/review')} ? 'active'">Review<span class="badge" th:if="${navDue != null and navDue > 0}" th:text="${navDue}">3</span></a>
         <a th:href="@{/cards}" th:classappend="${#strings.startsWith(currentPath, '/cards')} ? 'active'">Cards</a>
         <a th:href="@{/practice}" th:classappend="${#strings.startsWith(currentPath, '/practice')} ? 'active'">Practice log</a>
+        <a th:href="@{/writeups}" th:classappend="${#strings.startsWith(currentPath, '/writeups')} ? 'active'">Write-ups</a>
     </nav>
     <form class="signout" method="post" th:action="@{/logout}"><button type="submit">Sign out</button></form>
 </header>
