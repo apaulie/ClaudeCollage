@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Write-ups')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main id="main">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Write-ups</h1>
+    <p class="muted">When you finish a project, write it up here: a README for the repo, a review for yourself, and a
+        blurb for your portfolio. Each one asks one question at a time and puts your answers together at the end.</p>
+
+    <section class="panel">
+        <h2 style="margin-top:0">Start a write-up</h2>
+        <form method="post" th:action="@{/writeups}">
+            <div class="row">
+                <div class="field" style="flex:2;min-width:220px">
+                    <label for="projectName">Project name</label>
+                    <input type="text" id="projectName" name="projectName" maxlength="120"
+                           th:value="${projectName}" placeholder="Tool Crib Tracker">
+                    <div class="error" th:if="${nameError != null}" th:text="${nameError}">Give the project a name</div>
+                </div>
+                <div class="field" style="flex:2;min-width:220px">
+                    <label for="courseId">Course</label>
+                    <select th:replace="~{fragments/layout :: courseSelect('courseId', ${selectedCourse})}"></select>
+                </div>
+            </div>
+            <button class="button" type="submit">Start</button>
+        </form>
+    </section>
+
+    <section class="panel" style="margin-top:1rem">
+        <h2 style="margin-top:0">Your write-ups</h2>
+        <p class="muted" th:if="${writeups.isEmpty()}">None yet. Start one when you finish your next project.</p>
+        <ul class="entry-list">
+            <li th:each="w : ${writeups}">
+                <div class="spread">
+                    <a th:href="@{/writeups/{id}(id=${w.id})}" th:text="${w.projectName}"><strong>Project</strong></a>
+                    <span class="muted small"
+                          th:text="'Last worked on ' + ${#temporals.format(w.updatedAt.atZone(zone), 'EEE, MMM d, yyyy')}">date</span>
+                </div>
+                <div class="muted small"
+                     th:text="${w.courseId.isPresent()} ? ${curriculum.courseLabel(w.courseId.get())} : 'No course'">course</div>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

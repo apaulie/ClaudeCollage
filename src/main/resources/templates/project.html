@@ -35,6 +35,7 @@
                         <strong th:text="${milestone.title}">Milestone</strong><span class="muted" th:if="${milestone.detail != null}" th:text="': ' + ${milestone.detail}"></span>
                     </li>
                 </ol>
+                <p class="small">Finished? <a th:href="@{/writeups(course=${course.id})}">Write it up</a>: a README, a review and a portfolio blurb.</p>
             </section>
 
             <section class="panel" id="setup" aria-labelledby="setup-title">
