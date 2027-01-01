@@ -1,0 +1,112 @@
+summary: What processes and daemons are, how systemd starts and watches services, and how a oneshot service and a timer run a job on a schedule.
+minutes: 60
+sources:
+  - name: 'Arch Wiki, "systemd", "systemd/User" and "systemd/Timers"'
+    note: The clearest reference for unit files, user units and timers; it applies to Debian as well.
+  - name: 'man pages: systemd.service, systemd.timer and systemd.time'
+    note: The exact rules, including every OnCalendar format.
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 5: Command-line Environment'
+    note: Jobs, signals and background processes, with live examples.
+quiz:
+  passPercent: 80
+  questions:
+    - id: process-vs-program
+      kind: choice
+      prompt: What's the difference between a program and a process?
+      choices:
+        - They're the same thing
+        - A program is a file on disk; a process is a running copy of it, with its own PID
+        - A process is a program written in C
+        - A program runs in the background; a process runs in the foreground
+      answer: [1]
+      explain: 'Like a recipe card and a meal being cooked. You can run the same program twice and get two processes, each with its own PID.'
+
+    - id: pid-one
+      kind: short
+      prompt: On Debian and Arch, what is the name of the process with PID 1?
+      accept: ["systemd", "init", "/sbin/init", "/lib/systemd/systemd"]
+      explain: 'systemd is the first process started at boot. Every other process descends from it, and it''s the one that starts and watches services.'
+
+    - id: polite-kill
+      kind: choice
+      prompt: A program won't quit on its own. What's the right order to stop it?
+      choices:
+        - '`kill -9` straight away'
+        - '`kill PID` (SIGTERM) first, then `kill -9 PID` (SIGKILL) only if it''s still running after a few seconds'
+        - Reboot the computer
+        - '`kill -9` first, then `kill`'
+      answer: [1]
+      explain: 'SIGTERM lets the program save work and close files. SIGKILL can''t be caught, so the program gets no chance to clean up. Use it last.'
+
+    - id: daemon
+      kind: choice
+      prompt: Which of these is a daemon?
+      choices:
+        - '`ls`'
+        - '`sshd`, which runs all the time waiting for logins'
+        - '`grep`'
+        - A shell script that copies one file and exits
+      answer: [1]
+      explain: 'A daemon runs in the background and waits for work. `ls` and `grep` do one job and finish, and so does a script that copies one file.'
+
+    - id: start-vs-enable
+      kind: choice
+      prompt: 'You run `sudo systemctl enable nginx`, then reboot. Then you run `sudo systemctl start nginx` on a different service, `redis`, and reboot again. Which one runs after the second reboot without you touching it?'
+      choices:
+        - Both
+        - Only nginx
+        - Only redis
+        - Neither
+      answer: [1]
+      explain: '`enable` means "start at boot", so nginx comes back after every reboot. `start` only runs it now; redis won''t come back after a reboot unless it''s also enabled. `enable --now` does both at once.'
+
+    - id: oneshot
+      kind: choice
+      prompt: 'What does `Type=oneshot` tell systemd about a service?'
+      choices:
+        - Run it only once ever, then delete it
+        - It runs a job and exits, instead of staying up like a daemon; a non-zero exit code counts as a failure
+        - It may only use one CPU
+        - Start it one second after boot
+      answer: [1]
+      explain: 'Oneshot is for jobs like a cleanup or a backup. systemd waits for it to finish and records whether it worked. It can run again any time it''s started, for example by a timer.'
+
+    - id: daemon-reload
+      kind: short
+      prompt: You edited a unit file, but systemd still behaves the old way. Which `systemctl` command makes it re-read unit files? (Give the command after `systemctl` or `systemctl --user`.)
+      accept: ["daemon-reload", "systemctl daemon-reload", "systemctl --user daemon-reload", "sudo systemctl daemon-reload"]
+      explain: 'systemd reads unit files once and keeps them in memory. `daemon-reload` makes it read them again. Forgetting it is the most common reason an edit seems to do nothing.'
+
+    - id: timer-pairing
+      kind: multi
+      prompt: 'You have `backup-photos.service` (a oneshot) and want it to run nightly. Which are true?'
+      choices:
+        - The timer file should be named `backup-photos.timer`
+        - You enable the timer, not the service
+        - The timer needs an `OnCalendar` line saying when to fire
+        - The service must have `Restart=on-failure` for the timer to work
+        - The timer and service must be the same file
+      answer: [0, 1, 2]
+      explain: 'systemd pairs a timer with the service of the same name. Enabling the timer makes it start the service on schedule. `Restart=` is for daemons that crash, not needed for timers, and they''re two separate files.'
+
+    - id: persistent
+      kind: choice
+      prompt: 'A timer has `OnCalendar=*-*-* 02:30` and `Persistent=true`. The computer was off from midnight to 7 AM. What happens?'
+      choices:
+        - The 2:30 run is skipped until tomorrow
+        - The job runs soon after the computer starts, to catch up on the missed run
+        - The job runs at 7:30 every day from now on
+        - The timer is disabled
+      answer: [1]
+      explain: '`Persistent=true` remembers the last run. If a scheduled time passed while the machine was off, systemd runs the job once at the next boot. cron would simply skip it.'
+
+    - id: user-linger
+      kind: choice
+      prompt: 'A `systemctl --user` timer on a server only seems to run while you''re logged in over SSH. Why?'
+      choices:
+        - User timers only work on Arch
+        - Your user's systemd manager stops when you log out, unless lingering is turned on with `loginctl enable-linger`
+        - Timers need a graphical desktop
+        - The timer file has a typo
+      answer: [1]
+      explain: 'User units run under your own systemd manager, which normally ends with your last session. Lingering keeps it running after you log out. System-wide units in `/etc/systemd/system/` don''t have this catch.'

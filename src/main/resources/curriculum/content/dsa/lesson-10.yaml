@@ -1,0 +1,112 @@
+summary: How a binary heap keeps the smallest item on top using an array and sift up and sift down, how to use Java's PriorityQueue, and how a small heap solves top-k problems.
+minutes: 65
+sources:
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Chapter 10 (Heaps), Section 10.1 (BinaryHeap)'
+    note: The same array layout, index formulas and sift steps.
+  - name: 'Tech Interview Handbook, "Heap" page'
+    note: Top-k and other heap patterns with practice problems.
+  - name: 'NeetCode 150, "Heap / Priority Queue" group'
+    note: Kth Largest Element in a Stream, Last Stone Weight, K Closest Points to Origin.
+quiz:
+  passPercent: 80
+  questions:
+    - id: heap-rule
+      kind: choice
+      prompt: What does the min-heap order rule promise?
+      choices:
+        - Everything in the left subtree is smaller than everything in the right subtree
+        - Every parent is smaller than or equal to its children, so the smallest item is at the top
+        - The array is sorted from smallest to largest
+        - Every leaf is bigger than the root's children
+      answer: [1]
+      explain: 'A heap only compares parents with children. It says nothing about left versus right, and the array isn''t sorted. That''s less than a BST promises, but enough to always know the smallest.'
+
+    - id: valid-heap
+      kind: multi
+      prompt: 'Which of these arrays are valid min-heaps?'
+      choices:
+        - '`1, 3, 2, 7, 4`'
+        - '`1, 2, 3, 4, 5`'
+        - '`2, 1, 3`'
+        - '`1, 5, 2, 3`'
+      answer: [0, 1]
+      explain: 'Check each parent at $i$ against $2i + 1$ and $2i + 2$. In `2, 1, 3` the root 2 is bigger than its child 1. In `1, 5, 2, 3` the 5 at index 1 is bigger than its child 3 at index 3. A sorted array is always a valid min-heap.'
+
+    - id: child-index
+      kind: short
+      prompt: In a heap stored as an array, what index holds the left child of the node at index 4?
+      accept: ["9", "nine"]
+      explain: 'Left child is $2i + 1 = 2 \times 4 + 1 = 9$. The right child is at 10, and the parent of index 4 is at $(4 - 1) / 2 = 1$.'
+
+    - id: sift-up
+      kind: choice
+      prompt: 'You add 1 to the min-heap `2, 5, 3, 9`. It goes at index 4. What is the array after sift up finishes?'
+      choices:
+        - '`2, 5, 3, 9, 1`'
+        - '`1, 2, 3, 9, 5`'
+        - '`1, 5, 3, 9, 2`'
+        - '`1, 2, 3, 5, 9`'
+      answer: [1]
+      explain: 'Index 4''s parent is index 1 (value 5): 1 < 5, swap, giving `2, 1, 3, 9, 5`. Index 1''s parent is index 0 (value 2): 1 < 2, swap, giving `1, 2, 3, 9, 5`. It''s at the top, so it stops.'
+
+    - id: sift-down-child
+      kind: choice
+      prompt: During sift down, the item being moved is bigger than both of its children. Which child does it swap with, and why?
+      choices:
+        - The left child, always
+        - The bigger child, so the bigger value moves up
+        - The smaller child, because that child becomes the parent of the other one and must be smaller than it
+        - Either one; it doesn't matter
+      answer: [2]
+      explain: 'After the swap, the child that moved up sits above its old sibling. Only the smaller of the two can sit above the other without breaking the rule.'
+
+    - id: heap-costs
+      kind: multi
+      prompt: Which of these are true for a binary heap holding $n$ items?
+      choices:
+        - '`peek` is $O(1)$'
+        - '`add` is $O(\log n)$'
+        - '`poll` is $O(\log n)$'
+        - Finding and removing an item from the middle is $O(\log n)$
+        - Looping over a `PriorityQueue` gives its items in sorted order
+      answer: [0, 1, 2]
+      explain: 'The smallest is at index 0, and sift up or down moves at most one level per swap across about $\log n$ levels. Finding an item in the middle means searching the array, $O(n)$, and a plain loop sees heap order, not sorted order.'
+
+    - id: max-heap-java
+      kind: choice
+      prompt: How do you make a Java `PriorityQueue<Integer>` give the largest number first?
+      choices:
+        - '`new PriorityQueue<>()`'
+        - '`new PriorityQueue<>(Comparator.reverseOrder())`'
+        - '`new PriorityQueue<>().reversed()`'
+        - Poll from the end instead of the front
+      answer: [1]
+      explain: '`PriorityQueue` is a min-heap by default. Giving it a reversed comparator makes "smaller" mean "larger", so the largest is on top. A heap has no "end" to poll from.'
+
+    - id: topk-which-heap
+      kind: choice
+      prompt: To find the 10 largest numbers in a huge list, the lesson keeps a heap of size 10. What kind of heap, and why?
+      choices:
+        - A max-heap, because we want the largest numbers
+        - A min-heap, so its top is the weakest of the 10 kept, ready to compare against each new number and throw out
+        - A max-heap of size $n$, then poll 10 times
+        - No heap; a hash map
+      answer: [1]
+      explain: 'Each new number only needs to beat the weakest keeper. A min-heap keeps that one on top. A max-heap of all $n$ items also works, but costs $O(n)$ memory and more time.'
+
+    - id: topk-cost
+      kind: choice
+      prompt: What does the size-k heap method cost for $n$ numbers?
+      choices:
+        - $O(n \log n)$ time and $O(n)$ memory
+        - $O(n \log k)$ time and $O(k)$ memory
+        - $O(k \log n)$ time
+        - $O(n^2)$ time
+      answer: [1]
+      explain: 'Each number costs at most one `add` and one `poll` on a heap of about $k$ items, $O(\log k)$ each. The heap never holds more than $k + 1$ items. When k is small, that beats sorting everything.'
+
+    - id: topk-trace
+      kind: short
+      prompt: 'Running the lesson''s `largestK` on `{4, 10, 2, 8, 6}` with k = 2, which number is on top of the heap (the one `peek` would return) at the end?'
+      accept: ["8", "eight"]
+      explain: 'The heap ends up holding the two largest, 8 and 10. It''s a min-heap, so 8, the smaller of the two, is on top.'

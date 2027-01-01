@@ -1,0 +1,117 @@
+summary: Tree vocabulary, why tree code is naturally recursive, the four ways to walk a tree, and how binary search trees give fast search only while they stay balanced.
+minutes: 70
+sources:
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Chapter 6 (Binary Trees), Sections 6.1 and 6.2 (BinarySearchTree)'
+    note: Traversals, search and insert. Chapter 9 covers the red-black trees inside TreeMap.
+  - name: 'Tech Interview Handbook, "Tree" page'
+    note: Common tree interview patterns.
+  - name: 'NeetCode 150, "Trees" group'
+    note: Invert, Maximum Depth, Same Tree and Validate BST practice the recursive shape.
+quiz:
+  passPercent: 80
+  questions:
+    - id: tree-words
+      kind: multi
+      prompt: 'In the lesson''s example tree (root 8; 8''s children 3 and 10; 3''s children 1 and 6; 6''s children 4 and 7; 10''s right child 14), which are true?'
+      choices:
+        - 8 is the root
+        - 1, 4, 7 and 14 are leaves
+        - 6 is the parent of 3
+        - The tree's height is 3
+        - 10 is a leaf
+      answer: [0, 1, 3]
+      explain: 'The longest path down is 8, 3, 6, 4: three steps, so height 3. 3 is the parent of 6, not the other way round, and 10 has a child (14), so it isn''t a leaf.'
+
+    - id: recursion-shape
+      kind: choice
+      prompt: Why is so much tree code recursive?
+      choices:
+        - Java doesn't allow loops over trees
+        - Every child is the root of a smaller tree, so you can answer for each subtree and combine
+        - Recursion is always faster than loops
+        - Trees are stored on the call stack
+      answer: [1]
+      explain: 'A subtree is a complete tree, so "solve it for the left, solve it for the right, combine" fits almost every tree problem, with `null` as the base case. Loops work too (the BST search in the lesson is a loop); recursion is just the natural fit.'
+
+    - id: inorder
+      kind: short
+      prompt: 'A tree has root 5, left child 2 and right child 9, and 2 has a right child 3. Write its inorder walk, separated by commas.'
+      accept: ["2, 3, 5, 9", "2,3,5,9", "2 3 5 9"]
+      explain: 'Inorder is left, node, right. The left subtree (2 with right child 3) gives 2, 3. Then 5, then 9. It''s sorted because this tree is a BST.'
+
+    - id: which-walk
+      kind: choice
+      prompt: You want to add up the size of every folder, where a folder's size depends on its subfolders' sizes. Which walk fits?
+      choices:
+        - Preorder, because the folder comes first
+        - Inorder
+        - Postorder, because the children are finished before the parent
+        - Level order
+      answer: [2]
+      explain: 'A folder''s total needs its subfolders'' totals first, so children must be visited before the parent: postorder. That''s how `du` works. Preorder suits printing a listing, folder before contents.'
+
+    - id: level-order-tool
+      kind: choice
+      prompt: What does a level-order walk use to visit the tree row by row?
+      choices:
+        - A stack
+        - A queue
+        - A hash map
+        - A sorted array
+      answer: [1]
+      explain: 'A queue (first in, first out) makes sure everything on one row is visited before anything on the next. It''s breadth-first search from lesson 3. A stack would give a depth-first order instead.'
+
+    - id: bst-insert
+      kind: choice
+      prompt: 'In the example BST, you insert 5. Where does it go?'
+      choices:
+        - The left child of 3
+        - The right child of 4
+        - The left child of 10
+        - The left child of 4
+      answer: [1]
+      explain: '5 < 8 go left; 5 > 3 go right; 5 < 6 go left, to 4; 5 > 4 go right, and that spot is empty. So 5 becomes 4''s right child.'
+
+    - id: bst-search-cost
+      kind: choice
+      prompt: 'Inserting 1, 2, 3, ..., 1000 in order into a plain (not self-balancing) BST, then searching for 1000. About how many nodes does the search check?'
+      choices:
+        - About 10, because $\log_2 1000 \approx 10$
+        - About 1,000, because the tree is one long line
+        - Exactly 1
+        - About 500
+      answer: [1]
+      explain: 'Each new value is bigger than all the others, so it always goes right. The tree becomes a straight line of height 999, and the search walks all of it. Search is $O(h)$, and here $h$ is about $n$.'
+
+    - id: balanced-height
+      kind: choice
+      prompt: A balanced BST holds about a million values. About how tall is it?
+      choices:
+        - About 20 levels
+        - About 1,000 levels
+        - About 500,000 levels
+        - About 1 level
+      answer: [0]
+      explain: 'Each level of a balanced tree holds about twice as many nodes as the one above, so the height is about $\log_2 n$. $2^{20}$ is about a million.'
+
+    - id: treemap-vs-hashmap
+      kind: multi
+      prompt: Which of these does a `TreeMap` do faster than a `HashMap`?
+      choices:
+        - Find the smallest key
+        - Find the next key after a given one
+        - Loop over the keys in sorted order without sorting first
+        - Look up the value for an exact key
+      answer: [0, 1, 2]
+      explain: 'A `TreeMap` is a balanced BST, so smallest, next and in-order questions are $O(\log n)$ or a plain walk. A `HashMap` has no order and must check every key for those. For an exact key, `HashMap` wins: $O(1)$ on average against $O(\log n)$.'
+
+    - id: valid-bst-trap
+      kind: choice
+      prompt: Why isn't it enough to check that each node's left child is smaller and right child is bigger, to know a tree is a valid BST?
+      choices:
+        - Because leaves have no children to check
+        - Because a node deep in a left subtree could still be bigger than an ancestor higher up
+        - Because BSTs can't have left children
+        - It is enough
+      answer: [1]
+      explain: 'Every value in a node''s left subtree must be smaller than that node, not just its direct child. A 9 as the right child of 6, inside 8''s left subtree, passes the parent check but breaks the rule for 8. Pass low and high limits down as you recurse.'

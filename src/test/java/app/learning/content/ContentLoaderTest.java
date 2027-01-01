@@ -39,7 +39,8 @@ class ContentLoaderTest {
         ContentLibrary library = loader.load(new ClasspathContentFiles());
 
         assertThat(library.coursesWithReadings()).containsExactly("discrete-math", "dsa", "tools");
-        assertThat(library.readingCount("tools")).isEqualTo(4);
+        assertThat(library.readingCount("tools")).isEqualTo(6);
+        assertThat(library.readingCount("dsa")).isEqualTo(12);
         assertThat(library.lesson("tools", 1).orElseThrow().quiz().questions()).hasSizeBetween(5, 12);
         assertThat(library.project("dsa").orElseThrow().scaffold().tree())
                 .contains("main/java/io/github/apaulie/interviewkit/")

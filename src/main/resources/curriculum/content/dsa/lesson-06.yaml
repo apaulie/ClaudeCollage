@@ -1,0 +1,108 @@
+summary: Why Java strings can't change and when that matters, and how two pointers and sliding windows turn try-every-pair problems into one pass.
+minutes: 65
+sources:
+  - name: 'Tech Interview Handbook, "String", "Array" and "Sliding window" pages'
+    note: The same patterns with more practice problems.
+  - name: 'NeetCode 150, "Two Pointers" and "Sliding Window" groups'
+    note: Valid Palindrome, Two Sum II and Longest Substring Without Repeating Characters practice the three tricks.
+  - name: 'Java SE documentation, String and StringBuilder'
+    note: Every method on both classes.
+quiz:
+  passPercent: 80
+  questions:
+    - id: string-plus-loop
+      kind: choice
+      prompt: A loop builds a report by doing `report = report + line` for each of $n$ lines. What is its running time, and why?
+      choices:
+        - $O(n)$, because each `+` is one step
+        - $O(n^2)$, because each `+` copies the whole report so far into a new string
+        - $O(\log n)$, because strings are cached
+        - $O(1)$, because the compiler removes the loop
+      answer: [1]
+      explain: 'Strings are immutable, so `+` builds a new string each time, copying everything so far. The copies grow 1, 2, 3, ... lines long, which adds up to about $n^2/2$. A `StringBuilder` makes it $O(n)$.'
+
+    - id: compare-strings
+      kind: choice
+      prompt: How should you check whether two `String` variables hold the same letters?
+      choices:
+        - '`first == second`'
+        - '`first.equals(second)`'
+        - '`first.length() == second.length()`'
+        - '`first.hashCode() == second.hashCode()`'
+      answer: [1]
+      explain: '`==` asks whether they''re the same object in memory, which two equal strings often aren''t. Equal lengths or hash codes don''t mean equal letters.'
+
+    - id: palindrome-steps
+      kind: short
+      prompt: 'How many character comparisons does the lesson''s `isPalindrome` make on `"abccba"` (6 characters)?'
+      accept: ["3", "three"]
+      explain: 'It compares positions (0, 5), (1, 4) and (2, 3). Then `left` is 3 and `right` is 2, so `left < right` is false and it stops. About $n/2$ comparisons, which is $O(n)$.'
+
+    - id: two-pointer-move
+      kind: choice
+      prompt: 'In `pairWithSum` on a sorted array, `sortedNumbers[left] + sortedNumbers[right]` is bigger than the target. What should happen next?'
+      choices:
+        - Move `left` one step right
+        - Move `right` one step left
+        - Move both pointers
+        - Start over from the beginning
+      answer: [1]
+      explain: 'The sum needs to get smaller, and the only way is a smaller right-hand number. The number at `right` plus anything from `left` on is too big, so it can never be in the answer, and dropping it is safe.'
+
+    - id: two-pointer-needs-sorted
+      kind: multi
+      prompt: Which are true about the two-pointer pair-sum method compared with the hash map method from lesson 5?
+      choices:
+        - Both run in $O(n)$ time
+        - Two pointers needs the array to be sorted
+        - Two pointers uses $O(1)$ extra memory
+        - The hash map method needs the array to be sorted
+        - Two pointers is $O(\log n)$
+      answer: [0, 1, 2]
+      explain: 'Both are one pass. Two pointers only works on sorted data, but needs just two index variables. The hash map works on any order, at the cost of $O(n)$ memory.'
+
+    - id: remove-duplicates-result
+      kind: short
+      prompt: 'What does the lesson''s `removeDuplicates` return for `{1, 1, 1, 2, 3, 3}`?'
+      accept: ["3", "three"]
+      explain: 'The unique values are 1, 2 and 3. They end up in the first three slots, and the method returns 3.'
+
+    - id: window-update
+      kind: choice
+      prompt: 'A 3-day window over `{4, 2, 7, 1, 8, 3}` has total 10 for days 1 to 3. What is the total after sliding one day right, to days 2 to 4?'
+      choices:
+        - 16, by adding 8 and removing 2
+        - 18, by adding 8
+        - 11, by adding 1
+        - 17, by adding up 7 + 1 + 8 + 1
+      answer: [0]
+      explain: 'Day 4 (value 8) comes in and day 1 (value 2) leaves: $10 + 8 - 2 = 16$. Check: $7 + 1 + 8 = 16$. Adjusting for the two items that changed is what makes the window $O(n)$.'
+
+    - id: window-which-problems
+      kind: multi
+      prompt: Which of these problems are a good fit for a sliding window?
+      choices:
+        - The best 7 days in a row of sales
+        - The longest substring with no repeated letters
+        - Whether any two numbers anywhere in an unsorted array add to 100
+        - The shortest run of neighboring numbers that adds up to at least 50
+        - The largest number in the array
+      answer: [0, 1, 3]
+      explain: 'Windows are for runs of neighbors: "in a row", "substring", "subarray". A pair from anywhere in an unsorted array is a hash map job, and the largest number is one plain loop.'
+
+    - id: longest-no-repeat
+      kind: short
+      prompt: 'What does `longestWithoutRepeats("pwwkew")` return?'
+      accept: ["3", "three"]
+      explain: 'The longest stretch with no repeats is "wke" (or "kew"), length 3. "pwke" isn''t allowed: it isn''t a run of neighbors, because a "w" sits between the "p" and the "wke".'
+
+    - id: window-is-linear
+      kind: choice
+      prompt: '`longestWithoutRepeats` has a `while` loop inside a `for` loop. Why is it still $O(n)$?'
+      choices:
+        - The `while` loop never runs
+        - '`start` only moves right and can move at most $n$ times in total, so the inner loop does at most $n$ steps over the whole run'
+        - Sets make every loop $O(1)$
+        - It isn't; it's $O(n^2)$
+      answer: [1]
+      explain: 'Count total moves, not loops. `end` moves $n$ times and `start` moves at most $n$ times, so all the work is at most about $2n$ steps. Nested loops usually mean $n^2$, but not when the inner one shares a pointer that only goes forward.'

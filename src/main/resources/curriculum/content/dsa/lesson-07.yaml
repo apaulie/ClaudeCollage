@@ -1,0 +1,107 @@
+summary: How recursion works with base cases and the call stack, how insertion, merge and quicksort compare, and how binary search finds the first place a condition turns true.
+minutes: 70
+sources:
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Chapter 11 (Sorting Algorithms), Section 11.1'
+    note: Merge sort and quicksort with the level-by-level running time argument.
+  - name: 'Tech Interview Handbook, "Recursion", "Sorting and searching" and "Binary search" pages'
+    note: Interview tips and practice problems for all three topics.
+  - name: 'NeetCode 150, "Binary Search" group'
+    note: Includes "search for the flip point" problems like Koko Eating Bananas.
+quiz:
+  passPercent: 80
+  questions:
+    - id: missing-base-case
+      kind: choice
+      prompt: A recursive method has no base case. What happens when you call it?
+      choices:
+        - It returns 0
+        - It calls itself forever until the call stack runs out and Java throws a `StackOverflowError`
+        - The compiler refuses to build it
+        - It runs once and stops
+      answer: [1]
+      explain: 'Without a base case nothing ever stops the calls. Each one adds a frame to the call stack, and after a few thousand the stack is full. The compiler can''t tell a base case is missing.'
+
+    - id: sum-up-to
+      kind: short
+      prompt: 'Using the lesson''s `sumUpTo`, what does `sumUpTo(4)` return?'
+      accept: ["10", "ten"]
+      explain: '$4 + 3 + 2 + 1 + 0 = 10$. It goes down to the base case `sumUpTo(0)`, then adds on the way back up: 1, 3, 6, 10.'
+
+    - id: recursion-memory
+      kind: choice
+      prompt: '`sumUpTo(n)` has no arrays or lists. How much extra memory does it use?'
+      choices:
+        - $O(1)$
+        - $O(\log n)$
+        - $O(n)$, for the $n + 1$ stack frames waiting at once
+        - None, because recursion is free
+      answer: [2]
+      explain: 'Every call waits on the next, so at the deepest point about $n$ frames sit on the call stack. That''s memory, and it''s why very deep recursion overflows where a loop wouldn''t.'
+
+    - id: insertion-trace
+      kind: choice
+      prompt: 'Insertion sort runs on `{5, 2, 4, 1}`. What does the array look like after the first two steps (after placing the 2 and then the 4)?'
+      choices:
+        - '`{2, 5, 4, 1}`'
+        - '`{2, 4, 5, 1}`'
+        - '`{1, 2, 4, 5}`'
+        - '`{2, 4, 1, 5}`'
+      answer: [1]
+      explain: 'Step 1 slides 2 in front of 5, giving 2 5 4 1. Step 2 slides 4 between 2 and 5, giving 2 4 5 1. The 1 is placed in step 3.'
+
+    - id: insertion-nearly-sorted
+      kind: choice
+      prompt: When is insertion sort a good choice?
+      choices:
+        - For a huge random array
+        - For a small array, or one that's already almost sorted
+        - Never; merge sort is always better
+        - Only for strings
+      answer: [1]
+      explain: 'On nearly sorted data each item slides only a step or two, so it runs close to $O(n)$ with no extra memory. On big random data it''s $O(n^2)$. Real libraries use it for small pieces inside faster sorts.'
+
+    - id: merge-step
+      kind: short
+      prompt: 'Merging `{2, 5, 8}` and `{1, 6}`: what is the third number placed in the output?'
+      accept: ["5", "five"]
+      explain: 'Take the smaller top each time: 1 (from the right), then 2, then 5 (5 is less than 6). Then 6, then 8.'
+
+    - id: merge-sort-why
+      kind: choice
+      prompt: Why is merge sort $O(n \log n)$?
+      choices:
+        - It compares every pair of items once
+        - There are about $\log n$ levels of halving, and merging each level touches all $n$ items
+        - It uses binary search on every item
+        - Merging is $O(\log n)$ and there are $n$ merges
+      answer: [1]
+      explain: 'Halving down to single items takes $\log_2 n$ levels, and each level''s merges place all $n$ items once. $n$ work on each of $\log n$ levels is $n \log n$.'
+
+    - id: sort-facts
+      kind: multi
+      prompt: Which of these are true?
+      choices:
+        - Merge sort uses $O(n)$ extra memory for merging
+        - Quicksort can slide to $O(n^2)$ when its pivots are always the smallest or largest item
+        - A stable sort keeps equal items in the order they started
+        - Insertion sort is $O(n \log n)$ in the worst case
+        - Quicksort is stable
+      answer: [0, 1, 2]
+      explain: 'Merge sort builds new arrays as it merges. Quicksort is fast on average but bad pivots split off one item at a time. Insertion sort''s worst case is $O(n^2)$, and quicksort''s swapping around the pivot can reorder equal items, so it isn''t stable.'
+
+    - id: comparator
+      kind: choice
+      prompt: 'You have a `List<Tool>` and want it in order of `calibrationDue`, with ties broken by `name`. Which line does it?'
+      choices:
+        - '`tools.sort(Comparator.comparing(Tool::calibrationDue).thenComparing(Tool::name));`'
+        - '`Collections.sort(tools);`'
+        - '`tools.sort(Comparator.comparing(Tool::name).thenComparing(Tool::calibrationDue));`'
+        - '`Arrays.sort(tools);`'
+      answer: [0]
+      explain: 'Compare by due date first, then by name when the dates match. The third choice sorts by name first. `Collections.sort` needs the class to say its own order, and `Arrays.sort` takes an array, not a list.'
+
+    - id: first-at-least
+      kind: short
+      prompt: 'Using the lesson''s `firstAtLeast`, what does `firstAtLeast(new int[] {1, 3, 3, 5, 8}, 6)` return?'
+      accept: ["4", "four"]
+      explain: 'Index 4 (value 8) is the first value at least 6. The answers at indexes 0 to 4 are no, no, no, no, yes, and the method finds where "no" turns into "yes".'

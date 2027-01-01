@@ -1,0 +1,116 @@
+summary: What graphs are and how to store them, why graph searches need a visited set, and how breadth-first and depth-first search differ and what each is for.
+minutes: 70
+sources:
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Chapter 12 (Graphs), Sections 12.1 to 12.3'
+    note: Adjacency matrices and lists, then breadth-first and depth-first search.
+  - name: 'Tech Interview Handbook, "Graph" and "Matrix" pages'
+    note: How grid problems turn into graph problems.
+  - name: 'NeetCode 150, "Graphs" group'
+    note: Number of Islands, Clone Graph and Course Schedule.
+quiz:
+  passPercent: 80
+  questions:
+    - id: tree-vs-graph
+      kind: choice
+      prompt: Tree walks in lesson 8 didn't need a visited set. Why do graph searches need one?
+      choices:
+        - Graphs are bigger than trees
+        - Graphs can have cycles, so without one a search can go around a loop forever
+        - Java requires it for maps
+        - To make the search return results in sorted order
+      answer: [1]
+      explain: 'A tree has exactly one path to each node, so following children never revisits anything. A graph can loop back (router, server, nas, printer, router...), so you mark each node when you reach it and skip marked ones.'
+
+    - id: directed
+      kind: choice
+      prompt: '"Course A must be taken before course B." How should that be drawn in a graph?'
+      choices:
+        - An undirected edge between A and B
+        - A directed edge (an arrow) from A to B
+        - A weighted edge of length 2
+        - No edge; prerequisites aren't graphs
+      answer: [1]
+      explain: 'The relationship only goes one way, so it''s a directed edge. An undirected edge would also mean "B before A".'
+
+    - id: adjacency-list-undirected
+      kind: choice
+      prompt: 'In an undirected graph stored as an adjacency list, you add an edge between `camera` and `printer`. What must change?'
+      choices:
+        - Only `camera`'s list gets `printer`
+        - Only `printer`'s list gets `camera`
+        - '`camera`''s list gets `printer`, and `printer`''s list gets `camera`'
+        - A new row and column in a matrix
+      answer: [2]
+      explain: 'Undirected edges go both ways, so each end lists the other. Miss one and a search from that end won''t see the edge.'
+
+    - id: bfs-engine
+      kind: choice
+      prompt: What makes breadth-first search visit nodes in rings, nearest first?
+      choices:
+        - It uses a queue, so nodes are explored in the order they were found
+        - It uses a stack
+        - It sorts the nodes by name first
+        - It uses recursion
+      answer: [0]
+      explain: 'First in, first out: everything found at distance 1 is explored before anything found at distance 2. Swap the queue for a stack and you get depth-first order.'
+
+    - id: bfs-distance
+      kind: short
+      prompt: 'In the lesson''s network (laptop-router, router-server, router-printer, server-nas, printer-nas, nas-backup), how many steps is `backup` from `router`, as BFS counts it?'
+      accept: ["3", "three"]
+      explain: 'router to server (or printer) is 1, to nas is 2, to backup is 3. BFS finds that shortest count because it finishes each ring before the next.'
+
+    - id: bfs-shortest
+      kind: choice
+      prompt: Why does BFS give shortest paths in an unweighted graph?
+      choices:
+        - It tries every possible path and keeps the shortest
+        - It finishes every node at distance $d$ before any node at distance $d + 1$, so the first time it reaches a node is by a shortest path
+        - It always goes left first
+        - It doesn't; only DFS does
+      answer: [1]
+      explain: 'BFS never explores a farther ring before a nearer one, so it can''t reach a node the long way first. DFS has no such promise: in the lesson it reached `printer` by a 4-hop route when 2 hops would do.'
+
+    - id: dfs-order
+      kind: choice
+      prompt: 'DFS starts at `laptop` and follows each neighbor list in the order written in the lesson. Which node does it visit right after `nas`?'
+      choices:
+        - '`backup`'
+        - '`printer`'
+        - '`router`'
+        - '`server`'
+      answer: [1]
+      explain: '`nas`''s list is server, printer, backup. Server is already visited, so DFS goes deep into `printer` next, and only comes back for `backup` after `printer` dead-ends.'
+
+    - id: search-cost
+      kind: choice
+      prompt: What is the running time of BFS or DFS on a graph with $V$ nodes and $E$ edges, stored as an adjacency list?
+      choices:
+        - $O(V \times E)$
+        - $O(V + E)$
+        - $O(V^2)$ always
+        - $O(\log V)$
+      answer: [1]
+      explain: 'The visited check means each node is handled once, and each neighbor list is walked once, so each edge is looked at a constant number of times. With an adjacency matrix, listing neighbors costs $O(V)$ per node, which makes it $O(V^2)$.'
+
+    - id: which-search
+      kind: multi
+      prompt: Which of these are good uses of BFS?
+      choices:
+        - The fewest moves across a maze of open and blocked squares
+        - Everyone within two friendships of you
+        - Ordering courses so prerequisites come first, by watching for a node still in progress
+        - Whether any path exists from A to B
+      answer: [0, 1, 3]
+      explain: 'Fewest moves and "within two hops" both need the ring-by-ring order. Reachability works with either search. Watching for an in-progress node to find cycles and order tasks is the DFS approach.'
+
+    - id: components
+      kind: choice
+      prompt: How do you count the separate pieces (components) of a graph?
+      choices:
+        - Count the edges and subtract the nodes
+        - Loop over every node; each time you find an unvisited one, add one to the count and search from it to mark its whole piece
+        - Run BFS once from any node and count what it reaches
+        - Count the leaves
+      answer: [1]
+      explain: 'Each search marks one whole piece as visited. A new unvisited node can only be in a piece you haven''t seen, so the number of searches you start is the number of components. One BFS only finds the piece its start node is in.'

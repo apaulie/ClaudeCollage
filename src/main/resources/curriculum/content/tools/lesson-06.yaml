@@ -1,0 +1,117 @@
+summary: How IP addresses, subnets and ports get data to the right machine and program, how DNS turns names into addresses, how HTTP requests and responses look, and how to troubleshoot a connection step by step.
+minutes: 70
+sources:
+  - name: 'MIT, "The Missing Semester of Your CS Education", lecture 5: Command-line Environment (remote machines)'
+    note: SSH and working on other machines, with live examples.
+  - name: 'MDN Web Docs, "An overview of HTTP" and "HTTP response status codes"'
+    note: The clearest reference for methods, headers and status codes.
+  - name: 'Arch Wiki, "Network configuration"; the Debian Administrator''s Handbook, chapter 8'
+    note: Addresses, routes and DNS settings on both of your distributions.
+quiz:
+  passPercent: 80
+  questions:
+    - id: ip-vs-port
+      kind: choice
+      prompt: In the mail analogy, an IP address is the building's street address. What is a port?
+      choices:
+        - The name on the envelope
+        - The apartment number, picking which program on the machine gets the data
+        - The post office
+        - The stamp
+      answer: [1]
+      explain: 'The IP address gets data to the right machine; the port picks the program on it, like 22 for SSH or 443 for HTTPS. Turning a name into an address is DNS.'
+
+    - id: localhost
+      kind: short
+      prompt: 'What IPv4 address always means "this same machine"?'
+      accept: ["127.0.0.1", "localhost"]
+      explain: 'That''s localhost, the loopback address. A program listening only on `127.0.0.1` can''t be reached from any other machine.'
+
+    - id: subnet-size
+      kind: choice
+      prompt: 'How many addresses are in `192.168.100.0/24`?'
+      choices:
+        - 24
+        - 100
+        - 256
+        - 65,536
+      answer: [2]
+      explain: 'A /24 fixes the first three numbers (24 bits), leaving the last one free: `.0` to `.255`, which is 256 addresses. A /16 would be 65,536.'
+
+    - id: listen-address
+      kind: choice
+      prompt: '`sudo ss -tlnp` shows PostgreSQL listening on `127.0.0.1:5432`. Can your ThinkPad connect to it over the network?'
+      choices:
+        - Yes, port 5432 is always open
+        - No; it only accepts connections from programs on the same machine
+        - Only if ufw allows it
+        - Only over UDP
+      answer: [1]
+      explain: 'Listening on `127.0.0.1` means only local programs can connect, whatever the firewall says. To accept network connections it would need to listen on `0.0.0.0` or a specific network address.'
+
+    - id: tcp-vs-udp
+      kind: multi
+      prompt: Which of these are true about TCP?
+      choices:
+        - It sets up a connection before sending data
+        - It resends lost packets automatically
+        - SSH and HTTP use it
+        - It's the "postcard" protocol that just sends and forgets
+      answer: [0, 1, 2]
+      explain: 'TCP is the phone call: connect, then talk, with lost packets resent and everything in order. The send-and-forget postcard is UDP, used by DNS lookups and video calls.'
+
+    - id: dns-record
+      kind: choice
+      prompt: '`www.samsonhq.net` points to a Netlify host name rather than straight to an address. What kind of DNS record is that?'
+      choices:
+        - An A record
+        - A CNAME record
+        - An MX record
+        - A TXT record
+      answer: [1]
+      explain: 'A CNAME points one name at another name, an alias. An A record points a name straight at an IPv4 address, and MX is for mail servers.'
+
+    - id: status-codes
+      kind: multi
+      prompt: 'Which of these status codes mean the problem is probably on the **server''s** side?'
+      choices:
+        - '500 Internal Server Error'
+        - '404 Not Found'
+        - '502 Bad Gateway'
+        - '401 Unauthorized'
+        - '503 Service Unavailable'
+      answer: [0, 2, 4]
+      explain: '5xx codes mean the server (or something behind it) broke, so check its logs. 4xx codes, like 404 and 401, mean the request itself was wrong or not allowed.'
+
+    - id: http-method
+      kind: choice
+      prompt: A form sends a new tool's details to an API so it can create a record. Which HTTP method fits best?
+      choices:
+        - '`GET`'
+        - '`POST`'
+        - '`DELETE`'
+        - '`HEAD`'
+      answer: [1]
+      explain: '`POST` sends new data to be created. `GET` only fetches, `DELETE` removes, and `HEAD` asks for headers only, which is what `curl -I` does.'
+
+    - id: refused-vs-hang
+      kind: choice
+      prompt: '`ping lab` works, but `curl http://lab:9000` answers at once with "connection refused". What is the most likely cause?'
+      choices:
+        - DNS is broken
+        - The machine is off
+        - Nothing is listening on port 9000 on that machine
+        - The network cable is unplugged
+      answer: [2]
+      explain: 'The ping shows the machine is up and the name works. "Refused" straight away means the machine answered but no program is on that port. A firewall dropping packets usually looks like a hang and a timeout instead.'
+
+    - id: curl-status
+      kind: choice
+      prompt: 'A script wants only the HTTP status code from a health check URL. Which command gives that?'
+      choices:
+        - '`curl -v URL`'
+        - '`curl -s -o /dev/null -w ''%{http_code}\n'' URL`'
+        - '`dig +short URL`'
+        - '`ping URL`'
+      answer: [1]
+      explain: '`-s` hides the progress bar, `-o /dev/null` throws away the body, and `-w` prints the status code. `-v` prints everything, `dig` looks up names, and `ping` doesn''t speak HTTP.'
