@@ -1,0 +1,107 @@
+summary: Why plain recursion can repeat the same work exponentially, and how dynamic programming fixes it by writing answers down, top down with memoization or bottom up with a table.
+minutes: 65
+sources:
+  - name: 'Tech Interview Handbook, "Dynamic programming" page'
+    note: Interview tips and a list of starter problems.
+  - name: 'NeetCode 150, "1-D Dynamic Programming" group'
+    note: Climbing Stairs, House Robber and Coin Change, in that order.
+  - name: 'MIT OpenCourseWare 6.006 "Introduction to Algorithms" (Spring 2020), dynamic programming lectures'
+    note: A fuller treatment with the SRTBOT recipe.
+quiz:
+  passPercent: 80
+  questions:
+    - id: why-slow
+      kind: choice
+      prompt: Why is the plain recursive `fibonacci` so slow?
+      choices:
+        - Recursion is always slow in Java
+        - It works out the same smaller Fibonacci numbers over and over, and the repeats grow exponentially
+        - Adding `long` numbers is slow
+        - It uses too much memory
+      answer: [1]
+      explain: '`f(5)` computes `f(2)` three times and `f(1)` five times. The total number of calls grows exponentially, about 330 million for `f(40)`. The additions themselves are cheap.'
+
+    - id: memo-what
+      kind: choice
+      prompt: What does memoization add to a recursive method?
+      choices:
+        - A loop that replaces the recursion
+        - A notebook (like a map) that stores each answer the first time it's worked out, checked before doing any work
+        - A second thread
+        - A sort step
+      answer: [1]
+      explain: 'Check the notebook first; if the answer is there, return it. Otherwise work it out and write it down. Replacing the recursion with a loop is tabulation, the bottom-up version.'
+
+    - id: memo-cost
+      kind: choice
+      prompt: With memoization, what is the running time of `fibonacci(n)`?
+      choices:
+        - $O(2^n)$
+        - $O(n^2)$
+        - $O(n)$
+        - $O(\log n)$
+      answer: [2]
+      explain: 'Each value from 2 to $n$ is computed once; every other call is a notebook lookup. That''s about $n$ pieces of constant work.'
+
+    - id: table-fill
+      kind: short
+      prompt: 'Filling the Fibonacci table bottom up, `answers[5]` is 5 and `answers[6]` is 8. What is `answers[7]`?'
+      accept: ["13", "thirteen"]
+      explain: 'Each entry is the two before it added: $5 + 8 = 13$.'
+
+    - id: dp-signs
+      kind: multi
+      prompt: Which are signs that a problem suits dynamic programming?
+      choices:
+        - The answer is built from answers to smaller versions of the same problem
+        - The same smaller versions are needed many times
+        - The input is already sorted
+        - It asks "how many ways" or "the fewest" and each choice depends on earlier ones
+        - The smaller pieces never overlap, like the halves in merge sort
+      answer: [0, 1, 3]
+      explain: 'DP needs smaller versions that overlap; that''s where writing answers down pays off. Merge sort''s halves never overlap, so plain recursion is fine there. Sorted input suggests binary search or two pointers, not DP.'
+
+    - id: stairs
+      kind: short
+      prompt: 'With 1-step or 2-step moves, there are 3 ways to climb 3 stairs and 5 ways to climb 4. How many ways are there to climb 5?'
+      accept: ["8", "eight"]
+      explain: 'Your last move came from step 4 (a 1-step) or step 3 (a 2-step), so $\text{ways}(5) = 5 + 3 = 8$.'
+
+    - id: greedy-fails
+      kind: choice
+      prompt: 'With coins 1, 3 and 4, "always take the biggest coin that fits" makes 6 cents as 4 + 1 + 1. What does that show?'
+      choices:
+        - Greedy is always right
+        - Greedy can miss the best answer here; 3 + 3 uses fewer coins, which DP finds by trying every last coin
+        - The coins can't make 6
+        - DP would give 4 + 1 + 1 as well
+      answer: [1]
+      explain: 'Grabbing the 4 first looks good in the moment but leaves 2 cents, which needs two 1s. DP tries each possible last coin on top of the best way to make the rest, so it finds 3 + 3.'
+
+    - id: coin-table
+      kind: short
+      prompt: 'Using coins 1, 3 and 4, with fewest(3) = 1, fewest(4) = 1 and fewest(6) = 2, what is fewest(7)?'
+      accept: ["2", "two"]
+      explain: 'Try each last coin: $1 + \text{fewest}(6) = 3$, $1 + \text{fewest}(4) = 2$, $1 + \text{fewest}(3) = 2$. The best is 2 (for example 3 + 4).'
+
+    - id: recurrence-meaning
+      kind: choice
+      prompt: In the DP recipe, what is a recurrence?
+      choices:
+        - A loop that repeats forever
+        - A formula for the answer in terms of answers to smaller inputs
+        - The base case
+        - The size of the table
+      answer: [1]
+      explain: 'For the stairs, $\text{ways}(n) = \text{ways}(n-1) + \text{ways}(n-2)$. Finding it, usually by asking "what was the last move?", is the hard part. The base cases are where it starts.'
+
+    - id: fib-memory
+      kind: choice
+      prompt: The bottom-up Fibonacci only ever looks back two slots. What does that let you do?
+      choices:
+        - Skip the loop
+        - Keep just two variables instead of the whole array, so memory drops to $O(1)$
+        - Run it in $O(\log n)$ time
+        - Nothing; you still need the array
+      answer: [1]
+      explain: 'Once an entry has been used twice, nothing needs it again. Two variables holding the last two answers are enough. The time stays $O(n)$.'

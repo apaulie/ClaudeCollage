@@ -1,0 +1,117 @@
+summary: What interviewers are really grading, a six-step plan for coding problems, how to handle object-oriented design questions, and how to tell work stories with STAR.
+minutes: 60
+sources:
+  - name: 'Tech Interview Handbook, "Coding interview cheatsheet"'
+    note: Before, during and after checklists that match the six-step plan.
+  - name: 'Tech Interview Handbook, "Behavioral interview" section'
+    note: Common behavioral questions and how to prepare a story for each.
+  - name: 'NeetCode 150'
+    note: Problems to practice the plan on, out loud and on a timer.
+quiz:
+  passPercent: 80
+  questions:
+    - id: what-graded
+      kind: choice
+      prompt: What is a technical interviewer mostly trying to learn?
+      choices:
+        - Whether you've memorized the answer to this exact problem
+        - What it would be like to work with you, from how you clarify, reason, get unstuck and check your work
+        - How fast you type
+        - Whether you can finish without saying anything
+      answer: [1]
+      explain: 'The right answer matters, but the interviewer is picturing you on their team. A clear plan, spoken out loud, with a bug you find yourself, often beats a silent perfect answer.'
+
+    - id: first-step
+      kind: choice
+      prompt: You're handed a coding problem. What should you do first?
+      choices:
+        - Start coding the clever solution right away
+        - Repeat the problem back and ask about the input, like whether it can be empty or have repeats
+        - Say the Big-O
+        - Ask for a hint
+      answer: [1]
+      explain: 'Understanding comes first. Questions about empty input, negatives, repeats and what to return when there''s no answer are exactly what interviewers hope to hear, and they prevent solving the wrong problem.'
+
+    - id: why-brute-force
+      kind: multi
+      prompt: Why say the brute-force approach out loud, even if you think you know a faster one?
+      choices:
+        - It shows you can always produce something that works
+        - It gives you a Big-O to beat
+        - If time runs out, a working simple answer scores better than half of a clever one
+        - Interviewers only accept brute-force answers
+      answer: [0, 1, 2]
+      explain: 'The brute force is a safety net and a starting point. Interviewers want to see you improve on it, not stop there.'
+
+    - id: stuck
+      kind: choice
+      prompt: You're stuck and the silence is getting long. What's the best move?
+      choices:
+        - Keep quiet until you figure it out
+        - Go back to a small example by hand, run through the patterns, and say where you're stuck
+        - Say you don't know and end the problem
+        - Start over with a different language
+      answer: [1]
+      explain: 'Working a tiny example, checking the pattern list and naming the exact sticking point all show how you handle being stuck, and saying it out loud often gets you a hint. Taking a hint well counts in your favor.'
+
+    - id: edge-cases
+      kind: multi
+      prompt: Which of these are edge cases worth testing your code on?
+      choices:
+        - An empty array
+        - An array with one item
+        - An array where every value is the same
+        - The example given in the problem statement
+        - Numbers big enough to overflow an `int`
+      answer: [0, 1, 2, 4]
+      explain: 'Empty, single, all-same and overflow inputs are where loops and comparisons break. The given example is worth running too, but it''s the normal case, not an edge case.'
+
+    - id: ood-nouns
+      kind: choice
+      prompt: In an object-oriented design question, where do candidate classes usually come from?
+      choices:
+        - The nouns in the description
+        - The verbs in the description
+        - The longest words
+        - Design patterns you've memorized
+      answer: [0]
+      explain: 'Nouns (member, book, library) suggest classes; verbs (borrow, return) suggest methods on whichever class owns that job. Some classes hide in verbs too, like `Loan` from "borrow".'
+
+    - id: loan-class
+      kind: choice
+      prompt: 'In the library design, why is `Loan` a class of its own?'
+      choices:
+        - Every design needs at least four classes
+        - It holds the facts that belong to one borrowing, like the due date, and connects a member to a book
+        - Because `Book` can't have fields
+        - It's the same as `Member`
+      answer: [1]
+      explain: 'The due date isn''t a fact about the book or the member alone; it''s about one borrowing of that book by that member. Giving it a class keeps each class to one job.'
+
+    - id: star-order
+      kind: short
+      prompt: 'What does the A in STAR stand for?'
+      accept: ["action", "actions"]
+      explain: 'Situation, Task, Action, Result. The action, what you did step by step, should be the longest part.'
+
+    - id: star-mistakes
+      kind: multi
+      prompt: Which of these are common mistakes when telling a STAR story?
+      choices:
+        - Spending most of the time on the situation and rushing the action
+        - Saying "we" throughout, so it's unclear what you did
+        - Ending with a result that has a number in it
+        - Making up the story on the spot instead of preparing it
+      answer: [0, 1, 3]
+      explain: 'Keep the situation short, say what *you* did, and prepare a story bank ahead of time. A result with an honest number is a strength, not a mistake.'
+
+    - id: questions-for-them
+      kind: choice
+      prompt: The interviewer asks, "Do you have any questions for us?" What's the best response?
+      choices:
+        - '"No, I think you covered everything."'
+        - Ask two or three questions about the actual work, like what a normal week looks like or what they'd want done by month three
+        - Ask only about pay
+        - Ask them to repeat the last problem
+      answer: [1]
+      explain: 'Questions about the day-to-day work and early goals show you''re picturing yourself in the job. Saying you have none can read as low interest. Pay usually belongs with the recruiter.'

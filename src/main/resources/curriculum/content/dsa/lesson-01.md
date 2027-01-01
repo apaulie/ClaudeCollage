@@ -1,106 +1,38 @@
-## Why count steps, not seconds
+## The big question
 
-Say you want to know whether your sorting method is fast. The obvious move is to time it with a stopwatch. The trouble is that the stopwatch measures a lot more than your code. It measures your CPU, your Java version, what else the machine is doing, and how warm the JIT compiler is. Run the same code on your ThinkPad and on a server and you get two different answers.
+This whole lesson answers one question: **if I give my code more data, how much more work does it do?**
 
-So instead of timing, you count. You count the **basic steps** the code takes: one comparison, one assignment, one array read, one addition. Each of these takes about the same small, fixed amount of time on any machine. This simplified picture of a computer, where every basic step costs one unit, is called a **model of computation** (the usual one is the **RAM model**, for "random-access machine").
+That's all Big-O is. It's a short way of writing down how the work grows when the input grows. By the end you'll read code and say things like "double the data, double the work" or "double the data, four times the work."
 
-The second idea is that the count depends on the input. Summing 10 numbers takes fewer steps than summing a million. So the running time is not one number but a function of the **input size**, written $n$. For an array, $n$ is its length. For a string, its number of characters.
+## Count steps, not seconds
 
-An analogy: a recipe says "boil 5 minutes per egg." That tells you more than "this took me 15 minutes last Tuesday," because it works for any number of eggs on any stove.
+Say you want to know if your code is fast. You could time it with a stopwatch. But a stopwatch measures your whole computer: how fast the CPU is, what else is running, even how warmed up Java is. The same code gives a different time on your ThinkPad than on the HP 8300.
 
-## Worst case: planning for the bad day
+So instead of timing, we **count steps**.
 
-Here is **linear search**: look through an array, one item at a time, for a target.
+Think of moving boxes out of a garage. You don't say "it took me 40 minutes." You say "there were 40 boxes, one trip each." That count is true no matter who carries them or how fast they walk.
 
-```java
-public static int linearSearch(int[] numbers, int target) {
-    for (int index = 0; index < numbers.length; index++) {
-        if (numbers[index] == target) {
-            return index;
-        }
-    }
+In code, a **step** is one small action:
 
-    return -1;
-}
-```
+- comparing two numbers (`a == b`, `a < b`)
+- setting a variable (`total = 0`)
+- reading one slot of an array (`numbers[3]`)
+- adding two numbers (`total + 5`)
 
-If the target is the first item, you do one comparison. If it is missing, you do $n$ comparisons. Same code, same $n$, very different counts.
+We pretend every one of these costs **exactly 1 step**. That isn't quite true on a real computer, but it's close enough, and it makes counting easy.
 
-Algorithm analysis usually looks at the **worst case**: the most steps the code can take on any input of size $n$. That gives you a promise: "no matter what you hand me, it takes at most this long." When you plan a commute, you plan for traffic, not for the one morning every light was green.
+(Textbooks call this pretend computer the "RAM model." You don't need the name. The whole idea is: every small action costs 1.)
 
-There is also the **best case** (rarely useful, since it is a promise about luck) and the **average case** (useful, but it needs an assumption about what inputs look like, which may not hold). Unless a reading says otherwise, "running time" means worst case.
+## The input size, $n$
 
-> **Try it:** For `linearSearch` on the array `{4, 8, 15, 16, 23, 42}`, count the comparisons `numbers[index] == target` makes for target 4, target 23 and target 7. Which one is the worst case, and how does its count relate to the array's length?
+The number of steps depends on how much data you hand the code. Adding up 10 numbers takes fewer steps than adding up a million.
 
-## Big-O in plain words
+So we give the size of the input a letter: $n$.
 
-Exact step counts get messy fast. One method might take $3n^2 + 5n + 2$ steps, another $n^2 + 100$. When $n$ is large, the $n^2$ part swamps everything else, and the constant in front depends on details like how you count a loop's increment.
+- For an array, $n$ is how many items it has.
+- For a string, $n$ is how many characters it has.
 
-So we keep only the part that matters as $n$ grows. Two rules:
-
-1. **Drop lower-order terms.** In $3n^2 + 5n + 2$, the $5n$ and $2$ fade next to $3n^2$ once $n$ is in the thousands.
-2. **Drop constant factors.** $3n^2$ and $n^2$ grow the same way: double $n$ and both quadruple.
-
-What is left is the **order of growth**: $3n^2 + 5n + 2$ grows like $n^2$.
-
-Three words describe how one growth rate compares with another:
-
-- **Big-O**, $O(g(n))$: grows *no faster than* $g(n)$. An upper bound, like a speed limit.
-- **Big-Omega**, $\Omega(g(n))$: grows *at least as fast as* $g(n)$. A lower bound, like a minimum speed on a highway.
-- **Big-Theta**, $\Theta(g(n))$: grows *exactly like* $g(n)$, both bounds at once.
-
-So $3n^2 + 5n + 2$ is $\Theta(n^2)$. It is also $O(n^3)$, which is true but not very useful, like saying a 10-minute drive takes "under a day." In everyday talk, people say Big-O when they mean the tight bound. That is fine, but know the difference.
-
-## Big-O formally
-
-The plain-words version hides one detail: "eventually" and "up to a constant." The formal definition spells both out.
-
-$f(n) = O(g(n))$ means there are constants $c > 0$ and $n_0$ such that
-
-$$f(n) \le c \cdot g(n) \quad \text{for every } n \ge n_0.$$
-
-Read it as: past some starting point $n_0$, $f$ never climbs above $c$ copies of $g$. You get to pick $c$ and $n_0$. Proving a Big-O claim means finding a pair that works.
-
-**Worked example.** Show $3n^2 + 5n + 2 = O(n^2)$.
-
-1. Pick $n_0 = 1$, so we only care about $n \ge 1$.
-2. When $n \ge 1$, we have $n \le n^2$, so $5n \le 5n^2$.
-3. When $n \ge 1$, we also have $1 \le n^2$, so $2 \le 2n^2$.
-4. Add them up: $3n^2 + 5n + 2 \le 3n^2 + 5n^2 + 2n^2 = 10n^2$.
-5. So $c = 10$ and $n_0 = 1$ work. Done.
-
-The other two are defined the same way:
-
-- $f(n) = \Omega(g(n))$ means $f(n) \ge c \cdot g(n)$ for every $n \ge n_0$, for some $c > 0$ and $n_0$.
-- $f(n) = \Theta(g(n))$ means both hold (usually with different constants).
-
-For the lower bound here, $3n^2 + 5n + 2 \ge 3n^2$ for all $n \ge 1$, so $c = 3$, $n_0 = 1$ shows $\Omega(n^2)$. Both bounds hold, so it is $\Theta(n^2)$.
-
-One mix-up to avoid: Big-O is not the same thing as worst case. Worst case picks *which input* you measure. Big-O describes *how a function grows*. You can give a Big-O for the best case too (linear search's best case is $O(1)$).
-
-> **Try it:** On paper, show that $5n + 20 = O(n)$ by finding a $c$ and $n_0$. Then show that $n^2$ is **not** $O(n)$: what goes wrong when you try to pick $c$?
-
-## Common growth rates
-
-A handful of growth rates show up over and over. The table assumes a computer doing about $10^9$ basic steps per second and an input of $n = 10^6$ (a million items).
-
-| Growth | Name | Example | Steps at $n = 10^6$ | Time at $10^9$ steps/s |
-|---|---|---|---|---|
-| $O(1)$ | constant | read `array[5]` | 1 | instant |
-| $O(\log n)$ | logarithmic | binary search | about 20 | instant |
-| $O(n)$ | linear | sum an array | $10^6$ | 1 millisecond |
-| $O(n \log n)$ | linearithmic | merge sort | about $2 \times 10^7$ | 20 milliseconds |
-| $O(n^2)$ | quadratic | compare every pair | $10^{12}$ | about 17 minutes |
-| $O(n^3)$ | cubic | triple nested loop | $10^{18}$ | about 32 years |
-| $O(2^n)$ | exponential | try every subset | $2^{1000000}$ | far longer than the universe has existed |
-
-Look at the jump from $n \log n$ to $n^2$: 20 milliseconds versus 17 minutes, on the same machine and the same data. No faster CPU closes that gap. A better algorithm does. That is why this course exists.
-
-## Analyzing loops
-
-Most running times come from loops. The method: figure out how many times the loop body runs, and multiply by the cost of one run.
-
-**One loop.** Summing an array:
+Here's code that adds up an array:
 
 ```java
 public static long sum(int[] numbers) {
@@ -114,11 +46,112 @@ public static long sum(int[] numbers) {
 }
 ```
 
-The body does a constant amount of work and runs $n$ times. Add the constant setup and the return: $\Theta(n)$.
+Count just the additions, `total += numbers[index]`. There's one for each item:
 
-**Loops one after another.** Two separate loops over the array, each $\Theta(n)$, add up: $n + n = 2n$, which is still $\Theta(n)$. Sequential pieces add; the biggest one wins.
+| Items in the array ($n$) | Additions |
+|---|---|
+| 1 | 1 |
+| 2 | 2 |
+| 4 | 4 |
+| 10 | 10 |
+| 1,000 | 1,000 |
 
-**Nested loops.** Here is a check for whether any value appears twice:
+The pattern: the work is $n$. Double the array, double the work. That's called **linear**, because if you drew it as a graph it would be a straight line.
+
+> **Try it:** On paper, count the steps `sum` does on the array `{5, 3, 9}`. Count every `index < numbers.length` check (including the last one that stops the loop) and every addition. Then do it for a 6-item array. How much did the count grow?
+
+## The worst case
+
+Here's code that looks for a number in an array, one item at a time. It's called **linear search**.
+
+```java
+public static int linearSearch(int[] numbers, int target) {
+    for (int index = 0; index < numbers.length; index++) {
+        if (numbers[index] == target) {
+            return index;
+        }
+    }
+
+    return -1;
+}
+```
+
+How many comparisons does it make? It depends on where the target is. Take the array `{4, 8, 15, 16, 23, 42}`, which has 6 items:
+
+| Looking for | Where it is | Comparisons |
+|---|---|---|
+| 4 | first | 1 |
+| 16 | fourth | 4 |
+| 42 | last | 6 |
+| 7 | not there | 6 |
+
+Same code, same array, anywhere from 1 to 6 comparisons.
+
+When we describe code, we almost always use the **worst case**: the most work it could ever do. Here that's 6, which is $n$.
+
+Why the worst case? Because it's a promise: "it will never take more than this." When you plan your drive to work, you plan for traffic, not for the one day every light was green.
+
+## Big-O: keep the biggest part
+
+Real step counts get messy. You might count some code and get:
+
+$$3n^2 + 5n + 2$$
+
+That means "3 times $n$ squared, plus 5 times $n$, plus 2." Messy formulas like that are hard to compare, so Big-O cleans them up with two rules.
+
+**Rule 1: keep only the biggest part.** Watch each part as $n$ grows:
+
+| $n$ | $3n^2$ | $5n$ | $2$ | total |
+|---|---|---|---|---|
+| 1 | 3 | 5 | 2 | 10 |
+| 10 | 300 | 50 | 2 | 352 |
+| 100 | 30,000 | 500 | 2 | 30,502 |
+| 1,000 | 3,000,000 | 5,000 | 2 | 3,005,002 |
+
+At $n = 1{,}000$ the $3n^2$ part is almost the whole total. The $5n$ and the $2$ are crumbs. So we throw the crumbs away and keep $3n^2$.
+
+**Rule 2: drop the number in front.** $3n^2$ and $n^2$ grow the same way: double $n$ and both get 4 times bigger. The 3 only depends on small details, like exactly how you counted. So we drop it and keep $n^2$.
+
+What's left is written $O(n^2)$, said "big O of n squared." It means: **the work grows like $n^2$**.
+
+An analogy: if someone asks how far away Chicago is, you say "about 150 miles." You don't say "147.3 miles, plus the length of my driveway." Big-O is the "about" answer, and it's the one that matters for planning.
+
+> **Try it:** Clean up each of these with the two rules: $7n + 20$, then $n^2 + 100n$, then $4$. (The last one has no $n$ at all. What do you think its Big-O is?)
+
+## The common growth rates
+
+A few growth rates come up over and over. The clearest way to feel the difference is to see what happens when the input **doubles**:
+
+| Big-O | Name | If the data doubles, the work... | Example |
+|---|---|---|---|
+| $O(1)$ | constant | stays the same | read `numbers[5]` |
+| $O(\log n)$ | logarithmic | goes up by 1 step | binary search (below) |
+| $O(n)$ | linear | doubles | add up an array |
+| $O(n \log n)$ | "n log n" | a bit more than doubles | good sorting methods |
+| $O(n^2)$ | quadratic | goes up 4 times | compare every pair |
+| $O(2^n)$ | exponential | gets squared | try every combination |
+
+Now put real numbers on it. Say the array has a million items and the computer does a billion steps a second:
+
+| Big-O | Steps for a million items | Time |
+|---|---|---|
+| $O(1)$ | 1 | instant |
+| $O(\log n)$ | about 20 | instant |
+| $O(n)$ | 1,000,000 | 1 millisecond |
+| $O(n \log n)$ | about 20,000,000 | 20 milliseconds |
+| $O(n^2)$ | 1,000,000,000,000 | about 17 minutes |
+
+Look at the last two rows. Same computer, same data: 20 milliseconds or 17 minutes. A faster computer won't close that gap. Better code will. That's why interviews ask about Big-O.
+
+## Reading loops
+
+Most of the work in code happens in loops. Here's how to read them.
+
+**One loop over the data: $O(n)$.** The `sum` method above. The loop runs once per item.
+
+**Two loops, one after the other: still $O(n)$.** Loop over the array once, then loop over it again: $n + n = 2n$. Drop the 2. Still $O(n)$.
+
+**A loop inside a loop: usually $O(n^2)$.** This checks whether any number shows up twice:
 
 ```java
 public static boolean hasDuplicate(int[] numbers) {
@@ -134,29 +167,31 @@ public static boolean hasDuplicate(int[] numbers) {
 }
 ```
 
-The inner loop's length changes each time. Count it row by row. When `first` is 0, the inner loop runs $n - 1$ times. When `first` is 1, $n - 2$ times. And so on down to 0. The total is
+It compares every pair of items. Here's the count written out for an array of 5 items with no duplicates (the worst case). Each row is one trip through the outer loop:
 
-$$(n-1) + (n-2) + \dots + 1 + 0 = \frac{n(n-1)}{2}.$$
+| `first` | `second` goes through | Comparisons |
+|---|---|---|
+| 0 | 1, 2, 3, 4 | 4 |
+| 1 | 2, 3, 4 | 3 |
+| 2 | 3, 4 | 2 |
+| 3 | 4 | 1 |
+| 4 | (nothing) | 0 |
+| | **total** | **10** |
 
-That is $\frac{1}{2}n^2 - \frac{1}{2}n$, so $\Theta(n^2)$ in the worst case (no duplicates, so it never returns early). Nested loops that each run up to $n$ times usually mean $n^2$, even when the inner one starts partway along.
+Now more sizes:
 
-**A loop that doubles.** Not every loop counts by one:
+| $n$ | Comparisons |
+|---|---|
+| 5 | 10 |
+| 10 | 45 |
+| 100 | 4,950 |
+| 1,000 | 499,500 |
 
-```java
-public static int countDoublings(int limit) {
-    int steps = 0;
+Going from 100 to 1,000 items (10 times more data) made about 100 times more work. That's the sign of $n^2$. (The exact count is about half of $n^2$, but the half is a number in front, so Rule 2 drops it.)
 
-    for (int value = 1; value < limit; value *= 2) {
-        steps++;
-    }
+**A loop that doesn't depend on $n$: $O(1)$.** A loop that always runs 10 times does 10 steps whether the array has 5 items or 5 million. That's constant.
 
-    return steps;
-}
-```
-
-`value` goes 1, 2, 4, 8, 16, ... and the loop stops once it reaches `limit`. That takes about $\log_2 n$ rounds, so $\Theta(\log n)$. The next section explains why.
-
-> **Try it:** What is the worst-case running time of this method? Count how many times `count++` runs as a formula in $n$ first, then simplify.
+> **Try it:** What is the Big-O of this method? Make a small table: how many times does `count++` run when `n` is 1, 2 and 100?
 >
 > ```java
 > public static int countPairs(int n) {
@@ -172,29 +207,46 @@ public static int countDoublings(int limit) {
 > }
 > ```
 
-## Logarithms come from halving
+## Logarithms: counting halvings
 
-A **logarithm** answers the question: how many times can you halve something before it is down to 1? That count is $\log_2 n$.
+"Logarithm" sounds scary, but here it means one simple thing: **how many times can you cut a number in half before you get down to 1?** We write that as $\log_2 n$, or just $\log n$.
 
-Start with 16 and halve: 16, 8, 4, 2, 1. That is 4 halvings, and $\log_2 16 = 4$ because $2^4 = 16$. A million halves to 1 in about 20 steps, because $2^{20} = 1{,}048{,}576$. A billion takes about 30.
+Here's 16, written out:
 
-Think of a tournament bracket. 64 teams play down to 1 champion in 6 rounds, because each round halves the field and $2^6 = 64$. Doubling the number of teams adds only one more round.
+| Halving | Number left |
+|---|---|
+| start | 16 |
+| 1 | 8 |
+| 2 | 4 |
+| 3 | 2 |
+| 4 | 1 |
 
-That is what makes $O(\log n)$ so good: doubling the input adds one step.
+Four halvings, so $\log_2 16 = 4$.
 
-Why do we write $O(\log n)$ with no base? Because logs in different bases differ only by a constant factor:
+Now look how slowly the count grows:
 
-$$\log_2 n = \frac{\log_{10} n}{\log_{10} 2} \approx 3.32 \cdot \log_{10} n.$$
+| $n$ | Halvings to reach 1 |
+|---|---|
+| 16 | 4 |
+| 1,000 | about 10 |
+| 1,000,000 | about 20 |
+| 1,000,000,000 | about 30 |
 
-Big-O drops constant factors, so the base drops out too. In this course, an unlabeled log means base 2.
+A billion only takes 30 halvings. Doubling $n$ adds just **one** more halving.
 
-> **Try it:** Write a Java method `halvingsToOne(int n)` that halves `n` with integer division (`n = n / 2`) until it is 1, and returns how many halvings it took. Run it for 16, 1,000 and 1,000,000. Compare with `Math.log(n) / Math.log(2)`.
+Think of a tournament bracket. 64 teams play down to 1 champion in 6 rounds, because every round knocks out half the teams. With 128 teams it takes 7 rounds. Twice the teams, one more round.
 
-## Binary search: the classic $O(\log n)$
+So whenever code **cuts its problem in half each step**, it's $O(\log n)$, and that's very fast.
 
-If the array is **sorted**, you can do much better than linear search. Think about finding a name in a printed phone book. You open near the middle, see you landed on "M", and know your "D" name is in the first half. You never look at the second half again.
+> **Try it:** On paper, halve 100 until you reach 1, rounding down each time (100, 50, 25, 12, ...). How many halvings did it take? Then check: $2^6 = 64$ and $2^7 = 128$. Why does your answer land between 6 and 7?
 
-**Binary search** does exactly that. It keeps a range `low` to `high` where the target must be, if it is there at all. Each round it checks the middle item and throws away the half that can't contain the target.
+## Binary search: halving in action
+
+Linear search checks items one by one. If the array is **sorted**, you can do far better.
+
+Think about finding a word in a paper dictionary. You don't start at page 1. You open to the middle, see you're at "M", and your word starts with "D", so it must be in the first half. You never look at the second half again. Then you split the first half, and so on.
+
+**Binary search** does exactly that. It keeps track of the range where the target could be (from `low` to `high`), checks the middle, and throws away the half that can't have it.
 
 ```java
 public static int binarySearch(int[] sortedNumbers, int target) {
@@ -220,37 +272,52 @@ public static int binarySearch(int[] sortedNumbers, int target) {
 }
 ```
 
-**A worked trace.** Search for 23 in `{4, 8, 15, 16, 23, 42, 50}` (indexes 0 to 6).
+**Worked example.** Search for 23 in this sorted array:
 
-1. `low = 0`, `high = 6`, `middle = 3`. The value there is 16, which is less than 23, so `low = 4`.
-2. `low = 4`, `high = 6`, `middle = 5`. The value is 42, more than 23, so `high = 4`.
-3. `low = 4`, `high = 4`, `middle = 4`. The value is 23. Return 4.
+| Index | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Value | 4 | 8 | 15 | 16 | 23 | 42 | 50 |
 
-Three rounds for seven items.
+| Round | `low` | `high` | `middle` | Value there | What happens |
+|---|---|---|---|---|---|
+| 1 | 0 | 6 | 3 | 16 | 16 is less than 23, so look right: `low = 4` |
+| 2 | 4 | 6 | 5 | 42 | 42 is more than 23, so look left: `high = 4` |
+| 3 | 4 | 4 | 4 | 23 | found it, return 4 |
 
-**The analysis.** Each round does a constant amount of work and at least halves the range. A range of $n$ items shrinks to empty after about $\log_2 n + 1$ rounds. So binary search is $\Theta(\log n)$ in the worst case. On a million sorted items, that is about 20 comparisons where linear search might need a million.
+Three rounds for 7 items. On a million sorted items binary search needs about 20 rounds, where linear search might need a million. It halves the range every round, so it's $O(\log n)$.
 
-Two details worth noticing:
+Two things to know:
 
-- `middle = low + (high - low) / 2` instead of `(low + high) / 2`. On huge arrays, `low + high` can overflow `int` and go negative. This version can't.
-- The array **must be sorted**. On unsorted data binary search returns wrong answers without any error.
+- The array **must be sorted**. On an unsorted array it gives wrong answers, with no error to warn you.
+- `low + (high - low) / 2` finds the middle the safe way. The simpler `(low + high) / 2` can break on huge arrays, because adding two big `int`s can go past the largest number an `int` can hold.
 
-> **Try it:** Trace `binarySearch` on the same array for target 5, writing down `low`, `high` and `middle` each round. How many rounds run, and what does it return?
+> **Try it:** Make your own trace table, like the one above, for searching the same array for 5. How many rounds run before `low` passes `high`, and what does the method return?
+
+## Two more symbols you'll see
+
+Books and interviews use two other symbols. You only need the rough idea:
+
+- $O$ (Big-O) means "grows **no faster** than." It's a ceiling.
+- $\Omega$ (Big-Omega) means "grows **at least as fast** as." It's a floor.
+- $\Theta$ (Big-Theta) means "grows **exactly like**." Ceiling and floor together.
+
+In everyday talk, and in most interviews, people just say Big-O and mean "exactly like." That's fine.
+
+One mix-up to avoid: "worst case" and "Big-O" are different things. Worst case picks **which input** you look at (say, the target is missing). Big-O describes **how the count grows**. You can give the Big-O of the best case too: linear search's best case is $O(1)$, when the target is first.
 
 ## Key terms
 
-- **Model of computation (RAM model):** the simple picture of a computer where each basic step costs one unit of time.
-- **Input size ($n$):** how big the input is, such as an array's length.
-- **Worst case:** the most steps an algorithm takes on any input of size $n$.
-- **Order of growth:** what a step count grows like once you drop constant factors and smaller terms.
-- **Big-O, $O$:** an upper bound on growth, up to a constant factor, for large enough $n$.
-- **Big-Omega, $\Omega$:** a lower bound on growth, in the same sense.
-- **Big-Theta, $\Theta$:** a tight bound, both $O$ and $\Omega$.
-- **Logarithm, $\log_2 n$:** how many times you can halve $n$ before reaching 1.
-- **Binary search:** finding a target in a sorted array by halving the range each step, in $O(\log n)$ time.
+- **Step:** one small action, like a comparison or an addition, counted as 1.
+- **Input size ($n$):** how much data the code gets, such as the length of an array.
+- **Worst case:** the most steps the code could ever take on an input of size $n$.
+- **Big-O:** how the step count grows as $n$ grows, keeping only the biggest part and dropping the number in front.
+- **Linear, $O(n)$:** double the data, double the work.
+- **Quadratic, $O(n^2)$:** double the data, four times the work.
+- **Logarithm, $\log n$:** how many times you can halve $n$ before reaching 1.
+- **Binary search:** finding a value in a sorted array by checking the middle and throwing away half each round, in $O(\log n)$.
 
 ## Going further
 
-- Tim Roughgarden, *Algorithms Illuminated, Part 1*, Chapter 1 (especially "Guiding principles for the analysis of algorithms") and Chapter 2, "Asymptotic Notation". Chapter 2 does more worked Big-O proofs like the one above.
-- Stanford Algorithms (Roughgarden), Part 1, the "Asymptotic Analysis" lectures: the same ideas with live examples.
-- Pat Morin, *Open Data Structures* (Java edition), Section 1.3, "Mathematical Background" (logarithms and asymptotic notation), and Sections 1.4 and 1.5 on the model of computation and on time and space complexity.
+- The Tech Interview Handbook's algorithms introduction and its Big-O cheat sheet: short, with tables like the ones here for common structures.
+- Pat Morin, *Open Data Structures* (Java edition), Section 1.3, "Mathematical Background", for the formal definition of Big-O (written with constants $c$ and $n_0$), once this version feels easy.
+- Tim Roughgarden, *Algorithms Illuminated, Part 1*, Chapter 2, "Asymptotic Notation", which walks through the formal proofs step by step.

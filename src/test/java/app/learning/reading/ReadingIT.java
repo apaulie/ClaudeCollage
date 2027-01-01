@@ -91,7 +91,7 @@ class ReadingIT extends IntegrationTest {
         mvc.perform(get("/courses/tools"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("/courses/tools/lessons/4")))
-                .andExpect(content().string(Matchers.containsString("4 of 6 readings written")))
+                .andExpect(content().string(Matchers.containsString("6 of 6 readings written")))
                 .andExpect(content().string(Matchers.containsString("Open the project space")));
     }
 

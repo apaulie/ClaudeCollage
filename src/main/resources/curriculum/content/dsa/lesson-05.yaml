@@ -1,0 +1,117 @@
+summary: How a hash map turns a key into a bucket number to find values in O(1) on average, how collisions and resizing work, and the counting and lookup patterns interviews use.
+minutes: 65
+sources:
+  - name: 'Pat Morin, "Open Data Structures" (Java edition), Chapter 5 (Hash Tables), Sections 5.1 (ChainedHashTable) and 5.3 (Hash Codes)'
+    note: The main source for chaining, load factor and what makes a good hash code.
+  - name: 'Tech Interview Handbook, "Hash table" page'
+    note: Interview patterns and practice problems.
+  - name: 'NeetCode 150, "Arrays & Hashing"'
+    note: Contains Duplicate, Valid Anagram and Two Sum practice the three patterns here.
+quiz:
+  passPercent: 80
+  questions:
+    - id: why-fast
+      kind: choice
+      prompt: Why can a hash map find a key without looking at the other keys?
+      choices:
+        - It keeps the keys sorted and uses binary search
+        - It turns the key into a bucket number with a hash function and jumps straight to that bucket
+        - It remembers the last key you looked up
+        - It stores every key in its own separate thread
+      answer: [1]
+      explain: 'The hash code, squeezed into the array size with a remainder, says which bucket to check, the way a room number says which mail slot. Sorted keys with binary search is what `TreeMap` does, at $O(\log n)$.'
+
+    - id: toy-hash-bucket
+      kind: short
+      prompt: 'Using the lesson''s toy hash (add the letters'' alphabet positions, a = 1, then take the remainder mod 8), which bucket does `"ace"` go in?'
+      accept: ["1", "bucket 1"]
+      explain: '$1 + 3 + 5 = 9$, and $9 \bmod 8 = 1$.'
+
+    - id: collision
+      kind: choice
+      prompt: Two different keys hash to the same bucket. What does a chained hash map do?
+      choices:
+        - Throws an exception
+        - Replaces the first key's value with the second
+        - Keeps both in that bucket's list and tells them apart with `equals`
+        - Moves the second key to the last bucket
+      answer: [2]
+      explain: 'That''s a collision, and it''s normal. The bucket holds a short list, and a lookup walks it comparing keys with `equals`. Replacing only happens when you `put` the *same* key again.'
+
+    - id: load-factor
+      kind: choice
+      prompt: 'A `HashMap` has 16 buckets and grows when the load factor passes 0.75. After how many keys does it grow?'
+      choices:
+        - When the 12th key is added
+        - When the 13th key is added
+        - When the 16th key is added
+        - When the 17th key is added
+      answer: [1]
+      explain: '$12 / 16 = 0.75$ is still allowed. The 13th key makes it $13 / 16 \approx 0.81$, so the map doubles to 32 buckets and rehashes every key.'
+
+    - id: bad-hash
+      kind: choice
+      prompt: A class's `hashCode()` returns 7 for every object. What happens to lookups in a `HashMap` with $n$ of these keys?
+      choices:
+        - They stay $O(1)$; the hash code doesn't matter
+        - They slow down toward $O(n)$, because every key lands in the same bucket
+        - The map refuses to store more than one key
+        - They become $O(\log n)$ because the keys get sorted
+      answer: [1]
+      explain: 'Every key goes to one bucket, so every lookup walks one long chain. (Modern Java turns a very long chain into a tree, which softens this to $O(\log n)$, but the lesson''s point stands: a hash map is only fast when the hash spreads keys out.)'
+
+    - id: equals-hashcode
+      kind: choice
+      prompt: 'A plain class `Part` overrides `equals` to compare part numbers but doesn''t override `hashCode`. You `put(new Part("A-1"), "shelf 3")`, then `get(new Part("A-1"))`. What is the most likely result?'
+      choices:
+        - '`"shelf 3"`, because the two parts are equal'
+        - '`null`, because the two objects probably hash to different buckets'
+        - A compile error
+        - '`"A-1"`'
+      answer: [1]
+      explain: 'Without a matching `hashCode`, each object gets its own hash, so `get` looks in a different bucket and never calls `equals`. Equal objects must have equal hash codes. A record writes both for you.'
+
+    - id: set-add-returns
+      kind: multi
+      prompt: '`Set<String> seen = new HashSet<>();` Then `seen.add("x")`, `seen.add("y")`, `seen.add("x")`. Which are true afterward?'
+      choices:
+        - The third `add` returned `false`
+        - '`seen.size()` is 2'
+        - '`seen.size()` is 3'
+        - '`seen.contains("y")` is `true`'
+        - The set keeps "x" and "y" in the order they were added, guaranteed
+      answer: [0, 1, 3]
+      explain: 'A set keeps each value once, so the second "x" changes nothing and `add` returns `false`. A `HashSet` promises no order; `LinkedHashSet` would keep insertion order.'
+
+    - id: duplicate-cost
+      kind: choice
+      prompt: Finding whether an array has a duplicate with a `HashSet` (one pass, `add` each number) costs what, on average?
+      choices:
+        - $O(n)$ time and $O(1)$ extra memory
+        - $O(n)$ time and $O(n)$ extra memory
+        - $O(n^2)$ time and $O(1)$ extra memory
+        - $O(\log n)$ time
+      answer: [1]
+      explain: 'Each `add` is $O(1)$ on average, done $n$ times. The set may end up holding all $n$ numbers, so it uses $O(n)$ memory. Comparing every pair is the $O(n^2)$-time, $O(1)$-memory version.'
+
+    - id: two-sum-trace
+      kind: choice
+      prompt: 'The lesson''s `twoSum` runs on `{2, 7, 4, 9}` with target 11. What does it return?'
+      choices:
+        - '[0, 3]'
+        - '[1, 2]'
+        - '[2, 1]'
+        - An empty array
+      answer: [1]
+      explain: '2 needs 9 (not seen yet), 7 needs 4 (not seen yet), then 4 needs 7, which is in the map at index 1. So it returns [1, 2]. [0, 3] (2 + 9) is also a pair, but the loop finds 7 + 4 first.'
+
+    - id: which-map
+      kind: choice
+      prompt: You need a map whose keys come out sorted when you loop over them. Which do you pick?
+      choices:
+        - '`HashMap`'
+        - '`LinkedHashMap`'
+        - '`TreeMap`'
+        - '`HashSet`'
+      answer: [2]
+      explain: '`TreeMap` keeps keys sorted, at $O(\log n)$ per operation. `LinkedHashMap` keeps the order keys were added, not sorted order. `HashMap` promises no order, and `HashSet` has no values.'
